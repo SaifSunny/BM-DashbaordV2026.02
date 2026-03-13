@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<main role="main" class="main-content">
+
+
+<!-- Top KPIs -->
+<div class="row">
+
+  <div class="col-lg-4 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small">Total Unique Cards Seen</div>
+            <div class="h3 mb-0 cardins-kpi-unique">0</div>
+          </div>
+          <span class="fe fe-credit-card fe-24 text-muted"></span>
+        </div>
+        <div class="text-muted small mt-2">
+          Across all card types (excluding CASH/UNKNOWN)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small">Returning Cards</div>
+            <div class="h3 mb-0 cardins-kpi-returning">0</div>
+          </div>
+          <span class="fe fe-repeat fe-24 text-muted"></span>
+        </div>
+        <div class="text-muted small mt-2">
+          Cards that visited 2+ times in range
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small">Overall Returning %</div>
+            <div class="h3 mb-0 cardins-kpi-pct">0%</div>
+          </div>
+          <span class="fe fe-trending-up fe-24 text-muted"></span>
+        </div>
+        <div class="text-muted small mt-2 cardins-range-note">
+          Range: —
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Combined Card Type Breakdown -->
+<div class="card shadow mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+      <div>
+        <h4 class="mb-1">Card Type Breakdown (Combined)</h4>
+        <div class="text-muted small">
+          Returning % = returning_cards / unique_cards for the selected range.
+        </div>
+      </div>
+      <div class="text-muted small">
+        Excluded: <span class="cardins-excluded">—</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead class="thead-dark">
+          <tr>
+            <th style="min-width: 160px;">Card Type</th>
+            <th class="text-right" style="min-width: 140px;">Unique Cards</th>
+            <th class="text-right" style="min-width: 140px;">Returning Cards</th>
+            <th class="text-right" style="min-width: 140px;">Returning %</th>
+          </tr>
+        </thead>
+        <tbody class="cardins-combined-tbody">
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">No data</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Restaurant Breakdown -->
+<div class="card shadow mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+      <div>
+        <h4 class="mb-1">Card Type Breakdown (By Restaurant)</h4>
+        <div class="text-muted small">
+          Each restaurant’s returning % is computed per card type within that restaurant.
+        </div>
+      </div>
+      <div class="d-flex align-items-center" style="gap: 8px;">
+        <input type="text" class="form-control form-control-sm cardins-search" placeholder="Search restaurant or card type…">
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead class="thead-dark">
+          <tr>
+            <th style="min-width: 260px;">Restaurant</th>
+            <th style="min-width: 160px;">Card Type</th>
+            <th class="text-right" style="min-width: 140px;">Unique Cards</th>
+            <th class="text-right" style="min-width: 140px;">Returning Cards</th>
+            <th class="text-right" style="min-width: 140px;">Returning %</th>
+            <th class="text-right" style="min-width: 160px;">Restaurant Overall %</th>
+          </tr>
+        </thead>
+        <tbody class="cardins-rest-tbody">
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No data</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="small text-muted mt-2">
+      Tip: AMEX often has a much higher returning % because it’s a smaller unique base.
+    </div>
+  </div>
+</div>
+</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+<script>
+/* =========================================================
+   CARD INSIGHTS (Returning by Card Type)
+   - Loads API payload like the one you shared
+   - Fills KPIs + Combined table + Restaurant table
+   - Supports search (restaurant or card type)
+   - Uses XR hidden inputs if present:
+       .xr-start-input (name="startDate")
+       .xr-end-input   (name="endDate")
+     If not present, defaults to last week (Mon) -> today.
+   - IMPORTANT: API enddate is treated as EXCLUSIVE
+     so single-day works: enddate_sent = uiEnd + 1 day
+   ========================================================= */
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/card_insights"; // ✅ change to your real endpoint
+
+  // ==========================================================
+  // DOM
+  // ==========================================================
+  var kpiUnique = document.querySelector(".cardins-kpi-unique");
+  var kpiReturning = document.querySelector(".cardins-kpi-returning");
+  var kpiPct = document.querySelector(".cardins-kpi-pct");
+  var rangeNote = document.querySelector(".cardins-range-note");
+  var excludedEl = document.querySelector(".cardins-excluded");
+
+  var combinedTbody = document.querySelector(".cardins-combined-tbody");
+  var restTbody = document.querySelector(".cardins-rest-tbody");
+  var searchInput = document.querySelector(".cardins-search");
+
+  // Optional XR inputs (if you have XR date picker in header)
+  var xrStart = document.querySelector(".xr-start-input[name='startDate']");
+  var xrEnd = document.querySelector(".xr-end-input[name='endDate']");
+  var xrLabel = document.querySelector(".xr-label");
+
+  // Optional apply form (if you wrap XR in a form later)
+  var form = document.querySelector(".cardins-filters-form") || null;
+
+  // ==========================================================
+  // STATE
+  // ==========================================================
+  var STATE = {
+    lastPayload: null,
+    flatRows: [] // restaurant breakdown flattened
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function dateToISO(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function isoToDate(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function addDaysIso(iso, days) {
+    var d = isoToDate(iso);
+    if (!d) return "";
+    d.setDate(d.getDate() + (days || 0));
+    return dateToISO(d);
+  }
+
+  function fmtInt(n) {
+    var x = safeNum(n);
+    return Math.round(x).toLocaleString("en-GB");
+  }
+
+  function fmtPctFromPctValue(pctVal) {
+    // API gives percent in "returning_pct" already (e.g., 6.96)
+    var x = safeNum(pctVal);
+    return x.toFixed(2) + "%";
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function clearTbody(tbody) {
+    if (!tbody) return;
+    tbody.innerHTML = "";
+  }
+
+  function addEmptyRow(tbody, colspan, text) {
+    if (!tbody) return;
+    tbody.innerHTML =
+      '<tr><td colspan="' + colspan + '" class="text-center text-muted py-4">' +
+      escapeHtml(text || "No data") +
+      "</td></tr>";
+  }
+
+  function setRangeLabel(uiStart, uiEnd) {
+    // UI inclusive label
+    if (rangeNote) rangeNote.textContent = "Range: " + uiStart + " → " + uiEnd;
+    if (xrLabel) xrLabel.textContent = uiStart + " → " + uiEnd;
+  }
+
+  function startOfIsoWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0 Sun, 1 Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultRangeLastWeekToToday() {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    var thisMon = startOfIsoWeekMonday(today);
+    var lastMon = new Date(thisMon);
+    lastMon.setDate(lastMon.getDate() - 7);
+    return { startIso: dateToISO(lastMon), endIso: dateToISO(today) };
+  }
+
+  function readRangeFromXRorDefault() {
+    var s = xrStart ? String(xrStart.value || "").trim() : "";
+    var e = xrEnd ? String(xrEnd.value || "").trim() : "";
+
+    // If empty, use default
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e)) {
+      var def = defaultRangeLastWeekToToday();
+      s = def.startIso;
+      e = def.endIso;
+      if (xrStart) xrStart.value = s;
+      if (xrEnd) xrEnd.value = e;
+    }
+
+    // normalize order (swap if reversed)
+    var sd = isoToDate(s);
+    var ed = isoToDate(e);
+    if (sd && ed && sd.getTime() > ed.getTime()) {
+      var tmp = s; s = e; e = tmp;
+      if (xrStart) xrStart.value = s;
+      if (xrEnd) xrEnd.value = e;
+    }
+
+    // ✅ API end is exclusive => +1 day
+    var apiEnd = addDaysIso(e, 1);
+
+    setRangeLabel(s, e);
+    return { uiStart: s, uiEnd: e, apiStart: s, apiEnd: apiEnd };
+  }
+
+  function buildUrl(range) {
+    var url = new URL(API_URL, window.location.origin);
+    url.searchParams.set("restaurant_guid", "all");
+    url.searchParams.set("startdate", range.apiStart);
+    url.searchParams.set("enddate", range.apiEnd);
+    url.searchParams.set("_ts", String(Date.now())); // cache-buster
+    return url.toString();
+  }
+
+  // ==========================================================
+  // RENDER
+  // ==========================================================
+  function renderKpis(payload) {
+    var c = payload && payload.combined ? payload.combined : null;
+    if (!c) return;
+
+    if (kpiUnique) kpiUnique.textContent = fmtInt(c.total_unique_cards_seen);
+    if (kpiReturning) kpiReturning.textContent = fmtInt(c.total_returning_cards);
+    if (kpiPct) kpiPct.textContent = fmtPctFromPctValue(c.overall_returning_pct);
+
+    var excluded = payload && payload.summary && Array.isArray(payload.summary.excluded_card_types)
+      ? payload.summary.excluded_card_types.filter(Boolean)
+      : [];
+    if (excludedEl) excludedEl.textContent = excluded.length ? excluded.join(", ") : "—";
+  }
+
+  function renderCombinedTable(payload) {
+    clearTbody(combinedTbody);
+
+    var list = payload && payload.combined && Array.isArray(payload.combined.card_types)
+      ? payload.combined.card_types.slice()
+      : [];
+
+    // Sort: by returning_pct desc, then returning_cards desc
+    list.sort(function (a, b) {
+      var d = safeNum(b.returning_pct) - safeNum(a.returning_pct);
+      if (d !== 0) return d;
+      return safeNum(b.returning_cards) - safeNum(a.returning_cards);
+    });
+
+    if (!list.length) {
+      addEmptyRow(combinedTbody, 4, "No data");
+      return;
+    }
+
+    combinedTbody.innerHTML = list.map(function (r) {
+      return (
+        "<tr>" +
+          '<td style="min-width:160px;">' + escapeHtml(r.card_type || "UNKNOWN") + "</td>" +
+          '<td class="text-right">' + escapeHtml(fmtInt(r.unique_cards)) + "</td>" +
+          '<td class="text-right">' + escapeHtml(fmtInt(r.returning_cards)) + "</td>" +
+          '<td class="text-right font-weight-bold">' + escapeHtml(fmtPctFromPctValue(r.returning_pct)) + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  function flattenRestaurantRows(payload) {
+    var out = [];
+    var rests = payload && payload.restaurants ? payload.restaurants : {};
+
+    Object.keys(rests).forEach(function (restName) {
+      var rb = rests[restName] || {};
+      var overall = safeNum(rb.overall_returning_pct);
+
+      var cardTypes = Array.isArray(rb.card_types) ? rb.card_types : [];
+      cardTypes.forEach(function (ct) {
+        out.push({
+          restaurant: restName,
+          card_type: ct.card_type || "UNKNOWN",
+          unique_cards: safeNum(ct.unique_cards),
+          returning_cards: safeNum(ct.returning_cards),
+          returning_pct: safeNum(ct.returning_pct),
+          restaurant_overall_pct: overall
+        });
+      });
+    });
+
+    // Default sort: restaurant overall desc, then card returning_pct desc
+    out.sort(function (a, b) {
+      var d = b.restaurant_overall_pct - a.restaurant_overall_pct;
+      if (d !== 0) return d;
+      d = b.returning_pct - a.returning_pct;
+      if (d !== 0) return d;
+      return b.returning_cards - a.returning_cards;
+    });
+
+    return out;
+  }
+
+  function renderRestaurantTable(payload, query) {
+    clearTbody(restTbody);
+
+    var rows = STATE.flatRows || [];
+    var q = String(query || "").trim().toLowerCase();
+
+    if (q) {
+      rows = rows.filter(function (r) {
+        return (
+          String(r.restaurant).toLowerCase().includes(q) ||
+          String(r.card_type).toLowerCase().includes(q)
+        );
+      });
+    }
+
+    if (!rows.length) {
+      addEmptyRow(restTbody, 6, q ? "No matches" : "No data");
+      return;
+    }
+
+    restTbody.innerHTML = rows.map(function (r) {
+      return (
+        "<tr>" +
+          '<td style="min-width:260px;">' + escapeHtml(r.restaurant) + "</td>" +
+          '<td style="min-width:160px;">' + escapeHtml(r.card_type) + "</td>" +
+          '<td class="text-right">' + escapeHtml(fmtInt(r.unique_cards)) + "</td>" +
+          '<td class="text-right">' + escapeHtml(fmtInt(r.returning_cards)) + "</td>" +
+          '<td class="text-right">' + escapeHtml(fmtPctFromPctValue(r.returning_pct)) + "</td>" +
+          '<td class="text-right font-weight-bold">' + escapeHtml(fmtPctFromPctValue(r.restaurant_overall_pct)) + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  function setLoading() {
+    if (kpiUnique) kpiUnique.textContent = "…";
+    if (kpiReturning) kpiReturning.textContent = "…";
+    if (kpiPct) kpiPct.textContent = "…";
+    if (excludedEl) excludedEl.textContent = "…";
+
+    addEmptyRow(combinedTbody, 4, "Loading…");
+    addEmptyRow(restTbody, 6, "Loading…");
+  }
+
+  function setError(msg) {
+    if (kpiUnique) kpiUnique.textContent = "0";
+    if (kpiReturning) kpiReturning.textContent = "0";
+    if (kpiPct) kpiPct.textContent = "0%";
+    if (excludedEl) excludedEl.textContent = "—";
+    addEmptyRow(combinedTbody, 4, msg || "Failed to load");
+    addEmptyRow(restTbody, 6, msg || "Failed to load");
+  }
+
+  // ==========================================================
+  // FETCH
+  // ==========================================================
+  function loadCardInsights() {
+    var range = readRangeFromXRorDefault();
+    setLoading();
+
+    var url = buildUrl(range);
+
+    fetch(url, { method: "GET", headers: { "Accept": "application/json" }, credentials: "same-origin" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (payload) {
+        if (!payload || payload.status !== "success") {
+          throw new Error((payload && payload.message) ? payload.message : "API error");
+        }
+
+        STATE.lastPayload = payload;
+        STATE.flatRows = flattenRestaurantRows(payload);
+
+        // If API returns range, show it (UI inclusive in note only)
+        if (payload.range && payload.range.startdate && payload.range.enddate) {
+          var uiStart = payload.range.startdate;
+          // payload.range.enddate might be inclusive; keep it as API says
+          setRangeLabel(uiStart, payload.range.enddate);
+        }
+
+        renderKpis(payload);
+        renderCombinedTable(payload);
+        renderRestaurantTable(payload, searchInput ? searchInput.value : "");
+      })
+      .catch(function (err) {
+        console.error("Card insights load failed:", err);
+        setError(err && err.message ? err.message : "Network error");
+      });
+  }
+
+  // ==========================================================
+  // EVENTS
+  // ==========================================================
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      if (!STATE.lastPayload) return;
+      renderRestaurantTable(STATE.lastPayload, searchInput.value);
+    });
+  }
+
+  // If you have a form, submit triggers reload
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      loadCardInsights();
+    });
+  }
+
+  // If you use daterangepicker on the XR trigger, re-load on apply:
+  // (This is optional — it will work even without it.)
+  if (window.$ && xrLabel) {
+    var xrTrigger = document.querySelector(".xr-trigger");
+    if (xrTrigger && $.fn && $.fn.daterangepicker) {
+      $(xrTrigger).on("apply.daterangepicker", function () {
+        // assumes daterangepicker updates hidden inputs / XR wrapper
+        loadCardInsights();
+      });
+    }
+  }
+
+  // ==========================================================
+  // INIT
+  // ==========================================================
+  loadCardInsights();
+
+})();
+</script>
+	</body>
+</html>

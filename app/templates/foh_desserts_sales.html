@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<!-- =========================
+     SERVER DESSERT SALES (HTML)
+     ========================= -->
+<main role="main" class="main-content">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div>
+                <h4 class="mb-0">
+                  Server Dessert Sales Leaderboard
+                  <i class="fa-solid fa-circle-info"
+                     style="font-size: 14px;"
+                     title="Desserts are Selection.itemGroup = 'Desserts (BM)'. Shows covers, dessert qty, dessert revenue, and dessert SPH."></i>
+                </h4>
+                <div class="text-muted small">Leaderboard by service, with restaurant switch + date range.</div>
+              </div>
+
+              <form class="form-inline align-items-center server-dessert-sales-filters-form">
+                <!-- Date range (XR like your other widgets) -->
+                <div class="form-group mr-2">
+                  <div class="xr-date-wrapper" data-xr-range>
+                    <div class="xr-trigger border px-2 py-2 bg-light"
+                         role="button"
+                         tabindex="0"
+                         aria-haspopup="dialog"
+                         aria-expanded="false">
+                      <i class="fe fe-calendar fe-16 mx-2"></i>
+                      <span class="xr-label">Select range</span>
+                    </div>
+                    <input type="hidden" class="xr-start-input" name="startdate" autocomplete="off">
+                    <input type="hidden" class="xr-end-input" name="enddate" autocomplete="off">
+                  </div>
+                </div>
+
+                <!-- Restaurant dropdown -->
+                <div class="form-group mr-2">
+                  <select class="form-control form-control-sm server-dessert-restaurant-select" name="restaurant_guid" title="Restaurant">
+                    <option value="all">All Restaurants (Combined)</option>
+                    <option value="Brother Marcus - Angel">Brother Marcus - Angel</option>
+                    <option value="Brother Marcus - Borough">Brother Marcus - Borough</option>
+                    <option value="Brother Marcus - Canary Wharf">Brother Marcus - Canary Wharf</option>
+                    <option value="Brother Marcus - Covent Garden">Brother Marcus - Covent Garden</option>
+                    <option value="Brother Marcus - Soho">Brother Marcus - Soho</option>
+                    <option value="Brother Marcus - South Ken">Brother Marcus - South Ken</option>
+                    <option value="Brother Marcus - Spitalfields">Brother Marcus - Spitalfields</option>
+                    <option value="Brother Marcus - Victoria">Brother Marcus - Victoria</option>
+                  </select>
+                </div>
+
+                <!-- Service dropdown (hydrated from API) -->
+                <div class="form-group mr-2">
+                  <select class="form-control form-control-sm server-dessert-service-select" name="service" title="Service">
+                    <option value="Whole Day">Whole Day</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-primary mr-2" title="Apply filters">Apply</button>
+
+                <div class="ml-md-2 d-flex align-items-center">
+                  <div class="spinner-border spinner-border-sm text-primary mr-2 server-dessert-loading d-none"
+                       role="status" aria-label="Loading"></div>
+                  <div class="text-danger small server-dessert-error d-none">Failed to load</div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Totals -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="text-muted small">
+                Totals (selected service):
+                <span class="ml-2">Covers: <span class="font-weight-bold server-dessert-total-covers">0</span></span>
+                <span class="ml-3">Dessert Qty: <span class="font-weight-bold server-dessert-total-qty">0</span></span>
+                <span class="ml-3">Dessert Revenue: <span class="font-weight-bold server-dessert-total-rev">£0.00</span></span>
+                <span class="ml-3">Dessert SPH: <span class="font-weight-bold server-dessert-total-sph">£0.0000</span></span>
+              </div>
+
+              <div class="text-muted small server-dessert-range-note"></div>
+            </div>
+
+            <!-- Leaderboard table -->
+            <div class="table-responsive">
+              <table class="table" id="serverDessertSalesTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 220px;">Server</th>
+                    <th class="text-right" style="min-width: 90px;">Covers</th>
+                    <th class="text-right" style="min-width: 110px;">Dessert Qty</th>
+                    <th class="text-right" style="min-width: 140px;">Dessert Revenue</th>
+                    <th class="text-right" style="min-width: 110px;">Dessert SPH</th>
+                  </tr>
+                </thead>
+                <tbody class="server-dessert-tbody">
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              Dessert definition: <span class="font-weight-bold">Selection.itemGroup = "Desserts (BM)"</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  // ✅ your desserts endpoint
+  var API_URL = "/backend/foh_desserts_sales";
+
+  // ✅ restaurant display keys must match payload.data.restaurants keys
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) { var n = Number(x); return Number.isFinite(n) ? n : 0; }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function money(x) { var n = safeNum(x); return "£" + n.toFixed(2); }
+  function money4(x) { var n = safeNum(x); return "£" + n.toFixed(4); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function show(el){ if(el) el.classList.remove("d-none"); }
+  function hide(el){ if(el) el.classList.add("d-none"); }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function clearTable(tbody, colspan, msg) {
+    tbody.innerHTML =
+      '<tr><td colspan="' + colspan + '" class="text-center text-muted py-4">' +
+      escapeHtml(msg || "No data") +
+      "</td></tr>";
+  }
+
+  // ==========================================================
+  // PAYLOAD ACCESSORS (MATCHING YOUR DESSERTS API)
+  //
+  // payload.data.combined.services[svc] -> { totals, servers:[{server, totals:{covers,dessert_qty,dessert_revenue,dessert_sph}}] }
+  // payload.data.restaurants[restName].services[svc] -> same
+  // ==========================================================
+  function getDataRoot(payload) {
+    return payload && payload.data ? payload.data : null;
+  }
+
+  function getScopeBlock(payload, scopeName) {
+    var root = getDataRoot(payload);
+    if (!root) return null;
+
+    if ((scopeName || "combined") === "combined") return root.combined || null;
+
+    var rmap = root.restaurants || {};
+    return rmap[scopeName] || null;
+  }
+
+  function getServiceBlock(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function getServiceNamesFromCombined(payload) {
+    var root = getDataRoot(payload);
+    var combined = root && root.combined ? root.combined : null;
+    var svcs = combined && combined.services ? combined.services : null;
+    if (!svcs) return ["Whole Day"];
+
+    var names = Object.keys(svcs).sort();
+    if (names.indexOf("Whole Day") >= 0) {
+      names = ["Whole Day"].concat(names.filter(function(n){ return n !== "Whole Day"; }));
+    }
+    return names.length ? names : ["Whole Day"];
+  }
+
+  // ==========================================================
+  // MAIN INIT
+  // ==========================================================
+  function initServerDessertLeaderboard() {
+    var tableEl = document.querySelector("#serverDessertSalesTable");
+    if (!tableEl) return;
+
+    var rootEl = tableEl.closest(".container-fluid") || document;
+    if (rootEl.__bmServerDessertInit) return;
+    rootEl.__bmServerDessertInit = true;
+
+    var form = rootEl.querySelector(".server-dessert-sales-filters-form");
+    var tbody = rootEl.querySelector(".server-dessert-tbody");
+
+    // IMPORTANT: match your HTML classes
+    var xrStartInput = rootEl.querySelector(".server-dessert-sales-filters-form .xr-start-input");
+    var xrEndInput = rootEl.querySelector(".server-dessert-sales-filters-form .xr-end-input");
+
+    // ✅ scope dropdown: combined + restaurants
+    var scopeSelect = rootEl.querySelector(".server-dessert-restaurant-select");
+    // ✅ service dropdown
+    var serviceSelect = rootEl.querySelector(".server-dessert-service-select");
+
+    var loadingEl = rootEl.querySelector(".server-dessert-loading");
+    var errorEl = rootEl.querySelector(".server-dessert-error");
+
+    var rangeNote = rootEl.querySelector(".server-dessert-range-note");
+    var totalCoversEl = rootEl.querySelector(".server-dessert-total-covers");
+    var totalQtyEl = rootEl.querySelector(".server-dessert-total-qty");
+    var totalRevEl = rootEl.querySelector(".server-dessert-total-rev");
+    var totalSphEl = rootEl.querySelector(".server-dessert-total-sph");
+
+    if (!form || !tbody) return;
+
+    // STATE
+    var LS_KEY = "bm_server_dessert_leaderboard_v1";
+    var state = (function loadState(){
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { return null; }
+    })() || {
+      range: defaultWeekRangeYmd(),
+      scope: "combined",       // ✅ THIS is what makes switching work (no refetch needed)
+      serviceName: "Whole Day",
+      payload: null
+    };
+
+    var aborter = null;
+
+    function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function setXRLabel(startYmd, endYmd) {
+      var label = rootEl.querySelector(".server-dessert-sales-filters-form .xr-label");
+      if (label) label.textContent = startYmd + " → " + endYmd;
+    }
+
+    function applyRangeToInputs() {
+      if (xrStartInput) xrStartInput.value = state.range.startYmd;
+      if (xrEndInput) xrEndInput.value = state.range.endYmd;
+      setXRLabel(state.range.startYmd, state.range.endYmd);
+    }
+
+    function readRangeFromInputs() {
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(xrStartInput && xrStartInput.value) || state.range.startYmd || dflt.startYmd;
+      var endYmd = toYmdFlexible(xrEndInput && xrEndInput.value) || state.range.endYmd || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(startYmd, endYmd);
+      saveState();
+      return state.range;
+    }
+
+    function setLoading(msg){
+      clearTable(tbody, 5, msg || "Loading…");
+      if (loadingEl) show(loadingEl);
+      if (errorEl) hide(errorEl);
+    }
+
+    function setError(msg){
+      clearTable(tbody, 5, msg || "Fetch failed");
+      if (loadingEl) hide(loadingEl);
+      if (errorEl) { errorEl.textContent = msg || "Failed to load"; show(errorEl); }
+    }
+
+    function hydrateServiceDropdown(payload) {
+      if (!serviceSelect) return;
+
+      var names = getServiceNamesFromCombined(payload);
+      if (!names || !names.length) return;
+
+      var current = state.serviceName || "Whole Day";
+
+      serviceSelect.innerHTML = names.map(function(n){
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
+      }).join("");
+
+      if (names.indexOf(current) >= 0) {
+        serviceSelect.value = current;
+      } else if (names.indexOf("Whole Day") >= 0) {
+        serviceSelect.value = "Whole Day";
+        state.serviceName = "Whole Day";
+      } else {
+        serviceSelect.value = names[0];
+        state.serviceName = names[0];
+      }
+    }
+
+    function renderSummary(serviceBlock) {
+      if (!serviceBlock || !serviceBlock.totals) {
+        if (totalCoversEl) totalCoversEl.textContent = "0";
+        if (totalQtyEl) totalQtyEl.textContent = "0";
+        if (totalRevEl) totalRevEl.textContent = "£0.00";
+        if (totalSphEl) totalSphEl.textContent = "£0.0000";
+        return;
+      }
+
+      var t = serviceBlock.totals;
+      if (totalCoversEl) totalCoversEl.textContent = String(Math.round(safeNum(t.covers)));
+      if (totalQtyEl) totalQtyEl.textContent = String(Math.round(safeNum(t.dessert_qty)));
+      if (totalRevEl) totalRevEl.textContent = money(t.dessert_revenue);
+      if (totalSphEl) totalSphEl.textContent = money4(t.dessert_sph);
+    }
+
+    function renderLeaderboard(payload) {
+      if (!payload || payload.status !== "success") {
+        clearTable(tbody, 5, "No data yet — apply filters");
+        renderSummary(null);
+        return;
+      }
+
+      var scopeName = state.scope || "combined";
+      var serviceName = state.serviceName || "Whole Day";
+
+      var scopeBlock = getScopeBlock(payload, scopeName);
+      var serviceBlock = getServiceBlock(scopeBlock, serviceName);
+
+      if (rangeNote) {
+        rangeNote.textContent =
+          escapeHtml(state.range.startYmd) + " → " + escapeHtml(state.range.endYmd) +
+          " • " + (scopeName === "combined" ? "Combined" : escapeHtml(scopeName)) +
+          " • " + escapeHtml(serviceName);
+      }
+
+      if (!serviceBlock || !Array.isArray(serviceBlock.servers) || !serviceBlock.servers.length) {
+        clearTable(tbody, 5, "No server dessert data for this selection");
+        renderSummary(serviceBlock);
+        return;
+      }
+
+      renderSummary(serviceBlock);
+
+      // sort by dessert revenue desc (leaderboard)
+      var rows = serviceBlock.servers.slice().sort(function(a,b){
+        var ar = safeNum(a && a.totals ? a.totals.dessert_revenue : 0);
+        var br = safeNum(b && b.totals ? b.totals.dessert_revenue : 0);
+        return br - ar;
+      }).map(function(r){
+        var name = (r && r.server) ? r.server : "Unknown";
+        var t = (r && r.totals) ? r.totals : {};
+
+        return (
+          "<tr>" +
+            "<td class='font-weight-bold'>" + escapeHtml(name) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(String(Math.round(safeNum(t.covers)))) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(String(Math.round(safeNum(t.dessert_qty)))) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(money(t.dessert_revenue)) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(money4(t.dessert_sph)) + "</td>" +
+          "</tr>"
+        );
+      });
+
+      tbody.innerHTML = rows.join("");
+    }
+
+    function buildUrl() {
+      var r = state.range;
+
+      // ✅ fetch once for ALL restaurants so switching works without refetch
+      // (same pattern as your server_sales widget)
+      var qs = new URLSearchParams();
+      qs.set("restaurant_guid", "all");
+      qs.set("startdate", r.startYmd);
+      qs.set("enddate", r.endYmd);
+      return API_URL + "?" + qs.toString();
+    }
+
+    function fetchAll() {
+      if (aborter) { try { aborter.abort(); } catch (e) {} }
+      aborter = new AbortController();
+
+      setLoading("Loading…");
+
+      var url = buildUrl();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" }, signal: aborter.signal })
+        .then(function (resp) { if (!resp.ok) throw new Error("HTTP " + resp.status); return resp.json(); })
+        .then(function (payload) { state.payload = payload; saveState(); return payload; });
+    }
+
+    function render() {
+      var payload = state.payload;
+      if (payload && payload.status === "success") {
+        hydrateServiceDropdown(payload);
+      }
+      renderLeaderboard(payload);
+      if (loadingEl) hide(loadingEl);
+    }
+
+    function refresh() {
+      readRangeFromInputs();
+      fetchAll()
+        .then(function () { render(); })
+        .catch(function (err) {
+          console.error("server_dessert_sales fetch failed:", err);
+          setError("Failed to load");
+          if (loadingEl) hide(loadingEl);
+        });
+    }
+
+    // ----------------------------------------------------------
+    // BINDINGS
+    // ----------------------------------------------------------
+    if (scopeSelect) {
+      // Populate dropdown if it's empty (optional safety)
+      if (!scopeSelect.querySelector("option")) {
+        var opts = ['<option value="combined">Combined</option>']
+          .concat(REST_NAMES.map(function(n){
+            return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
+          }));
+        scopeSelect.innerHTML = opts.join("");
+      }
+
+      scopeSelect.value = state.scope || "combined";
+      scopeSelect.addEventListener("change", function () {
+        state.scope = scopeSelect.value || "combined";
+        saveState();
+        render(); // ✅ no refetch needed; uses already-fetched payload
+      });
+    }
+
+    if (serviceSelect) {
+      serviceSelect.value = state.serviceName || "Whole Day";
+      serviceSelect.addEventListener("change", function () {
+        state.serviceName = serviceSelect.value || "Whole Day";
+        saveState();
+        render(); // ✅ no refetch needed
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        refresh();
+      });
+    }
+
+    // INIT
+    applyRangeToInputs();
+    render();   // placeholders
+    refresh();  // fetch
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initServerDessertLeaderboard);
+  } else {
+    initServerDessertLeaderboard();
+  }
+})();
+</script>
+
+	</body>
+</html>

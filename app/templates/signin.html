@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  
+
+  {% include 'components/head.html' %}
+
+  <body class="light ">
+<div class="wrapper vh-100">
+  <div class="row align-items-center h-100">
+    <form class="col-lg-3 col-md-4 col-10 mx-auto text-center"
+          method="POST"
+          action="">
+
+      <img src="{{ url_for('static', filename='assets/images/logo.png') }}"
+           alt="Logo"
+           width="200"
+           class="img-fluid mb-4">
+
+      <h1 class="h3 mb-4">Sign in</h1>
+
+      <div class="form-group">
+        <label for="email" class="sr-only">Email address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control form-control-lg"
+          placeholder="Email address"
+          required
+          autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="sr-only">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control form-control-lg"
+          placeholder="Password"
+          required>
+      </div>
+
+      <!-- Remember + Forgot -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="custom-control custom-checkbox">
+          <input
+            type="checkbox"
+            class="custom-control-input"
+            id="remember"
+            name="remember">
+          <label class="custom-control-label" for="remember">
+            Remember me
+          </label>
+        </div>
+
+        <a href=""
+           class="text-muted small">
+          Forgot password?
+        </a>
+      </div>
+
+      <button class="btn btn-lg btn-primary btn-block" type="submit">
+        Let me in
+      </button>
+
+      <p class="mt-5 mb-3 text-muted">
+        © Brother Marcus 2026
+      </p>
+
+    </form>
+  </div>
+</div>
+
+    <script src="../static/js/jquery.min.js"></script>
+    <script src="../static/js/popper.min.js"></script>
+    <script src="../static/js/moment.min.js"></script>
+    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="../static/js/simplebar.min.js"></script>
+    <script src='../static/js/daterangepicker.js'></script>
+    <script src='../static/js/jquery.stickOnScroll.js'></script>
+    <script src="../static/js/tinycolor-min.js"></script>
+    <script src="../static/js/config.js"></script>
+    <script src="../static/js/apps.js"></script>
+
+  </body>
+</html>
+</body>
+</html>

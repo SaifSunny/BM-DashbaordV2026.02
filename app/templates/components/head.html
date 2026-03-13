@@ -1,0 +1,400 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <link rel="icon" href="../static/assets/images/icon.jpg" type="image/x-icon">
+  <title>BM | Dashboard</title>
+
+  <!-- Simple bar CSS -->
+  <link rel="stylesheet" href="../static/css/simplebar.css">
+
+  <!-- Fonts CSS -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,100;0,200;0,300;0,400;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+    integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  >
+
+  <!-- Icons + Vendor CSS -->
+  <link rel="stylesheet" href="../static/css/feather.css">
+  <link rel="stylesheet" href="../static/css/select2.css">
+  <link rel="stylesheet" href="../static/css/dropzone.css">
+  <link rel="stylesheet" href="../static/css/uppy.min.css">
+  <link rel="stylesheet" href="../static/css/jquery.steps.css">
+  <link rel="stylesheet" href="../static/css/jquery.timepicker.css">
+  <link rel="stylesheet" href="../static/css/quill.snow.css">
+
+  <!-- Date Range Picker CSS -->
+  <link rel="stylesheet" href="../static/css/daterangepicker.css">
+
+  
+  <!-- App CSS -->
+  <link rel="stylesheet" href="../static/css/app-light.css" id="lightTheme">
+  <link rel="stylesheet" href="../static/css/app-dark.css" id="darkTheme" disabled>
+
+  <!-- =========================
+       CUSTOM STYLES (MERGED / CLEANED)
+       - Removed duplicate .xr-* block (kept the richer animated one)
+       - Kept daterangepicker z-index + right align rules
+       ========================= -->
+  <style>
+    body {
+      overflow-y: auto;   /* allow vertical scrolling */
+      overflow-x: hidden; /* avoid sideways scroll */
+    }
+
+    /* Password eye toggle */
+    .password-wrap { position: relative; }
+    .password-wrap .form-control { padding-right: 2.5rem; }
+
+    .eye-btn {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0.45;
+    }
+
+    .eye-btn:hover,
+    .eye-btn:focus,
+    .eye-btn:active {
+      background: transparent;
+      outline: none;
+      box-shadow: none;
+      opacity: 0.45;
+    }
+
+    #password-rules li { transition: color 0.2s ease; }
+
+    /* Force daterangepicker dropdown to align right + overlay on top of UI */
+    .daterangepicker {
+      right: 0 !important;
+      left: auto !important;
+      margin-right: 3%;
+      margin-top: 1%;
+      z-index: 9999 !important;
+    }
+
+    .daterangepicker.opensright:before,
+    .daterangepicker.opensright:after {
+      left: auto !important;
+      right: 20px !important; /* arrow position */
+    }
+
+    /* Small hover lift */
+    .bm-hover-lift {
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .bm-hover-lift:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+    }
+
+    /* Date range control look */
+    #reportrange {
+      cursor: pointer;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    /* Keep filter button fixed size */
+    .bm-filter-btn {
+      width: 40px;
+      min-width: 40px;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Dropdown panel */
+    .bm-dropdown {
+      width: 360px;
+      max-width: 92vw;
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .bm-dropdown-shadow { box-shadow: 0 18px 45px rgba(0, 0, 0, .14); }
+
+    .bm-dropdown-header {
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .02), rgba(0, 0, 0, 0));
+    }
+
+    .bm-dropdown-title {
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+
+    .bm-dropdown-subtitle {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .bm-dropdown-body {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    /* Left aligned options */
+    .bm-option {
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      transition: background 120ms ease, transform 120ms ease, opacity 120ms ease;
+    }
+
+    .bm-option:hover {
+      background: rgba(0, 0, 0, .035);
+      transform: translateY(-1px);
+    }
+
+    .bm-option-text {
+      margin-left: 10px;
+      line-height: 1.2;
+      flex: 1;
+    }
+
+    .bm-checkbox {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    /* Nice open animation */
+    .dropdown-menu.animate {
+      transform-origin: top right;
+      animation: bmDropIn 160ms ease-out;
+    }
+
+    @keyframes bmDropIn {
+      from { opacity: 0; transform: translateY(-6px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Restaurant search highlight */
+    #restaurantSearch { border-radius: 8px; }
+
+    .bm-option mark {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    /* ✅ XR date range picker (kept the richer/animated version) */
+    .xr-popup {
+      position: absolute;
+      z-index: 999999;
+      width: 760px;
+      max-width: calc(100vw - 16px);
+      background: #fff;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 12px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.22);
+      padding: 12px;
+      transform-origin: top left;
+
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      transition: opacity 140ms ease, transform 160ms cubic-bezier(.2,.8,.2,1);
+      will-change: transform, opacity;
+    }
+
+    .xr-popup.xr-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .xr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .xr-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .xr-icon-btn {
+      border: 1px solid rgba(0,0,0,.12);
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .xr-body {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 12px;
+    }
+
+    .xr-shortcuts {
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .xr-shortcuts-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .xr-shortcut-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(0,0,0,.10);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 8px;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    .xr-shortcut-btn:hover {
+      background: rgba(0,0,0,.04);
+      transform: translateY(-1px);
+    }
+
+    .xr-months {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .xr-cal {
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .xr-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .xr-cal-title {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .xr-nav { display: inline-flex; gap: 6px; }
+
+    .xr-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .xr-dow {
+      font-size: 11px;
+      text-align: center;
+      opacity: .6;
+      padding: 4px 0;
+    }
+
+    .xr-day {
+      text-align: center;
+      padding: 7px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      border: 1px solid transparent;
+      transition: background 120ms ease, transform 120ms ease, border-color 120ms ease;
+    }
+
+    .xr-day:hover {
+      border-color: rgba(0,0,0,.12);
+      background: rgba(0,0,0,.04);
+      transform: translateY(-1px);
+    }
+
+    .xr-day.xr-muted {
+      color: rgba(0,0,0,.30);
+      cursor: default;
+      background: transparent !important;
+      border-color: transparent !important;
+      transform: none !important;
+    }
+
+    .xr-day.xr-start,
+    .xr-day.xr-end {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    .xr-day.xr-inrange {
+      background: rgba(37,99,235,.14);
+      border-color: transparent;
+    }
+
+    .xr-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0,0,0,.08);
+    }
+
+    .xr-range-text {
+      font-size: 13px;
+      color: rgba(0,0,0,.65);
+    }
+
+    .xr-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,.15);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .xr-btn-primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    @media (max-width: 820px) {
+      .xr-popup { width: 96vw; }
+      .xr-body { grid-template-columns: 1fr; }
+      .xr-months { grid-template-columns: 1fr; }
+    }
+
+    /* Service buttons spacing */
+    .service-buttons > button { margin-right: 8px; margin-bottom: 2px; }
+    .service-buttons > button:last-child { margin-right: 0; }
+  </style>
+</head>

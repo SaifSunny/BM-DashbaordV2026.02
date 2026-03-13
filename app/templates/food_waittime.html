@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<main role="main" class="main-content">
+  <!-- =========================
+       FOOD WAIT TIME (UNCHANGED TABLE)
+       ========================= -->
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+        <div class="card shadow">
+          <div class="card-body p-4">
+
+            <!-- Header row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Food Wait Time
+                <i class="fa-solid fa-circle-info"
+                   style="font-size: 14px;"
+                   title="Food item wait time by date/time and service. Uses first FOOD selection per order (earliest modified time). Outliers removed (discounts/modifiers + staff/manager/training etc)."></i>
+              </h4>
+
+              <div class="d-flex align-items-center flex-wrap">
+                <form class="form-inline align-items-center foodwait-filters-form">
+                  <div class="form-group mr-2">
+                    <div class="xr-date-wrapper" data-xr-range>
+                      <div class="xr-trigger border px-2 py-2 bg-light"
+                           role="button"
+                           tabindex="0"
+                           aria-haspopup="dialog"
+                           aria-expanded="false">
+                        <i class="fe fe-calendar fe-16 mx-2"></i>
+                        <span class="xr-label">Select range</span>
+                      </div>
+                      <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                      <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                    </div>
+                  </div>
+
+                  <input type="hidden" name="restaurant_guids" value="all">
+                  <button type="submit" class="btn btn-sm btn-primary mr-2" title="Apply filters">Apply</button>
+
+                  <div class="ml-md-2 d-flex align-items-center">
+                    <div class="spinner-border spinner-border-sm text-primary mr-2 foodwait-loading d-none"
+                         role="status" aria-label="Loading"></div>
+                    <div class="text-danger small foodwait-error d-none">Failed to load</div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Controls row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="d-flex align-items-center mb-2 mb-md-0">
+
+                <label class="small text-muted mb-0 mr-2">Service</label>
+                <select class="form-control form-control-sm foodwait-service-select" style="min-width: 200px;">
+                  <option value="Whole Day" selected>Whole Day</option>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Brunch">Brunch</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+
+                <label class="small text-muted mb-0 ml-3 mr-2">Metric</label>
+                <select class="form-control form-control-sm foodwait-metric-select" style="min-width: 160px;">
+                  <option value="avg" selected>Avg Wait (min)</option>
+                  <option value="min">Min Wait (min)</option>
+                  <option value="max">Max Wait (min)</option>
+                  <option value="count">Orders Count</option>
+                </select>
+
+              </div>
+
+              <div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-foodwait-granularity>
+                <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+              </div>
+
+              <div class="text-muted small">
+                Overall:
+                <span class="font-weight-bold foodwait-total-badge">0</span>
+              </div>
+            </div>
+
+            <!-- Export -->
+            <div class="d-flex justify-content-end mb-3">
+              <div class="btn-group" role="group" aria-label="Export">
+                <button type="button" class="btn btn-sm btn-outline-secondary foodwait-export-csv" title="Export to CSV">
+                  <i class="fe fe-download mr-1"></i> CSV
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary foodwait-export-xlsx" title="Export to Excel">
+                  <i class="fe fe-file-text mr-1"></i> Excel
+                </button>
+              </div>
+            </div>
+
+            <!-- Table (UNCHANGED) -->
+            <div class="table-responsive">
+              <table class="table datatables" id="foodWaitTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 120px;">
+                      <span class="foodwait-time-col-label">Date</span>
+                    </th>
+                    <th class="text-right">Combined</th>
+                    <th class="text-right">Angel</th>
+                    <th class="text-right">Borough</th>
+                    <th class="text-right">Canary Wharf</th>
+                    <th class="text-right">Covent Garden</th>
+                    <th class="text-right">Soho</th>
+                    <th class="text-right">South Ken</th>
+                    <th class="text-right">Spitalfields</th>
+                    <th class="text-right">Victoria</th>
+                  </tr>
+                </thead>
+                <tbody class="foodwait-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2 foodwait-range-note"></div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+       LATE FOOD ORDERS (UNCHANGED TABLES)
+       ========================= -->
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <div class="card shadow">
+          <div class="card-body p-4">
+
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Late Food Orders
+                <i class="fa-solid fa-circle-info"
+                   style="font-size: 14px;"
+                   title="Late food orders based on first FOOD selection per order (earliest modified time). Outliers removed (discounts/modifiers + staff/manager/training etc). Returns ALL late orders above threshold."></i>
+              </h4>
+
+
+            </div>
+
+            <!-- Range + badges -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-4">
+              <div class="small text-muted">
+                Range: <span class="latefood-range-text">—</span>
+              </div>
+              <div class="small text-muted">
+                Late threshold: <span class="font-weight-bold latefood-threshold-badge">—</span>
+                &nbsp;|&nbsp; Cutoff: <span class="font-weight-bold latefood-cutoff-badge">—</span>
+                &nbsp;|&nbsp; Category: <span class="font-weight-bold latefood-category-badge">food</span>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 TABLE 1: Network Summary (All Restaurants Combined)
+                 ===================================================== -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+              <h5 class="mb-0">Network Summary (All Restaurants Combined)</h5>
+              <div class="small text-muted">Overall late performance in selected range.</div>
+            </div>
+
+            <div class="table-responsive mb-4">
+              <table class="table table-sm datatables" id="lateFoodNetworkSummaryTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 220px;">Metric</th>
+                    <th class="text-right" style="min-width: 160px;">Value</th>
+                  </tr>
+                </thead>
+                <tbody class="latefood-network-tbody">
+                  <tr>
+                    <td colspan="2" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- =====================================================
+                 TABLE 2: Service Breakdown (Dropdown)
+                 ===================================================== -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+              <h5 class="mb-0">Service Breakdown</h5>
+              <div class="small text-muted">Late performance by meal period.</div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+              <div class="d-flex align-items-center" style="gap: 8px;">
+                <label class="small text-muted mb-0" for="lateFoodBreakdownRestaurantSelect">Restaurant</label>
+                <select id="lateFoodBreakdownRestaurantSelect"
+                        class="form-control form-control-sm latefood-breakdown-restaurant"
+                        style="min-width: 320px;">
+                  <option value="combined" selected>Combined (All Restaurants)</option>
+                </select>
+              </div>
+
+              <div class="small text-muted latefood-callouts text-right" style="max-width: 700px;">
+                <!-- JS will write callouts here -->
+              </div>
+            </div>
+
+            <div class="table-responsive mb-4">
+              <table class="table datatables" id="lateFoodServiceBreakdownTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 140px;">Meal Period</th>
+                    <th class="text-right" style="min-width: 120px;">Late Orders</th>
+                    <th class="text-right" style="min-width: 110px;">Late %</th>
+                    <th class="text-right" style="min-width: 120px;">Total Orders</th>
+                    <th class="text-right" style="min-width: 190px;">Late Avg Food Wait (Min)</th>
+                    <th class="text-right" style="min-width: 160px;">Late Threshold (Min)</th>
+                  </tr>
+                </thead>
+                <tbody class="latefood-breakdown-tbody">
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- =====================================================
+                 TABLE 3: Late Top 5 Orders (Dropdown)
+                 NOTE: table kept the same, but label now indicates ALL late orders.
+                 ===================================================== -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+              <h5 class="mb-0">Late Orders (By Restaurant)</h5>
+              <div class="small text-muted">Shows all late orders above the threshold (sorted by wait time).</div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+              <div class="d-flex align-items-center" style="gap: 8px;">
+                <label class="small text-muted mb-0" for="lateFoodTopRestaurantSelect">Restaurant</label>
+                <select id="lateFoodTopRestaurantSelect"
+                        class="form-control form-control-sm latefood-top-restaurant"
+                        style="min-width: 320px;">
+                  <option value="combined" selected>Combined (All Restaurants)</option>
+                </select>
+              </div>
+
+              <div class="small text-muted">
+                Showing <span class="latefood-topn">all</span> late orders
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table datatables" id="lateFoodTopOrdersTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 130px;">Business Date</th>
+                    <th style="min-width: 120px;">Day</th>
+                    <th style="min-width: 140px;">Service</th>
+                    <th style="min-width: 110px;">Table No.</th>
+                    <th class="text-right" style="min-width: 120px;">Wait (Min)</th>
+                    <th style="min-width: 320px;">Order GUID</th>
+                    <th style="min-width: 260px;">First Food Item</th>
+                  </tr>
+                </thead>
+                <tbody class="latefood-toporders-tbody">
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              Notes: Network summary is always combined. Dropdowns control what’s shown in breakdown + late orders table.
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/food_wait_and_late_orders"; // ✅ your merged route
+  var DEFAULT_CATEGORY = "food";
+  var TOP_N = 20;
+
+  var GRANULARITY_MAP = { "15m": "15m", "30m": "30m", "1h": "60m", "daily": "day" };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  var REST_SHORT = {
+    "Brother Marcus - Angel": "Angel",
+    "Brother Marcus - Borough": "Borough",
+    "Brother Marcus - Canary Wharf": "Canary Wharf",
+    "Brother Marcus - Covent Garden": "Covent Garden",
+    "Brother Marcus - Soho": "Soho",
+    "Brother Marcus - South Ken": "South Ken",
+    "Brother Marcus - Spitalfields": "Spitalfields",
+    "Brother Marcus - Victoria": "Victoria"
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function show(el){ if(el) el.classList.remove("d-none"); }
+  function hide(el){ if(el) el.classList.add("d-none"); }
+
+  function fmtInt(n){
+    var x = Number(n);
+    if (!Number.isFinite(x)) return "—";
+    return x.toLocaleString();
+  }
+
+  function fmtPct(n){
+    var x = Number(n);
+    if (!Number.isFinite(x)) return "—";
+    return x.toFixed(2) + "%";
+  }
+
+  function fmtMin(n){
+    var x = Number(n);
+    if (!Number.isFinite(x)) return "—";
+    // show nice for whole-ish numbers
+    return (Math.abs(x - Math.round(x)) < 1e-9) ? String(Math.round(x)) : x.toFixed(2);
+  }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function ymdToDate(ymdStr) {
+    var p = (ymdStr || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(ymd(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = b.getAttribute("data-value") === value;
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function getMomentRangeLabel(s, e){
+    if (window.moment) {
+      var a = window.moment(s, "YYYY-MM-DD");
+      var b = window.moment(e, "YYYY-MM-DD");
+      if (a.isValid() && b.isValid()) return a.format("DD MMM YYYY") + " → " + b.format("DD MMM YYYY");
+    }
+    return s + " → " + e;
+  }
+
+  // ==========================================================
+  // EXPORT (CSV / XLSX)
+  // - Works for ALL tables if you add buttons with:
+  //   data-export-format="csv|xlsx" data-export-table="#tableId"
+  // - Also supports: data-table="#tableId" and class .export-csv/.export-xlsx
+  // ==========================================================
+  function tableToMatrix(tableEl) {
+    var rows = [];
+    if (!tableEl) return rows;
+
+    var thead = tableEl.querySelector("thead");
+    if (thead) {
+      thead.querySelectorAll("tr").forEach(function (tr) {
+        var r = [];
+        tr.querySelectorAll("th,td").forEach(function (cell) {
+          r.push(cleanCellText(cell));
+        });
+        if (r.length) rows.push(r);
+      });
+    }
+
+    var tbody = tableEl.querySelector("tbody") || tableEl;
+    tbody.querySelectorAll("tr").forEach(function (tr) {
+      // skip hidden rows
+      if (tr.classList && tr.classList.contains("d-none")) return;
+      var r = [];
+      tr.querySelectorAll("th,td").forEach(function (cell) {
+        r.push(cleanCellText(cell));
+      });
+      if (r.length) rows.push(r);
+    });
+
+    return rows;
+  }
+
+  function cleanCellText(cell) {
+    if (!cell) return "";
+    // If it's a "section header" row with colspan, keep it as first col value
+    var colspan = Number(cell.getAttribute("colspan") || "1");
+    var txt = (cell.innerText || cell.textContent || "").replace(/\s+/g, " ").trim();
+    // Excel likes tabs/newlines removed
+    txt = txt.replace(/\r?\n/g, " ").trim();
+    if (colspan > 1) return txt; // still fine, but will just place in one cell in CSV
+    return txt;
+  }
+
+  function downloadBlob(filename, blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function exportTableCSV(tableEl, filename) {
+    var data = tableToMatrix(tableEl);
+    var csv = data.map(function (row) {
+      return row.map(function (v) {
+        var s = String(v == null ? "" : v);
+        // escape quotes
+        if (s.includes('"')) s = s.replace(/"/g, '""');
+        // wrap if needed
+        if (/[",\n]/.test(s)) s = '"' + s + '"';
+        return s;
+      }).join(",");
+    }).join("\n");
+
+    downloadBlob(filename || "export.csv", new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  }
+
+  function exportTableXLSX(tableEl, filename) {
+    // Prefer SheetJS if available
+    if (window.XLSX && typeof window.XLSX.utils === "object") {
+      var wb = window.XLSX.utils.book_new();
+      var ws = window.XLSX.utils.aoa_to_sheet(tableToMatrix(tableEl));
+      window.XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      window.XLSX.writeFile(wb, filename || "export.xlsx");
+      return;
+    }
+
+    // Fallback: HTML table to Excel (works in most browsers)
+    var html = "<html><head><meta charset='UTF-8'></head><body>" + tableEl.outerHTML + "</body></html>";
+    downloadBlob((filename || "export.xls"), new Blob([html], { type: "application/vnd.ms-excel" }));
+  }
+
+  function inferExportFilename(tableEl, suffix) {
+    var id = tableEl && tableEl.id ? tableEl.id : "table";
+    return id + "_" + ymd(new Date()) + "." + (suffix || "csv");
+  }
+
+  function wireTableExports(root) {
+    var scope = root || document;
+
+    function resolveTableSelector(btn) {
+      return btn.getAttribute("data-export-table") || btn.getAttribute("data-table") || btn.getAttribute("data-target") || "";
+    }
+
+    function resolveFormat(btn) {
+      return (btn.getAttribute("data-export-format") ||
+              (btn.classList.contains("export-xlsx") ? "xlsx" :
+              (btn.classList.contains("export-csv") ? "csv" : "")) || "").toLowerCase();
+    }
+
+    scope.querySelectorAll("[data-export-table],[data-table],.export-csv,.export-xlsx").forEach(function (btn) {
+      if (btn.__bmExportWired) return;
+      var format = resolveFormat(btn);
+      var sel = resolveTableSelector(btn);
+
+      // If no selector and button is inside a card, try nearest table
+      var tableEl = sel ? document.querySelector(sel) : null;
+      if (!tableEl) {
+        var card = btn.closest(".card") || btn.closest(".table-responsive") || document;
+        tableEl = card.querySelector("table");
+      }
+      if (!tableEl) return;
+
+      btn.__bmExportWired = true;
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        var f = format || "csv";
+        var filename = btn.getAttribute("data-export-filename") || inferExportFilename(tableEl, f === "xlsx" ? "xlsx" : "csv");
+
+        if (f === "xlsx") exportTableXLSX(tableEl, filename);
+        else exportTableCSV(tableEl, filename);
+      });
+    });
+  }
+
+  // ==========================================================
+  // PAYLOAD SHAPE HELPERS (your response)
+  // ==========================================================
+  function extractIntervalBlock(resp, intervalKey) {
+    if (!resp || !resp.intervals) return null;
+    var apiKey = GRANULARITY_MAP[intervalKey] || "15m";
+    return resp.intervals[apiKey] || null;
+  }
+
+  function getServiceBlock(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function getSeriesByDate(scopeBlock, serviceName) {
+    var svc = getServiceBlock(scopeBlock, serviceName);
+    var fw = svc && svc.food_wait ? svc.food_wait : null;
+    return fw && fw.series_by_date ? fw.series_by_date : null;
+  }
+
+  function readCell(scopeBlock, serviceName, dateKey, timeKey) {
+    var sbd = getSeriesByDate(scopeBlock, serviceName);
+    if (!sbd || !sbd[dateKey] || typeof sbd[dateKey] !== "object") return null;
+    var cell = sbd[dateKey][timeKey];
+    return (cell && typeof cell === "object") ? cell : null;
+  }
+
+  function metricFromCell(cell, metric) {
+    if (!cell) return null;
+    if (metric === "min") return safeNum(cell.min);
+    if (metric === "max") return safeNum(cell.max);
+    if (metric === "count") return safeNum(cell.count);
+    return safeNum(cell.avg);
+  }
+
+  // Aggregate a full day (weighted avg by count)
+  function aggregateDay(scopeBlock, serviceName, dateKey) {
+    var sbd = getSeriesByDate(scopeBlock, serviceName);
+    var dayObj = sbd && sbd[dateKey] ? sbd[dateKey] : null;
+    if (!dayObj || typeof dayObj !== "object") return null;
+
+    var sumCount = 0;
+    var sumTotal = 0;
+    var minV = null;
+    var maxV = null;
+
+    Object.keys(dayObj).forEach(function (t) {
+      var c = dayObj[t];
+      if (!c) return;
+      var cnt = safeNum(c.count);
+      var tot = safeNum(c.total);
+      if (cnt > 0) {
+        sumCount += cnt;
+        sumTotal += tot;
+      }
+      var mn = safeNum(c.min);
+      var mx = safeNum(c.max);
+      // include zeros? your data sometimes has tiny mins like 0.02 so keep them
+      if (minV === null || mn < minV) minV = mn;
+      if (maxV === null || mx > maxV) maxV = mx;
+    });
+
+    if (!sumCount) {
+      return { avg: 0, count: 0, min: minV == null ? 0 : minV, max: maxV == null ? 0 : maxV, total: 0 };
+    }
+    return { avg: (sumTotal / sumCount), count: sumCount, min: minV == null ? 0 : minV, max: maxV == null ? 0 : maxV, total: sumTotal };
+  }
+
+  function collectAllTimes(intervalBlock, serviceName, dateKey) {
+    var set = new Set();
+
+    // combined
+    var combined = intervalBlock && intervalBlock.combined ? intervalBlock.combined : null;
+    var sbdC = getSeriesByDate(combined, serviceName);
+    if (sbdC && sbdC[dateKey]) Object.keys(sbdC[dateKey]).forEach(function (t) { set.add(t); });
+
+    // restaurants
+    var rmap = intervalBlock && intervalBlock.restaurants ? intervalBlock.restaurants : {};
+    REST_NAMES.forEach(function (restName) {
+      var rb = rmap[restName];
+      var sbdR = getSeriesByDate(rb, serviceName);
+      if (sbdR && sbdR[dateKey]) Object.keys(sbdR[dateKey]).forEach(function (t) { set.add(t); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  function computeOverallBadge(intervalBlock, serviceName, metric) {
+    // Use combined across all dates/times
+    var combined = intervalBlock && intervalBlock.combined ? intervalBlock.combined : null;
+    var sbd = getSeriesByDate(combined, serviceName) || {};
+    var sumCount = 0, sumTotal = 0;
+    var minV = null, maxV = null;
+
+    Object.keys(sbd).forEach(function (d) {
+      var dayObj = sbd[d];
+      if (!dayObj || typeof dayObj !== "object") return;
+      Object.keys(dayObj).forEach(function (t) {
+        var c = dayObj[t];
+        if (!c) return;
+        var cnt = safeNum(c.count);
+        var tot = safeNum(c.total);
+        if (cnt > 0) { sumCount += cnt; sumTotal += tot; }
+        var mn = safeNum(c.min);
+        var mx = safeNum(c.max);
+        if (minV === null || mn < minV) minV = mn;
+        if (maxV === null || mx > maxV) maxV = mx;
+      });
+    });
+
+    if (metric === "count") return sumCount;
+    if (metric === "min") return (minV == null ? 0 : minV);
+    if (metric === "max") return (maxV == null ? 0 : maxV);
+    return sumCount ? (sumTotal / sumCount) : 0;
+  }
+
+  function fmtMetric(metric, v) {
+    if (v == null) return "";
+    if (metric === "count") return v ? String(Math.round(v)) : "";
+    // wait minutes
+    return safeNum(v).toFixed(2);
+  }
+
+  // ==========================================================
+  // LATE ORDERS SHAPE HELPERS (your response)
+  // payload.count_late_food_orders.{combined,restaurants,params}
+  // ==========================================================
+  function getLateRoot(payload) {
+    return payload && payload.count_late_food_orders ? payload.count_late_food_orders : null;
+  }
+  function getLateCombined(payload) {
+    var root = getLateRoot(payload);
+    return root && root.combined ? root.combined : null;
+  }
+  function getLateRestaurants(payload) {
+    var root = getLateRoot(payload);
+    return root && root.restaurants ? root.restaurants : {};
+  }
+  function getLateParams(payload) {
+    var root = getLateRoot(payload);
+    return root && root.params ? root.params : {};
+  }
+
+  function listLateRestaurantNames(payload) {
+    var m = getLateRestaurants(payload);
+    return (m && typeof m === "object") ? Object.keys(m) : [];
+  }
+
+  function getByService(block) {
+    return block && block.by_service ? block.by_service : {};
+  }
+
+  function lateBlockSummary(block) {
+    return (block && block.summary) ? block.summary : { late_orders: 0, late_pct: 0, total_orders: 0 };
+  }
+
+  function lateDetails(block) {
+    return (block && Array.isArray(block.late_details_all)) ? block.late_details_all : [];
+  }
+
+  function buildByServiceRows(block) {
+    var bs = getByService(block);
+    var rows = Object.keys(bs).map(function (svcName) {
+      var svc = bs[svcName] || {};
+      var c = svc.counts || {};
+      var late = safeNum(c.late_orders);
+      var tot = safeNum(c.total_orders);
+      var pct = (c.late_pct != null) ? safeNum(c.late_pct) : (tot ? (late / tot) * 100 : 0);
+      var lateAvg = (svc.food_wait && svc.food_wait.late_avg_minutes != null) ? safeNum(svc.food_wait.late_avg_minutes) : null;
+
+      return {
+        mealPeriod: svcName,
+        lateOrders: late,
+        latePct: pct,
+        totalOrders: tot,
+        lateAvgMinutes: lateAvg,
+        lateThreshold: (svc.late_threshold_minutes != null) ? safeNum(svc.late_threshold_minutes) : null,
+        serviceOpenTime: svc.serviceOpenTime || null,
+        serviceCloseTime: svc.serviceCloseTime || null
+      };
+    });
+
+    var order = { Breakfast: 1, Brunch: 2, Lunch: 3, Dinner: 4, "Whole Day": 99 };
+    rows.sort(function (a, b) { return (order[a.mealPeriod] || 50) - (order[b.mealPeriod] || 50); });
+    return rows;
+  }
+
+  // ==========================================================
+  // MAIN INIT
+  // ==========================================================
+  function initFoodWaitAndLateOrdersMerged() {
+    var foodWaitTable = document.querySelector("#foodWaitTable");
+    if (!foodWaitTable) return;
+
+    var rootEl = foodWaitTable.closest(".card") || document;
+    if (rootEl.__bmFoodWaitLateMergedInit) return;
+    rootEl.__bmFoodWaitLateMergedInit = true;
+
+    // ----------------------------
+    // FOOD WAIT DOM (same classes you already used)
+    // ----------------------------
+    var fwForm = rootEl.querySelector(".foodwait-filters-form");
+    var fwTbody = rootEl.querySelector(".foodwait-tbody");
+    var fwServiceSelect = rootEl.querySelector(".foodwait-service-select");
+    var fwMetricSelect = rootEl.querySelector(".foodwait-metric-select");
+    var fwGranGroup = rootEl.querySelector("[data-foodwait-granularity]");
+    var fwTimeLabel = rootEl.querySelector(".foodwait-time-col-label");
+    var fwTotalBadge = rootEl.querySelector(".foodwait-total-badge");
+    var fwRangeNote = rootEl.querySelector(".foodwait-range-note");
+    var xrStartInput = rootEl.querySelector(".xr-start-input");
+    var xrEndInput = rootEl.querySelector(".xr-end-input");
+    var fwLoading = rootEl.querySelector(".foodwait-loading");
+    var fwError = rootEl.querySelector(".foodwait-error");
+
+    // ----------------------------
+    // LATE ORDERS DOM (same selectors as before)
+    // ----------------------------
+    var lateLoadingEl = document.querySelector(".latefood-loading");
+    var lateErrorEl = document.querySelector(".latefood-error");
+
+    var lateRangeText = document.querySelector(".latefood-range-text");
+    var lateThresholdBadge = document.querySelector(".latefood-threshold-badge");
+    var lateCutoffBadge = document.querySelector(".latefood-cutoff-badge");
+    var lateCategoryBadge = document.querySelector(".latefood-category-badge");
+
+    var lateTbodyNetwork = document.querySelector(".latefood-network-tbody");
+    var lateTbodyBreakdown = document.querySelector(".latefood-breakdown-tbody");
+    var lateTbodyTop = document.querySelector(".latefood-toporders-tbody");
+
+    var selBreakdown = document.getElementById("lateFoodBreakdownRestaurantSelect");
+    var selTop = document.getElementById("lateFoodTopRestaurantSelect");
+    var calloutsEl = document.querySelector(".latefood-callouts");
+    var topNEl = document.querySelector(".latefood-topn");
+
+    // ----------------------------
+    // STATE
+    // ----------------------------
+    var LS_KEY = "bm_food_wait_and_late_orders_v3";
+    var state = loadState() || {
+      range: defaultWeekRangeYmd(),
+      intervalKey: "15m",            // ✅ your merged payload has 15m populated
+      serviceName: fwServiceSelect ? (fwServiceSelect.value || "Whole Day") : "Whole Day",
+      metric: fwMetricSelect ? (fwMetricSelect.value || "avg") : "avg",
+      category: DEFAULT_CATEGORY,
+      payload: null,
+      breakdownRestaurant: "combined",
+      topRestaurant: "combined"
+    };
+
+    var aborter = null;
+
+    function loadState(){
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch { return null; }
+    }
+    function saveState(){
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function setXRLabel(startYmd, endYmd) {
+      var label = rootEl.querySelector(".xr-label");
+      if (label) label.textContent = startYmd + " → " + endYmd;
+    }
+
+    function readRangeFromInputs() {
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(xrStartInput && xrStartInput.value) || state.range.startYmd || dflt.startYmd;
+      var endYmd = toYmdFlexible(xrEndInput && xrEndInput.value) || state.range.endYmd || dflt.endYmd;
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(startYmd, endYmd);
+      if (lateRangeText) lateRangeText.textContent = getMomentRangeLabel(startYmd, endYmd);
+      saveState();
+      return state.range;
+    }
+
+    function applyRangeToInputs() {
+      if (xrStartInput) xrStartInput.value = state.range.startYmd;
+      if (xrEndInput) xrEndInput.value = state.range.endYmd;
+      setXRLabel(state.range.startYmd, state.range.endYmd);
+      if (lateRangeText) lateRangeText.textContent = getMomentRangeLabel(state.range.startYmd, state.range.endYmd);
+    }
+
+    // ==========================================================
+    // FOOD WAIT RENDER
+    // ==========================================================
+    function setFwLoading(msg){
+      if (fwTbody) fwTbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">' + escapeHtml(msg || "Loading…") + "</td></tr>";
+      if (fwLoading) show(fwLoading);
+      if (fwError) hide(fwError);
+    }
+
+    function setFwError(msg){
+      if (fwTbody) fwTbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">' + escapeHtml(msg || "Fetch failed") + "</td></tr>";
+      if (fwLoading) hide(fwLoading);
+      if (fwError) { fwError.textContent = msg || "Failed to load"; show(fwError); }
+    }
+
+    function setTimeColLabel() {
+      if (!fwTimeLabel) return;
+      fwTimeLabel.textContent = (state.intervalKey === "daily") ? "Date" : "Time";
+    }
+
+    function updateRangeNote() {
+      if (!fwRangeNote) return;
+      var metricLabel =
+        (state.metric === "avg") ? "avg wait" :
+        (state.metric === "min") ? "min wait" :
+        (state.metric === "max") ? "max wait" :
+        "item count";
+
+      fwRangeNote.textContent =
+        (state.intervalKey === "daily")
+          ? ("Showing daily " + metricLabel + " for " + state.range.startYmd + " → " + state.range.endYmd + ".")
+          : ("Showing " + state.intervalKey + " buckets (" + metricLabel + ") grouped by date for " + state.range.startYmd + " → " + state.range.endYmd + ".");
+    }
+
+    function buildFoodWaitTable(payload) {
+      var intervalBlock = extractIntervalBlock(payload, state.intervalKey);
+      if (!intervalBlock) {
+        return { rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No interval data</td></tr>', overall: 0 };
+      }
+
+      var combinedScope = intervalBlock.combined || null;
+      var restaurantsMap = intervalBlock.restaurants || {};
+      var serviceName = state.serviceName;
+      var metric = state.metric || "avg";
+      var dates = enumerateDates(state.range.startYmd, state.range.endYmd);
+
+      var overall = computeOverallBadge(intervalBlock, serviceName, metric);
+
+      if (!dates.length) {
+        return { rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>', overall: overall };
+      }
+
+      var rows = [];
+
+      // DAILY: aggregate each date from intraday cells
+      if (state.intervalKey === "daily") {
+        dates.forEach(function (d) {
+          var combinedAgg = aggregateDay(combinedScope, serviceName, d);
+          var combinedVal = combinedAgg ? metricFromCell(combinedAgg, metric) : null;
+
+          var cols = [];
+          cols.push("<td>" + escapeHtml(d) + "</td>");
+          cols.push('<td class="text-right font-weight-bold">' + escapeHtml(fmtMetric(metric, combinedVal)) + "</td>");
+
+          REST_NAMES.forEach(function (restName) {
+            var restAgg = aggregateDay(restaurantsMap[restName], serviceName, d);
+            var v = restAgg ? metricFromCell(restAgg, metric) : null;
+            cols.push('<td class="text-right">' + escapeHtml(fmtMetric(metric, v)) + "</td>");
+          });
+
+          rows.push("<tr>" + cols.join("") + "</tr>");
+        });
+
+        if (!rows.length) rows.push('<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>');
+        return { rowsHtml: rows.join(""), overall: overall };
+      }
+
+      // INTRADAY: group by date, list all times in union of combined+restaurants
+      dates.forEach(function (dateKey) {
+        var times = collectAllTimes(intervalBlock, serviceName, dateKey);
+        if (!times.length) return;
+
+        rows.push(
+          '<tr class="bg-light">' +
+            '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+          "</tr>"
+        );
+
+        times.forEach(function (t) {
+          var combinedCell = readCell(combinedScope, serviceName, dateKey, t);
+          var combinedVal2 = metricFromCell(combinedCell, metric);
+
+          var cols2 = [];
+          cols2.push("<td>" + escapeHtml(t) + "</td>");
+          cols2.push('<td class="text-right font-weight-bold">' + escapeHtml(fmtMetric(metric, combinedVal2)) + "</td>");
+
+          REST_NAMES.forEach(function (restName) {
+            var c = readCell(restaurantsMap[restName], serviceName, dateKey, t);
+            var v2 = metricFromCell(c, metric);
+            cols2.push('<td class="text-right">' + escapeHtml(fmtMetric(metric, v2)) + "</td>");
+          });
+
+          rows.push("<tr>" + cols2.join("") + "</tr>");
+        });
+      });
+
+      if (!rows.length) rows.push('<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>');
+      return { rowsHtml: rows.join(""), overall: overall };
+    }
+
+    function renderFoodWait() {
+      setTimeColLabel();
+      updateRangeNote();
+
+      var payload = state.payload;
+      if (!payload || payload.status !== "success") {
+        if (fwTbody) fwTbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>';
+        if (fwTotalBadge) fwTotalBadge.textContent = "0";
+        if (fwLoading) hide(fwLoading);
+        return;
+      }
+
+      var out = buildFoodWaitTable(payload);
+      if (fwTbody) fwTbody.innerHTML = out.rowsHtml;
+
+      if (fwTotalBadge) {
+        if (state.metric === "count") fwTotalBadge.textContent = String(Math.round(safeNum(out.overall)));
+        else fwTotalBadge.textContent = safeNum(out.overall).toFixed(2) + " min";
+      }
+
+      if (fwLoading) hide(fwLoading);
+    }
+
+    // ==========================================================
+    // LATE ORDERS RENDER (based on your response)
+    // ==========================================================
+    function setLateLoading(on){
+      if (on) {
+        if (lateLoadingEl) show(lateLoadingEl);
+        if (lateErrorEl) hide(lateErrorEl);
+      } else {
+        if (lateLoadingEl) hide(lateLoadingEl);
+      }
+    }
+
+    function setLateError(msg){
+      if (!lateErrorEl) return;
+      lateErrorEl.textContent = msg || "Failed to load";
+      show(lateErrorEl);
+      if (lateLoadingEl) hide(lateLoadingEl);
+    }
+
+    function clearLateTables(){
+      if (lateTbodyNetwork) lateTbodyNetwork.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4">No data yet — apply filters</td></tr>';
+      if (lateTbodyBreakdown) lateTbodyBreakdown.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No data yet — apply filters</td></tr>';
+      if (lateTbodyTop) lateTbodyTop.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No data yet — apply filters</td></tr>';
+      if (calloutsEl) calloutsEl.innerHTML = "";
+      if (topNEl) topNEl.textContent = String(TOP_N);
+    }
+
+    function renderLateBadges(payload){
+      var p = getLateParams(payload);
+      var threshold = (p.late_threshold_minutes != null) ? safeNum(p.late_threshold_minutes) : null;
+      var cutoff = (p.outlier_cutoff_minutes != null) ? safeNum(p.outlier_cutoff_minutes) : null;
+      var category = p.category || state.category || DEFAULT_CATEGORY;
+
+      if (lateThresholdBadge) lateThresholdBadge.textContent = (threshold != null ? (fmtMin(threshold) + " min") : "—");
+      if (lateCutoffBadge) lateCutoffBadge.textContent = (cutoff != null ? (fmtMin(cutoff) + " min") : "—");
+      if (lateCategoryBadge) lateCategoryBadge.textContent = category;
+
+      if (topNEl) topNEl.textContent = String(TOP_N);
+    }
+
+    function renderNetworkSummary(payload){
+      if (!lateTbodyNetwork) return;
+      var combined = getLateCombined(payload);
+      var s = lateBlockSummary(combined);
+
+      var rows = [
+        ["Late Orders", fmtInt(s.late_orders || 0)],
+        ["Late Percentage", fmtPct(s.late_pct || 0)],
+        ["Total Orders", fmtInt(s.total_orders || 0)]
+      ];
+
+      lateTbodyNetwork.innerHTML = rows.map(function (r) {
+        return "<tr><td>" + escapeHtml(r[0]) + "</td><td class='text-right'>" + escapeHtml(r[1]) + "</td></tr>";
+      }).join("");
+    }
+
+    function renderCallouts(bySvcRows){
+      if (!calloutsEl) return;
+      if (!Array.isArray(bySvcRows) || bySvcRows.length === 0) { calloutsEl.innerHTML = ""; return; }
+
+      var sorted = bySvcRows.slice().sort(function(a,b){ return (b.latePct||0) - (a.latePct||0); });
+      var top1 = sorted[0];
+      var top2 = sorted[1];
+
+      var lines = [];
+      if (top1) {
+        lines.push(
+          top1.mealPeriod + " is highest late %: " + fmtPct(top1.latePct) +
+          " (" + fmtInt(top1.lateOrders) + " late orders), avg late wait " + fmtMin(top1.lateAvgMinutes) + " min."
+        );
+      }
+      if (top2 && (top2.latePct || 0) >= 20) {
+        lines.push(
+          top2.mealPeriod + " is also elevated: " + fmtPct(top2.latePct) +
+          ", avg late wait " + fmtMin(top2.lateAvgMinutes) + " min."
+        );
+      }
+
+      calloutsEl.innerHTML = lines.map(function (l){ return "<div>" + escapeHtml(l) + "</div>"; }).join("");
+    }
+
+    function getLateBlock(payload, restaurantKey){
+      var combined = getLateCombined(payload);
+      if (restaurantKey === "combined") return combined;
+      var map = getLateRestaurants(payload);
+      return map ? map[restaurantKey] : null;
+    }
+
+    function renderBreakdown(payload, restaurantKey){
+      if (!lateTbodyBreakdown) return;
+
+      var block = getLateBlock(payload, restaurantKey);
+      if (!block || !block.by_service) {
+        lateTbodyBreakdown.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No data</td></tr>';
+        if (calloutsEl) calloutsEl.innerHTML = "";
+        return;
+      }
+
+      var rows = buildByServiceRows(block);
+
+      lateTbodyBreakdown.innerHTML = rows.map(function (r) {
+        return (
+          "<tr>" +
+            "<td>" + escapeHtml(r.mealPeriod) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(fmtInt(r.lateOrders)) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(fmtPct(r.latePct)) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(fmtInt(r.totalOrders)) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(fmtMin(r.lateAvgMinutes)) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(fmtMin(r.lateThreshold)) + "</td>" +
+          "</tr>"
+        );
+      }).join("") || '<tr><td colspan="6" class="text-center text-muted py-4">No data</td></tr>';
+
+      renderCallouts(rows);
+    }
+
+    function renderTopOrders(payload, restaurantKey){
+      if (!lateTbodyTop) return;
+
+      var block = getLateBlock(payload, restaurantKey);
+      var arr = lateDetails(block);
+
+      if (!arr || !arr.length) {
+        lateTbodyTop.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No late orders</td></tr>';
+        return;
+      }
+
+      var top = arr.slice().sort(function(a,b){ return safeNum(b.wait_minutes) - safeNum(a.wait_minutes); }).slice(0, TOP_N);
+
+      lateTbodyTop.innerHTML = top.map(function (o) {
+        var businessDate = o.businessDate || o.business_date || "—";
+        var day = o.businessDay || o.business_day || "—";
+        var service = o.restaurantService || o.service || "—";
+        var table = o.table || o.tableNo || o.table_no || "—";
+        var wait = (o.wait_minutes != null) ? o.wait_minutes : (o.waitMinutes != null ? o.waitMinutes : null);
+        var guid = o.order_guid || o.orderGuid || "—";
+        var firstItem =
+          (o.first_item && o.first_item.displayName) ||
+          (o.first_food_item && o.first_food_item.displayName) ||
+          o.firstFoodItem || "—";
+
+        return (
+          "<tr>" +
+            "<td>" + escapeHtml(businessDate) + "</td>" +
+            "<td>" + escapeHtml(day) + "</td>" +
+            "<td>" + escapeHtml(service) + "</td>" +
+            "<td>" + escapeHtml(table) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(fmtMin(wait)) + "</td>" +
+            "<td><code>" + escapeHtml(guid) + "</code></td>" +
+            "<td>" + escapeHtml(firstItem) + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function populateRestaurantDropdowns(payload){
+      if (!selBreakdown || !selTop) return;
+
+      var names = listLateRestaurantNames(payload);
+      // keep stable ordering (optional): sort by short name
+      names.sort(function(a,b){
+        var aa = (REST_SHORT[a] || a).toLowerCase();
+        var bb = (REST_SHORT[b] || b).toLowerCase();
+        return aa.localeCompare(bb);
+      });
+
+      var opts = ["<option value='combined'>Combined (All Restaurants)</option>"]
+        .concat(names.map(function (n) {
+          // show short label but keep full value
+          var label = REST_SHORT[n] ? (REST_SHORT[n] + " (" + n.replace("Brother Marcus - ", "") + ")") : n;
+          return "<option value='" + escapeHtml(n) + "'>" + escapeHtml(label) + "</option>";
+        }))
+        .join("");
+
+      selBreakdown.innerHTML = opts;
+      selTop.innerHTML = opts;
+
+      // breakdown
+      if (state.breakdownRestaurant !== "combined" && names.indexOf(state.breakdownRestaurant) < 0) {
+        state.breakdownRestaurant = "combined";
+      }
+      selBreakdown.value = state.breakdownRestaurant;
+
+      // top
+      if (state.topRestaurant !== "combined" && names.indexOf(state.topRestaurant) < 0) {
+        state.topRestaurant = "combined";
+      }
+      selTop.value = state.topRestaurant;
+
+      saveState();
+    }
+
+    function renderLateAll(){
+      var payload = state.payload;
+      if (!payload || payload.status !== "success") { clearLateTables(); return; }
+
+      renderLateBadges(payload);
+      populateRestaurantDropdowns(payload);
+      renderNetworkSummary(payload);
+      renderBreakdown(payload, state.breakdownRestaurant);
+      renderTopOrders(payload, state.topRestaurant);
+      setLateLoading(false);
+    }
+
+    // ==========================================================
+    // FETCH
+    // ==========================================================
+    function buildUrl() {
+      var r = state.range;
+      var qs = new URLSearchParams();
+      qs.set("restaurant_guid", "all");
+      qs.set("startdate", r.startYmd);
+      qs.set("enddate", r.endYmd);
+      qs.set("category", state.category || DEFAULT_CATEGORY);
+      return API_URL + "?" + qs.toString();
+    }
+
+    function fetchAll() {
+      if (aborter) { try { aborter.abort(); } catch(_) {} }
+      aborter = new AbortController();
+
+      setFwLoading("Loading…");
+      setLateLoading(true);
+
+      var url = buildUrl();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" }, signal: aborter.signal })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (payload) { state.payload = payload; saveState(); return payload; });
+    }
+
+    function refresh() {
+      readRangeFromInputs();
+
+      fetchAll()
+        .then(function () {
+          renderFoodWait();
+          renderLateAll();
+          // wire exports after DOM updated
+          wireTableExports(document);
+        })
+        .catch(function (err) {
+          console.error("food_wait_and_late_orders fetch failed:", err);
+          setFwError("Failed to load");
+          setLateError("Failed to load");
+          clearLateTables();
+          if (fwLoading) hide(fwLoading);
+          setLateLoading(false);
+        });
+    }
+
+    // ==========================================================
+    // BIND CONTROLS
+    // ==========================================================
+    if (fwGranGroup) {
+      fwGranGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.intervalKey = btn.getAttribute("data-value") || "15m";
+        setButtonGroupActive(fwGranGroup, state.intervalKey);
+        saveState();
+        renderFoodWait();          // no refetch needed
+        wireTableExports(document);
+      });
+      setButtonGroupActive(fwGranGroup, state.intervalKey);
+    }
+
+    if (fwServiceSelect) {
+      fwServiceSelect.addEventListener("change", function () {
+        state.serviceName = fwServiceSelect.value || "Whole Day";
+        saveState();
+        renderFoodWait();
+        wireTableExports(document);
+      });
+    }
+
+    if (fwMetricSelect) {
+      fwMetricSelect.addEventListener("change", function () {
+        state.metric = fwMetricSelect.value || "avg";
+        saveState();
+        renderFoodWait();
+        wireTableExports(document);
+      });
+    }
+
+    if (fwForm) {
+      fwForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        refresh();
+      });
+    }
+
+    if (selBreakdown) {
+      selBreakdown.addEventListener("change", function () {
+        state.breakdownRestaurant = selBreakdown.value || "combined";
+        saveState();
+        renderBreakdown(state.payload, state.breakdownRestaurant);
+        wireTableExports(document);
+      });
+    }
+
+    if (selTop) {
+      selTop.addEventListener("change", function () {
+        state.topRestaurant = selTop.value || "combined";
+        saveState();
+        renderTopOrders(state.payload, state.topRestaurant);
+        wireTableExports(document);
+      });
+    }
+
+    // ==========================================================
+    // INIT
+    // ==========================================================
+    applyRangeToInputs();
+
+    // Make sure your food wait table headers match: [Time/Date, Combined, Angel, Borough, ...]
+    // If you want to auto-fix header labels, you can do it here:
+    // (Optional) rename restaurant columns to short names
+    (function fixHeaderLabels(){
+      var ths = foodWaitTable.querySelectorAll("thead th");
+      if (!ths || !ths.length) return;
+      // Expect: 0 time/date, 1 Combined, then 8 restaurants
+      for (var i = 2; i < ths.length; i++) {
+        var idx = i - 2;
+        if (idx >= 0 && idx < REST_NAMES.length) ths[i].textContent = REST_SHORT[REST_NAMES[idx]] || ths[i].textContent;
+      }
+    })();
+
+    // Initial export wiring
+    wireTableExports(document);
+
+    // Initial load
+    refresh();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFoodWaitAndLateOrdersMerged);
+  } else {
+    initFoodWaitAndLateOrdersMerged();
+  }
+})();
+</script>
+
+	</body>
+</html>

@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+<!-- =========================================================
+     RETURNING GUESTS / REVISITS PAGE (HTML)
+     ========================================================= -->
+<main role="main" class="main-content">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <!-- Page Title -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+          <div>
+            <h3 class="mb-1">Returning Guests</h3>
+            <div class="text-muted small">
+              Daily revisit count, revisit rate, top returning card keys, restaurant-wise revisit rates, and cross-restaurant flows for the selected range.
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================
+             DAILY REVISITS TABLE
+             ========================= -->
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <!-- Header row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Revisit Summary (Daily)
+                <i class="fa-solid fa-circle-info"
+                   style="font-size: 14px;"
+                   title="Revisits are repeat guests detected by card_key within the selected range. Returning Guests (Unique) counts each returning card_key once across the full period (first time they return)."></i>
+              </h4>
+
+              <form class="form-inline align-items-center returning-filters-form">
+                  <!-- XR Date range -->
+                  <div class="form-group mr-2">
+                    <div class="xr-date-wrapper" data-xr-range>
+                      <div class="xr-trigger border px-2 py-2 bg-light"
+                           role="button"
+                           tabindex="0"
+                           aria-haspopup="dialog"
+                           aria-expanded="false">
+                        <i class="fe fe-calendar fe-16 mx-2"></i>
+                        <span class="xr-label">Select range</span>
+                      </div>
+                      <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                      <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                    </div>
+                  </div>
+
+                <input type="hidden" name="branch_guid" value="all">
+
+                <button type="submit" class="btn btn-sm btn-primary" title="Apply filters">
+                  Apply
+                </button>
+              </form>
+            </div>
+
+            <!-- KPIs -->
+            <div class="d-flex align-items-center flex-wrap mb-3">
+              <div class="mr-4 mb-2">
+                <div class="text-muted small">Total Guests</div>
+                <div class="h4 mb-0 returning-kpi-total-guests">0</div>
+              </div>
+              <div class="mr-4 mb-2">
+                <div class="text-muted small">Total Revisits</div>
+                <div class="h4 mb-0 returning-kpi-total-revisits">0</div>
+              </div>
+              <div class="mr-4 mb-2">
+                <div class="text-muted small">Revisit Rate</div>
+                <div class="h4 mb-0 returning-kpi-rate">0%</div>
+              </div>
+            </div>
+
+            <!-- Export -->
+            <div class="d-flex justify-content-end mb-3">
+              <div class="btn-group" role="group" aria-label="Export">
+                <button type="button" class="btn btn-sm btn-outline-secondary returning-export-csv" title="Export to CSV">
+                  <i class="fe fe-download mr-1"></i> CSV
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary returning-export-xlsx" title="Export to Excel">
+                  <i class="fe fe-file-text mr-1"></i> Excel
+                </button>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+              <table class="table" id="returningDailyTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 140px;">Date</th>
+                    <th class="text-right">Total Guests</th>
+                    <th class="text-right">Revisits</th>
+                    <th class="text-right">Returning Guests (Unique)</th>
+                    <th class="text-right">Revisit Rate</th>
+                  </tr>
+                </thead>
+                <tbody class="returning-daily-tbody">
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                      No data yet — apply filters
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              Dates are based on business date keys (YYYYMMDD) from the API.
+            </div>
+
+          </div>
+        </div>
+
+        <!-- =========================
+             RESTAURANT-WISE REVISIT SUMMARY
+             ========================= -->
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Restaurant Revisit Summary
+                <i class="fa-solid fa-circle-info"
+                   style="font-size: 14px;"
+                   title="Same-restaurant revisits: cards visiting the same restaurant 2+ times. Cross-restaurant revisits: cards whose first restaurant is different, but later visited this restaurant."></i>
+              </h4>
+              <div class="text-muted small">
+                Based on distinct card_keys within selected range
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table" id="restaurantRevisitTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 220px;">Restaurant</th>
+                    <th class="text-right">Total Cards Seen</th>
+                    <th class="text-right">Same-Restaurant Returners</th>
+                    <th class="text-right">Same-Restaurant Rate</th>
+                    <th class="text-right">Cross-Restaurant Returners</th>
+                    <th class="text-right">Cross-Restaurant Rate</th>
+                  </tr>
+                </thead>
+                <tbody class="returning-restaurant-tbody">
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                      No data yet — apply filters
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              “Cross-Restaurant Returners” means the card_key first appeared in a different restaurant in the same selected period, then later visited this one.
+            </div>
+
+          </div>
+        </div>
+
+        <!-- =========================
+             CROSS-RESTAURANT FLOWS
+             ========================= -->
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Cross-Restaurant Flows (Top Moves)
+                <i class="fa-solid fa-circle-info"
+                   style="font-size: 14px;"
+                   title="Counts restaurant-to-restaurant moves for the same card_key across consecutive visit dates (e.g., Borough -> Canary Wharf)."></i>
+              </h4>
+              <div class="text-muted small">
+                Sorted by moves (descending)
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table" id="crossRestaurantFlowsTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 360px;">Flow</th>
+                    <th class="text-right" style="min-width: 120px;">Moves</th>
+                  </tr>
+                </thead>
+                <tbody class="returning-flows-tbody">
+                  <tr>
+                    <td colspan="2" class="text-center text-muted py-4">
+                      No data yet — apply filters
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              A “move” is counted when a card_key visits a different restaurant on a later date than its previous visit.
+            </div>
+
+          </div>
+        </div>
+
+        <!-- =========================
+             TOP RETURNING CUSTOMERS
+             ========================= -->
+        <div class="card shadow">
+          <div class="card-body p-4">
+
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">Top Returning Customers</h4>
+              <div class="text-muted small">
+                Sorted by return visits (descending)
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table" id="topReturningTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 150px;">Card Key</th>
+                    <th class="text-right">Total Visits</th>
+                    <th class="text-right">Return Visits</th>
+                    <th class="text-right">Same-Restaurant Revisits</th>
+                    <th class="text-right">Cross-Restaurant Moves</th>
+                    <th style="min-width: 140px;">First Seen</th>
+                    <th style="min-width: 140px;">Last Seen</th>
+                    <th class="text-right" style="min-width: 120px;">Restaurants</th>
+                    <th style="min-width: 260px;">Visited Restaurants</th>
+                    <th style="min-width: 220px;">Visit Dates</th>
+                  </tr>
+                </thead>
+                <tbody class="returning-top-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">
+                      No data yet — apply filters
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              Card keys are anonymised tokens (e.g., VISA-1234 / AMEX-2004).
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+
+<script>
+/* =========================================================
+   RETURNING GUESTS / REVISITS PAGE (JS) + Pagination
+   FIXES:
+   - Correctly reads XR date range on Apply (even if hidden inputs aren't updated yet)
+   - Normalizes to YYYY-MM-DD
+   - Adds cache-buster param
+   - Improves fetch error handling
+   ========================================================= */
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/returning_customers";
+
+  var PAGE_SIZES = [10, 20, 50, 100];
+  var DEFAULT_TOP_PAGE_SIZE = 20;
+  var DEFAULT_FLOWS_PAGE_SIZE = 20;
+
+  // ==========================================================
+  // DOM
+  // ==========================================================
+  var form = document.querySelector(".returning-filters-form");
+
+  // IMPORTANT: scope XR elements to THIS form/card to avoid collisions
+  var xrWrapper = form ? form.querySelector(".xr-date-wrapper[data-xr-range]") : null;
+  var startInput = form ? form.querySelector(".xr-start-input") : document.querySelector(".xr-start-input");
+  var endInput   = form ? form.querySelector(".xr-end-input")   : document.querySelector(".xr-end-input");
+  var rangeLabel = form ? form.querySelector(".xr-label")       : document.querySelector(".xr-label");
+
+  var kpiTotalGuests = document.querySelector(".returning-kpi-total-guests");
+  var kpiTotalRevisits = document.querySelector(".returning-kpi-total-revisits");
+  var kpiRate = document.querySelector(".returning-kpi-rate");
+
+  var dailyTbody = document.querySelector(".returning-daily-tbody");
+  var restaurantTbody = document.querySelector(".returning-restaurant-tbody");
+  var flowsTbody = document.querySelector(".returning-flows-tbody");
+  var topTbody = document.querySelector(".returning-top-tbody");
+
+  var btnCsv = document.querySelector(".returning-export-csv");
+  var btnXlsx = document.querySelector(".returning-export-xlsx");
+
+  var flowsTable = document.getElementById("crossRestaurantFlowsTable");
+  var topTable = document.getElementById("topReturningTable");
+
+  // ==========================================================
+  // STATE
+  // ==========================================================
+  var STATE = {
+    lastPayload: null,
+    flows: { page: 1, pageSize: DEFAULT_FLOWS_PAGE_SIZE, items: [] },
+    top:   { page: 1, pageSize: DEFAULT_TOP_PAGE_SIZE,   items: [] }
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function fmtInt(n) {
+    var x = Number(n || 0);
+    if (!isFinite(x)) x = 0;
+    return x.toLocaleString("en-GB");
+  }
+
+  function fmtPct(v) {
+    var x = Number(v || 0);
+    if (!isFinite(x)) x = 0;
+    return (x * 100).toFixed(1) + "%";
+  }
+
+  function safeNum(v) {
+    var x = Number(v);
+    return isFinite(x) ? x : 0;
+  }
+
+  function htmlEscape(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // dateInt: 20260220 -> "2026-02-20"
+  function dateIntToISO(dateInt) {
+    var s = String(dateInt || "");
+    if (s.length !== 8) return s;
+    return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8);
+  }
+
+  function dateToISO(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function toISODateFlexible(val) {
+    if (!val) return "";
+    var s = String(val).trim();
+
+    // already yyyy-mm-dd
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+    // try Date parse
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) return dateToISO(d);
+
+    // try yyyy/mm/dd or dd/mm/yyyy (best effort)
+    var m1 = s.match(/^(\d{4})[\/\-](\d{2})[\/\-](\d{2})$/);
+    if (m1) return m1[1] + "-" + m1[2] + "-" + m1[3];
+
+    return "";
+  }
+
+  function setRangeLabel(startIso, endIso) {
+    if (!rangeLabel) return;
+    if (!startIso || !endIso) rangeLabel.textContent = "Select range";
+    else rangeLabel.textContent = startIso + " → " + endIso;
+  }
+
+  function clearTbody(tbody) {
+    if (!tbody) return;
+    while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+  }
+
+  function addEmptyRow(tbody, colspan, text) {
+    if (!tbody) return;
+    var tr = document.createElement("tr");
+    var td = document.createElement("td");
+    td.colSpan = colspan;
+    td.className = "text-center text-muted py-4";
+    td.textContent = text || "No data";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  function clamp(n, min, max) {
+    n = parseInt(n, 10);
+    if (!isFinite(n)) n = min;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function paginate(items, page, pageSize) {
+    var total = items.length;
+    var pages = Math.max(1, Math.ceil(total / pageSize));
+    var p = clamp(page, 1, pages);
+    var start = (p - 1) * pageSize;
+    var end = start + pageSize;
+    return { page: p, pages: pages, pageSize: pageSize, total: total, slice: items.slice(start, end) };
+  }
+
+  // ==========================================================
+  // XR RANGE READ (✅ CORE FIX)
+  // ==========================================================
+  function readRangeFromXR() {
+    // 1) Try hidden inputs (best if XR updates them)
+    var s1 = startInput ? startInput.value : "";
+    var e1 = endInput ? endInput.value : "";
+    var startIso = toISODateFlexible(s1);
+    var endIso = toISODateFlexible(e1);
+
+    // 2) If missing, try wrapper data attributes (common XR implementations)
+    //    e.g. data-start="YYYY-MM-DD" data-end="YYYY-MM-DD"
+    if ((!startIso || !endIso) && xrWrapper) {
+      var ds = xrWrapper.getAttribute("data-start") || xrWrapper.getAttribute("data-startdate") || xrWrapper.dataset.start || xrWrapper.dataset.startdate;
+      var de = xrWrapper.getAttribute("data-end")   || xrWrapper.getAttribute("data-enddate")   || xrWrapper.dataset.end   || xrWrapper.dataset.enddate;
+      var s2 = toISODateFlexible(ds);
+      var e2 = toISODateFlexible(de);
+      if (s2 && e2) {
+        startIso = s2; endIso = e2;
+        if (startInput) startInput.value = startIso;
+        if (endInput) endInput.value = endIso;
+      }
+    }
+
+    // 3) If still missing, try label text like "YYYY-MM-DD → YYYY-MM-DD"
+    if ((!startIso || !endIso) && rangeLabel) {
+      var txt = (rangeLabel.textContent || "").trim();
+      var m = txt.match(/(\d{4}-\d{2}-\d{2})\s*(?:→|\-|to)\s*(\d{4}-\d{2}-\d{2})/i);
+      if (m) {
+        startIso = m[1]; endIso = m[2];
+        if (startInput) startInput.value = startIso;
+        if (endInput) endInput.value = endIso;
+      }
+    }
+
+    return { startIso: startIso, endIso: endIso };
+  }
+
+  // ==========================================================
+  // PAGINATION UI (Injected)
+  // ==========================================================
+  function ensurePagerContainer(afterEl, id) {
+    if (!afterEl) return null;
+    var existing = document.getElementById(id);
+    if (existing) return existing;
+
+    var wrap = document.createElement("div");
+    wrap.id = id;
+    wrap.className = "d-flex align-items-center justify-content-between flex-wrap mt-2";
+    wrap.style.gap = "8px";
+
+    afterEl.parentNode.insertBefore(wrap, afterEl.nextSibling);
+    return wrap;
+  }
+
+  function renderPager(pagerEl, opts) {
+    if (!pagerEl) return;
+
+    var page = opts.page;
+    var pages = opts.pages;
+    var total = opts.total;
+    var pageSize = opts.pageSize;
+
+    pagerEl.innerHTML = "";
+
+    var left = document.createElement("div");
+    left.className = "text-muted small";
+    left.textContent = (total
+      ? ("Showing " + fmtInt(Math.min((page - 1) * pageSize + 1, total)) + "–" + fmtInt(Math.min(page * pageSize, total)) + " of " + fmtInt(total))
+      : "No rows");
+    pagerEl.appendChild(left);
+
+    var mid = document.createElement("div");
+    mid.className = "btn-group btn-group-sm";
+    mid.setAttribute("role", "group");
+    mid.setAttribute("aria-label", (opts.title || "Pagination"));
+
+    function btn(label, disabled, onClick) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-outline-secondary";
+      b.textContent = label;
+      b.disabled = !!disabled;
+      b.addEventListener("click", function () { if (!b.disabled) onClick(); });
+      return b;
+    }
+
+    mid.appendChild(btn("« First", page <= 1, function () { opts.onPage(1); }));
+    mid.appendChild(btn("‹ Prev", page <= 1, function () { opts.onPage(page - 1); }));
+
+    var pageChip = document.createElement("button");
+    pageChip.type = "button";
+    pageChip.className = "btn btn-outline-secondary";
+    pageChip.disabled = true;
+    pageChip.textContent = "Page " + page + " / " + pages;
+    mid.appendChild(pageChip);
+
+    mid.appendChild(btn("Next ›", page >= pages, function () { opts.onPage(page + 1); }));
+    mid.appendChild(btn("Last »", page >= pages, function () { opts.onPage(pages); }));
+
+    pagerEl.appendChild(mid);
+
+    var right = document.createElement("div");
+    right.className = "d-flex align-items-center";
+    right.style.gap = "8px";
+
+    var lbl = document.createElement("div");
+    lbl.className = "text-muted small";
+    lbl.textContent = "Rows:";
+    right.appendChild(lbl);
+
+    var sel = document.createElement("select");
+    sel.className = "form-control form-control-sm";
+    sel.style.width = "auto";
+
+    PAGE_SIZES.forEach(function (sz) {
+      var opt = document.createElement("option");
+      opt.value = String(sz);
+      opt.textContent = String(sz);
+      if (sz === pageSize) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    sel.addEventListener("change", function () {
+      var v = parseInt(sel.value, 10);
+      if (isFinite(v) && v > 0) opts.onPageSize(v);
+    });
+
+    right.appendChild(sel);
+    pagerEl.appendChild(right);
+  }
+
+  // ==========================================================
+  // BUILD QUERY (cache-buster added)
+  // ==========================================================
+  function buildUrl(branchGuid, startIso, endIso) {
+    var url = new URL(API_URL, window.location.origin);
+    url.searchParams.set("branch_guid", branchGuid || "all");
+    url.searchParams.set("startdate", startIso);
+    url.searchParams.set("enddate", endIso);
+    url.searchParams.set("_ts", String(Date.now())); // ✅ avoid stale cached responses
+    return url.toString();
+  }
+
+  // ==========================================================
+  // RENDER: KPIs
+  // ==========================================================
+  function renderKpis(returningRevisitCount) {
+    var totalGuests = 0;
+    var totalRevisits = 0;
+
+    Object.keys(returningRevisitCount || {}).forEach(function (dateInt) {
+      var row = returningRevisitCount[dateInt] || {};
+      totalGuests += safeNum(row.total_guests);
+      totalRevisits += safeNum(row.revisits);
+    });
+
+    var rate = totalGuests > 0 ? (totalRevisits / totalGuests) : 0;
+
+    if (kpiTotalGuests) kpiTotalGuests.textContent = fmtInt(totalGuests);
+    if (kpiTotalRevisits) kpiTotalRevisits.textContent = fmtInt(totalRevisits);
+    if (kpiRate) kpiRate.textContent = fmtPct(rate);
+  }
+
+  // ==========================================================
+  // RENDER: DAILY TABLE
+  // ==========================================================
+  function renderDailyTable(returningRevisitCount, uniqueReturningGuests) {
+    clearTbody(dailyTbody);
+
+    var keys = Object.keys(returningRevisitCount || {}).sort();
+    if (!keys.length) {
+      addEmptyRow(dailyTbody, 5, "No data — apply filters");
+      return;
+    }
+
+    keys.forEach(function (dateInt) {
+      var rr = returningRevisitCount[dateInt] || {};
+      var ug = (uniqueReturningGuests && uniqueReturningGuests[dateInt]) ? uniqueReturningGuests[dateInt] : {};
+
+      var guests = safeNum(rr.total_guests);
+      var revisits = safeNum(rr.revisits);
+      var uniqueCount = safeNum(ug.unique_returning_count);
+
+      var rate = guests > 0 ? revisits / guests : 0;
+
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td style="min-width:140px;">' + htmlEscape(dateIntToISO(dateInt)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtInt(guests)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtInt(revisits)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtInt(uniqueCount)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtPct(rate)) + "</td>";
+
+      dailyTbody.appendChild(tr);
+    });
+  }
+
+  // ==========================================================
+  // RENDER: RESTAURANT REVISIT SUMMARY
+  // ==========================================================
+  function renderRestaurantTable(restaurantSummary) {
+    clearTbody(restaurantTbody);
+
+    var entries = [];
+    Object.keys(restaurantSummary || {}).forEach(function (name) {
+      entries.push({ name: name, v: restaurantSummary[name] || {} });
+    });
+
+    entries.sort(function (a, b) {
+      return safeNum(b.v.total_cards_seen) - safeNum(a.v.total_cards_seen);
+    });
+
+    if (!entries.length) {
+      addEmptyRow(restaurantTbody, 6, "No data — apply filters");
+      return;
+    }
+
+    entries.forEach(function (e) {
+      var v = e.v || {};
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td style="min-width:220px;">' + htmlEscape(e.name) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtInt(v.total_cards_seen)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtInt(v.returning_cards_same_restaurant)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtPct(v.same_restaurant_revisit_rate)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtInt(v.returning_cards_from_other_restaurants)) + "</td>" +
+        '<td class="text-right">' + htmlEscape(fmtPct(v.cross_restaurant_revisit_rate)) + "</td>";
+      restaurantTbody.appendChild(tr);
+    });
+  }
+
+  // ==========================================================
+  // RENDER: FLOWS (Paginated)
+  // ==========================================================
+  var flowsPagerEl = null;
+
+  function renderFlowsTablePaginated() {
+    clearTbody(flowsTbody);
+
+    var p = paginate(STATE.flows.items, STATE.flows.page, STATE.flows.pageSize);
+    STATE.flows.page = p.page;
+
+    if (!STATE.flows.items.length) {
+      addEmptyRow(flowsTbody, 2, "No data — apply filters");
+    } else {
+      p.slice.forEach(function (f) {
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td style="min-width:360px;">' + htmlEscape(f.flow) + "</td>" +
+          '<td class="text-right">' + htmlEscape(fmtInt(f.moves)) + "</td>";
+        flowsTbody.appendChild(tr);
+      });
+    }
+
+    flowsPagerEl = ensurePagerContainer(flowsTable, "flowsPager");
+    renderPager(flowsPagerEl, {
+      title: "Cross Restaurant Flows",
+      page: p.page,
+      pages: p.pages,
+      total: p.total,
+      pageSize: p.pageSize,
+      onPage: function (newPage) { STATE.flows.page = newPage; renderFlowsTablePaginated(); },
+      onPageSize: function (newSize) { STATE.flows.pageSize = newSize; STATE.flows.page = 1; renderFlowsTablePaginated(); }
+    });
+  }
+
+  // ==========================================================
+  // RENDER: TOP CUSTOMERS (Paginated)
+  // ==========================================================
+  var topPagerEl = null;
+
+  function renderTopCustomersPaginated() {
+    clearTbody(topTbody);
+
+    var p = paginate(STATE.top.items, STATE.top.page, STATE.top.pageSize);
+    STATE.top.page = p.page;
+
+    if (!STATE.top.items.length) {
+      addEmptyRow(topTbody, 10, "No data — apply filters");
+    } else {
+      p.slice.forEach(function (c) {
+        var visitDates = Array.isArray(c.visit_dates) ? c.visit_dates : [];
+        var visitedRestaurants = Array.isArray(c.visited_restaurants) ? c.visited_restaurants : [];
+
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td style="min-width:150px;"><span class="badge badge-light">' + htmlEscape(c.card_key) + "</span></td>" +
+          '<td class="text-right">' + htmlEscape(fmtInt(c.total_visits)) + "</td>" +
+          '<td class="text-right">' + htmlEscape(fmtInt(c.return_visits)) + "</td>" +
+          '<td class="text-right">' + htmlEscape(fmtInt(c.same_restaurant_revisits)) + "</td>" +
+          '<td class="text-right">' + htmlEscape(fmtInt(c.cross_restaurant_moves)) + "</td>" +
+          '<td style="min-width:140px;">' + htmlEscape(dateIntToISO(c.first_seen)) + "</td>" +
+          '<td style="min-width:140px;">' + htmlEscape(dateIntToISO(c.last_seen)) + "</td>" +
+          '<td class="text-right" style="min-width:120px;">' + htmlEscape(fmtInt(c.visited_restaurants_count)) + "</td>" +
+          '<td style="min-width:260px;">' + htmlEscape(visitedRestaurants.join(", ")) + "</td>" +
+          '<td style="min-width:220px;">' + htmlEscape(visitDates.map(dateIntToISO).join(", ")) + "</td>";
+
+        topTbody.appendChild(tr);
+      });
+    }
+
+    topPagerEl = ensurePagerContainer(topTable, "topPager");
+    renderPager(topPagerEl, {
+      title: "Top Returning Customers",
+      page: p.page,
+      pages: p.pages,
+      total: p.total,
+      pageSize: p.pageSize,
+      onPage: function (newPage) { STATE.top.page = newPage; renderTopCustomersPaginated(); },
+      onPageSize: function (newSize) { STATE.top.pageSize = newSize; STATE.top.page = 1; renderTopCustomersPaginated(); }
+    });
+  }
+
+  // ==========================================================
+  // EXPORTS (unchanged)
+  // ==========================================================
+  function tableToMatrix(tableId) {
+    var table = document.getElementById(tableId);
+    if (!table) return [];
+    var rows = [];
+    Array.prototype.slice.call(table.querySelectorAll("tr")).forEach(function (tr) {
+      var cols = Array.prototype.slice.call(tr.querySelectorAll("th,td")).map(function (cell) {
+        return (cell.innerText || "").trim();
+      });
+      if (cols.length === 1 && /No data|apply filters|Loading/i.test(cols[0])) return;
+      rows.push(cols);
+    });
+    return rows;
+  }
+
+  function downloadBlob(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function matrixToCsv(matrix) {
+    return (matrix || []).map(function (row) {
+      return row.map(function (cell) {
+        var s = String(cell || "");
+        if (s.indexOf('"') !== -1) s = s.replace(/"/g, '""');
+        if (/[",\n]/.test(s)) s = '"' + s + '"';
+        return s;
+      }).join(",");
+    }).join("\n");
+  }
+
+  function exportCsvAll() {
+    var stamp = new Date();
+    var ts = stamp.getFullYear() + "-" + pad2(stamp.getMonth() + 1) + "-" + pad2(stamp.getDate()) + "_" + pad2(stamp.getHours()) + pad2(stamp.getMinutes());
+
+    var daily = matrixToCsv(tableToMatrix("returningDailyTable"));
+    var rest = matrixToCsv(tableToMatrix("restaurantRevisitTable"));
+    var flows = matrixToCsv(tableToMatrix("crossRestaurantFlowsTable"));
+    var top = matrixToCsv(tableToMatrix("topReturningTable"));
+
+    var combined =
+      "DAILY_REVISITS\n" + daily + "\n\n" +
+      "RESTAURANT_REVISIT_SUMMARY\n" + rest + "\n\n" +
+      "CROSS_RESTAURANT_FLOWS\n" + flows + "\n\n" +
+      "TOP_RETURNING_CUSTOMERS\n" + top + "\n";
+
+    downloadBlob("returning_guests_" + ts + ".csv", combined, "text/csv;charset=utf-8");
+  }
+
+  function exportXlsxAll() {
+    if (!window.XLSX) {
+      alert("Excel export requires SheetJS (XLSX). Please include it on the page, or use CSV export.");
+      return;
+    }
+
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tableToMatrix("returningDailyTable")), "Daily");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tableToMatrix("restaurantRevisitTable")), "Restaurants");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tableToMatrix("crossRestaurantFlowsTable")), "Flows");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tableToMatrix("topReturningTable")), "Top Customers");
+
+    var stamp = new Date();
+    var ts = stamp.getFullYear() + "-" + pad2(stamp.getMonth() + 1) + "-" + pad2(stamp.getDate()) + "_" + pad2(stamp.getHours()) + pad2(stamp.getMinutes());
+    XLSX.writeFile(wb, "returning_guests_" + ts + ".xlsx");
+  }
+
+  // ==========================================================
+  // FETCH + RENDER
+  // ==========================================================
+  function setLoadingState() {
+    if (kpiTotalGuests) kpiTotalGuests.textContent = "…";
+    if (kpiTotalRevisits) kpiTotalRevisits.textContent = "…";
+    if (kpiRate) kpiRate.textContent = "…";
+
+    clearTbody(dailyTbody); addEmptyRow(dailyTbody, 5, "Loading…");
+    clearTbody(restaurantTbody); addEmptyRow(restaurantTbody, 6, "Loading…");
+    clearTbody(flowsTbody); addEmptyRow(flowsTbody, 2, "Loading…");
+    clearTbody(topTbody); addEmptyRow(topTbody, 10, "Loading…");
+
+    if (flowsPagerEl) flowsPagerEl.innerHTML = "";
+    if (topPagerEl) topPagerEl.innerHTML = "";
+  }
+
+  function setErrorState(msg) {
+    var text = msg || "Failed to load data.";
+    clearTbody(dailyTbody); addEmptyRow(dailyTbody, 5, text);
+    clearTbody(restaurantTbody); addEmptyRow(restaurantTbody, 6, text);
+    clearTbody(flowsTbody); addEmptyRow(flowsTbody, 2, text);
+    clearTbody(topTbody); addEmptyRow(topTbody, 10, text);
+
+    if (kpiTotalGuests) kpiTotalGuests.textContent = "0";
+    if (kpiTotalRevisits) kpiTotalRevisits.textContent = "0";
+    if (kpiRate) kpiRate.textContent = "0%";
+
+    if (flowsPagerEl) flowsPagerEl.innerHTML = "";
+    if (topPagerEl) topPagerEl.innerHTML = "";
+  }
+
+  function fetchAndRender(branchGuid, startIso, endIso) {
+    if (!startIso || !endIso) {
+      setErrorState("Select a date range first.");
+      return;
+    }
+
+    // keep UI synced
+    if (startInput) startInput.value = startIso;
+    if (endInput) endInput.value = endIso;
+    setRangeLabel(startIso, endIso);
+
+    setLoadingState();
+
+    var url = buildUrl(branchGuid, startIso, endIso);
+
+    fetch(url, { method: "GET", credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || data.status !== "success") {
+          setErrorState((data && data.message) ? data.message : "API error");
+          return;
+        }
+
+        STATE.lastPayload = data;
+
+        renderKpis(data.returning_revisit_count || {});
+        renderDailyTable(data.returning_revisit_count || {}, data.unique_returning_guests || {});
+        renderRestaurantTable(data.restaurant_revisit_summary || {});
+
+        STATE.flows.items = Array.isArray(data.cross_restaurant_flows) ? data.cross_restaurant_flows.slice() : [];
+        STATE.flows.page = 1;
+        renderFlowsTablePaginated();
+
+        var topArr = Array.isArray(data.top_returning_customers) ? data.top_returning_customers.slice() : [];
+        topArr = topArr.filter(function (x) { return x && x.card_key; });
+        STATE.top.items = topArr;
+        STATE.top.page = 1;
+        renderTopCustomersPaginated();
+      })
+      .catch(function (err) {
+        setErrorState(err && err.message ? err.message : "Network error");
+      });
+  }
+
+  // ==========================================================
+  // DEFAULT RANGE (last 14 days) + XR sync
+  // ==========================================================
+  function ensureDefaultRange() {
+    if (!startInput || !endInput) return;
+
+    var s = toISODateFlexible(startInput.value || "");
+    var e = toISODateFlexible(endInput.value || "");
+
+    if (s && e) {
+      startInput.value = s;
+      endInput.value = e;
+      setRangeLabel(s, e);
+      return;
+    }
+
+    var today = new Date();
+    var end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var start = new Date(end.getTime() - (13 * 24 * 3600 * 1000));
+
+    var startIso = dateToISO(start);
+    var endIso = dateToISO(end);
+
+    startInput.value = startIso;
+    endInput.value = endIso;
+    setRangeLabel(startIso, endIso);
+
+    // also set on wrapper dataset if present
+    if (xrWrapper) {
+      xrWrapper.dataset.start = startIso;
+      xrWrapper.dataset.end = endIso;
+    }
+  }
+
+  // ==========================================================
+  // EVENTS
+  // ==========================================================
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      var branchGuidEl = form.querySelector('input[name="branch_guid"]');
+      var branchGuid = branchGuidEl ? (branchGuidEl.value || "all") : "all";
+
+      // ✅ Always re-read from XR safely
+      var r = readRangeFromXR();
+      fetchAndRender(branchGuid, r.startIso, r.endIso);
+    });
+  }
+
+  if (btnCsv) btnCsv.addEventListener("click", function () { exportCsvAll(); });
+  if (btnXlsx) btnXlsx.addEventListener("click", function () { exportXlsxAll(); });
+
+  // ==========================================================
+  // INIT
+  // ==========================================================
+  ensureDefaultRange();
+
+  var branchGuidInit = "all";
+  if (form) {
+    var bg = form.querySelector('input[name="branch_guid"]');
+    if (bg && bg.value) branchGuidInit = bg.value;
+  }
+
+  var r0 = readRangeFromXR();
+  if (r0.startIso && r0.endIso) fetchAndRender(branchGuidInit, r0.startIso, r0.endIso);
+
+})();
+</script>
+	</body>
+</html>

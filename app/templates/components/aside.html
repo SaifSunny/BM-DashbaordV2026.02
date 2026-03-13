@@ -1,0 +1,183 @@
+<aside class="sidebar-left border-right bg-white shadow" id="leftSidebar" data-simplebar>
+  <a href="#" class="btn collapseSidebar toggle-btn d-lg-none text-muted ml-2 mt-3" data-toggle="toggle">
+    <i class="fe fe-x"><span class="sr-only"></span></i>
+  </a>
+
+  <nav class="vertnav navbar navbar-light">
+    <!-- Brand -->
+    <div class="w-100 d-flex">
+      <a class="navbar-brand mx-auto mt-2 flex-fill text-center" href="">
+        <img src="{{ url_for('static', filename='assets/images/logo.png') }}"
+             alt="Logo"
+             width="110"
+             class="img-fluid mb-2">
+      </a>
+    </div>
+
+    <ul class="navbar-nav flex-fill w-100 mb-2">
+      <!-- Home -->
+      <li class="nav-item w-100">
+        <a class="nav-link" href="/">
+          <i class="fe fe-home fe-16"></i>
+          <span class="ml-3 item-text">Home</span>
+        </a>
+      </li>
+
+      <!-- Customers Insight -->
+      <ul class="navbar-nav flex-fill w-100 mb-2">
+        <li class="nav-item dropdown">
+          <a href="#customers-insight" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
+            <i class="fe fe-box fe-16"></i>
+            <span class="ml-3 item-text">Customers Insight</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100" id="customers-insight">
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/covers_data"><span class="ml-1 item-text">Total Covers</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/turnover_data"><span class="ml-1 item-text">Cover Turnover</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/net_revenue"><span class="ml-1 item-text">Net Revenue</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/spend_per_head"><span class="ml-1 item-text">Spend Per Head</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/returning_guests"><span class="ml-1 item-text">Returning Customers</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/returning_customer_spend_insights"><span class="ml-1 item-text">Returning Customer Spend Insight</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/card_insight"><span class="ml-1 item-text">Card Payment Insight</span></a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <!-- Service Performance -->
+      <ul class="navbar-nav flex-fill w-100 mb-2">
+        <li class="nav-item dropdown">
+          <a href="#service-performance" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
+            <i class="fe fe-trending-up fe-16"></i>
+            <span class="ml-3 item-text">Service Performance</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100" id="service-performance">
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/food_waittime"><span class="ml-1 item-text">Food Waittime</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/drinks_waittime"><span class="ml-1 item-text">Drinks Waittime</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/kitchen_bar_workload"><span class="ml-1 item-text">Kitchen & Bar Workload</span></a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/dessert_waittime"><span class="ml-1 item-text">Dessert Waittime</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/order_completion_time"><span class="ml-1 item-text">Order Completion Time</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/order_completion_to_pay"><span class="ml-1 item-text">Order Completion to Pay</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/table_turnover_time"><span class="ml-1 item-text">Table Turnover Time</span></a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <!-- FOH Performance (NEW) -->
+      <ul class="navbar-nav flex-fill w-100 mb-2">
+        <li class="nav-item dropdown">
+          <a href="#foh-performance" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
+            <i class="fe fe-users fe-16"></i>
+            <span class="ml-3 item-text">FOH Performance</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100" id="foh-performance">
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/foh_sales"><span class="ml-1 item-text">Sales</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/foh_desserts_sales"><span class="ml-1 item-text">Desserts Sales</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/foh_mc_sales"><span class="ml-1 item-text">MC Sales</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/foh_sides"><span class="ml-1 item-text">Sides Attachments </span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/foh_second_drinks"><span class="ml-1 item-text">Second Drinks</span></a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+
+
+      <!-- Menu Intelligence (UPDATED) -->
+      <ul class="navbar-nav flex-fill w-100 mb-2">
+        <li class="nav-item dropdown">
+          <a href="#menu-intelligence" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
+            <i class="fe fe-book-open fe-16"></i>
+            <span class="ml-3 item-text">Menu Intelligence</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100" id="menu-intelligence">
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/category_sph"><span class="ml-1 item-text">Category-wise SPH</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/item_sph"><span class="ml-1 item-text">Item-wise SPH</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/second_drinks_mix"><span class="ml-1 item-text">Second Drinks Mix</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/dessert_mix"><span class="ml-1 item-text">Dessert Mix</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/alcoholic_vs_nonalcoholic_mix"><span class="ml-1 item-text">Alcoholic vs Non-Alcoholic Mix</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/mc_allocation"><span class="ml-1 item-text">MC Allocation</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/set_menu_allocation"><span class="ml-1 item-text">Set Menu Allocation</span></a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <!-- Modifiers & Allergies (UPDATED) -->
+      <ul class="navbar-nav flex-fill w-100 mb-2">
+        <li class="nav-item dropdown">
+          <a href="#modifiers-allergies" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
+            <i class="fe fe-alert-triangle fe-16"></i>
+            <span class="ml-3 item-text">Modifiers &amp; Allergies</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100" id="modifiers-allergies">
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/modifier_mix"><span class="ml-1 item-text">Modifier Mix</span></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pl-3" href="/allergy_mix"><span class="ml-1 item-text">Allergy Mix</span></a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <!-- Reports -->
+      <li class="nav-item w-100">
+        <a class="nav-link" href="">
+          <i class="fe fe-file-text fe-16"></i>
+          <span class="ml-3 item-text">Reports</span>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+</aside>

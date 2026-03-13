@@ -1,0 +1,3072 @@
+<!doctype html>
+<html lang="en">
+  {% include 'components/head.html' %}
+  <body class="vertical light">
+    <div class="wrapper">
+      {% include 'components/navbar.html' %}
+      {% include 'components/aside.html' %}
+      
+      <main role="main" class="main-content">
+        <div class="container-fluid">
+          <div class="row justify-content-center">
+            <div class="col-12">
+              <!-- FILTERS COMPONENT (REUSABLE) -->
+              <div class="bm-filters" data-component="bm-filters">
+                <div class="row align-items-center mb-2">
+                  <div class="col">
+                    <h2 class="h5 page-title mb-0"></h2>
+                  </div>
+                  <div class="col-auto">
+                    <form class="form-inline align-items-center bm-filters-form">
+                      <!-- Date range -->
+                      <div class="form-group mr-2">
+                        <div class="xr-date-wrapper" data-xr-range>
+                          <div class="xr-trigger border px-2 py-2 bg-light"
+                            role="button"
+                            tabindex="0"
+                            aria-haspopup="dialog"
+                            aria-expanded="false">
+                            <i class="fe fe-calendar fe-16 mx-2"></i>
+                            <span class="xr-label">Select range</span>
+                          </div>
+                          <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                          <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                        </div>
+                      </div>
+                      <!-- Restaurants dropdown -->
+                      <div class="form-group">
+                        <div class="dropdown bm-restaurant-dropdown">
+                          <button type="button"
+                            class="btn btn-sm bm-filter-btn bm-hover-lift"
+                            data-toggle="dropdown"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            title="Restaurants">
+                          <span class="fe fe-filter fe-16 text-muted"></span>
+                          </button>
+                          <div class="dropdown-menu dropdown-menu-right bm-dropdown bm-dropdown-shadow p-0">
+                            <div class="bm-dropdown-header px-3 py-2">
+                              <div class="bm-dropdown-title">Restaurants</div>
+                            </div>
+                            <div class="bm-dropdown-body px-3 py-2">
+                              <label class="bm-option d-flex align-items-center mb-2">
+                              <input class="bm-checkbox bm-selectAllRestaurants" type="checkbox" checked>
+                              <span class="bm-option-text font-weight-bold">All Restaurants</span>
+                              </label>
+                              <div class="dropdown-divider my-2"></div>
+                              <div class="bm-option-list bm-restaurantList">
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Angel">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="6481a99a-ef73-4b8c-98cd-fad0c201a7ad" checked>
+                                <span class="bm-option-text">Brother Marcus - Angel</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Borough">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="77261058-1726-4822-ac18-a1e14643beae" checked>
+                                <span class="bm-option-text">Brother Marcus - Borough</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Canary Wharf">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="579f381d-b258-428f-acef-4b52376133b0" checked>
+                                <span class="bm-option-text">Brother Marcus - Canary Wharf</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Covent Garden">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="9747494a-6bb4-4fda-8c29-fecca39fbdaa" checked>
+                                <span class="bm-option-text">Brother Marcus - Covent Garden</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Soho">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="c155a999-1ef1-4d11-a9e8-b0cea9495070" checked>
+                                <span class="bm-option-text">Brother Marcus - Soho</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - South Ken">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="c15d33eb-f7c2-49bb-9a01-73de49cb95f0" checked>
+                                <span class="bm-option-text">Brother Marcus - South Ken</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Spitalfields">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="a5672c13-7f44-4525-8447-c37a1b8128fa" checked>
+                                <span class="bm-option-text">Brother Marcus - Spitalfields</span>
+                                </label>
+                                <label class="bm-option d-flex align-items-center mb-0" data-name="Brother Marcus - Victoria">
+                                <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox" value="6a143d2c-6d6b-4543-a867-ad6a0b5bc787" checked>
+                                <span class="bm-option-text">Brother Marcus - Victoria</span>
+                                </label>
+                              </div>
+                            </div>
+                            <div class="dropdown-divider my-0"></div>
+                            <div class="bm-dropdown-footer px-3 py-2 d-flex align-items-center justify-content-between">
+                              <small class="text-muted bm-selectedCount">All selected</small>
+                              <button type="button" class="btn btn-sm btn-light bm-clearRestaurantsBtn">Clear</button>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- Apply -->
+                        <button type="submit"
+                          class="btn btn-sm btn-primary ml-2 bm-hover-lift p-2 bm-refreshBtn"
+                          title="Apply filters">
+                        Apply
+                        </button>
+                      </div>
+                      <input type="hidden" class="bm-selectedRestaurantGuids" name="restaurant_guids" value="all">
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <!-- /FILTERS -->
+              <!-- =========================
+                CUSTOMER INSIGHT (ONE ACCORDION)
+                ========================= -->
+              <div class="accordion mt-4" id="insightAccordion">
+                <div class="">
+                  <div class="card-header" id="headingInsight">
+                    <button class="btn btn-link p-0 w-100 text-left d-flex align-items-center justify-content-between"
+                      type="button"
+                      data-toggle="collapse"
+                      data-target="#collapseInsight"
+                      aria-expanded="true"
+                      aria-controls="collapseInsight">
+                    <span class="h4 mb-0">Customer Insight</span>
+                    <span class="text-muted small">
+                    <i class="fe fe-chevron-down ml-2"></i>
+                    </span>
+                    </button>
+                  </div>
+                  <div id="collapseInsight" class="collapse show" aria-labelledby="headingInsight" data-parent="#insightAccordion">
+                    <div class="card-body">
+                      <!-- ALL 3 GRAPHS UNDER CUSTOMER INSIGHT -->
+                      <div class="row items-align-baseline mt-2">
+                        <!-- =========================
+                          TOTAL COVERS WIDGET
+                          ========================= -->
+                        <div class="col-12 col-lg-6" data-covers-widget>
+                          <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                            <h4 class="mb-0">
+                              Total Covers
+                              <i class="fa-solid fa-circle-info covers-info-icon"
+                                style="font-size: 14px;"
+                                title="Total Covers over time. Use Service buttons + Time View + Date + Restaurant filters."></i>
+                            </h4>
+                            <div class="service-buttons d-flex align-items-center flex-wrap gap-2 mt-2 mt-md-0">
+                              <!-- injected by JS -->
+                            </div>
+                          </div>
+                          <div class="card shadow eq-card mb-4 p-2">
+                            <div class="card-body">
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="mr-3 mb-2 mb-md-0">
+                                  <div class="text-muted small">Total Covers</div>
+                                  <div class="h3 mb-0 covers-total-value" id="avgWaitValue">0</div>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap justify-content-end">
+                                  <form class="form-inline align-items-center bm-filters-form">
+                                    <div class="form-group mr-2">
+                                      <div class="xr-date-wrapper" data-xr-range>
+                                        <div class="xr-trigger border px-2 py-2 bg-light"
+                                          role="button" tabindex="0"
+                                          aria-haspopup="dialog" aria-expanded="false">
+                                          <i class="fe fe-calendar fe-16 mx-2"></i>
+                                          <span class="xr-label">Select range</span>
+                                        </div>
+                                        <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                                        <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                                      </div>
+                                    </div>
+                                    <div class="form-group">
+                                      <div class="dropdown bm-restaurant-dropdown">
+                                        <button type="button"
+                                          class="btn btn-sm bm-filter-btn bm-hover-lift"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false"
+                                          title="Restaurants">
+                                        <span class="fe fe-filter fe-16 text-muted"></span>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right bm-dropdown bm-dropdown-shadow p-0">
+                                          <div class="bm-dropdown-header px-3 py-2">
+                                            <div class="bm-dropdown-title">Restaurants</div>
+                                          </div>
+                                          <div class="bm-dropdown-body px-3 py-2">
+                                            <label class="bm-option d-flex align-items-center mb-2">
+                                            <input class="bm-checkbox bm-selectAllRestaurants" type="checkbox" checked>
+                                            <span class="bm-option-text font-weight-bold">All Restaurants</span>
+                                            </label>
+                                            <div class="dropdown-divider my-2"></div>
+                                            <div class="bm-option-list bm-restaurantList">
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Angel">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6481a99a-ef73-4b8c-98cd-fad0c201a7ad" checked>
+                                              <span class="bm-option-text">Brother Marcus - Angel</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Borough">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="77261058-1726-4822-ac18-a1e14643beae" checked>
+                                              <span class="bm-option-text">Brother Marcus - Borough</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Canary Wharf">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="579f381d-b258-428f-acef-4b52376133b0" checked>
+                                              <span class="bm-option-text">Brother Marcus - Canary Wharf</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Covent Garden">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="9747494a-6bb4-4fda-8c29-fecca39fbdaa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Covent Garden</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Soho">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c155a999-1ef1-4d11-a9e8-b0cea9495070" checked>
+                                              <span class="bm-option-text">Brother Marcus - Soho</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - South Ken">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c15d33eb-f7c2-49bb-9a01-73de49cb95f0" checked>
+                                              <span class="bm-option-text">Brother Marcus - South Ken</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Spitalfields">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="a5672c13-7f44-4525-8447-c37a1b8128fa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Spitalfields</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-0" data-name="Brother Marcus - Victoria">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6a143d2c-6d6b-4543-a867-ad6a0b5bc787" checked>
+                                              <span class="bm-option-text">Brother Marcus - Victoria</span>
+                                              </label>
+                                            </div>
+                                          </div>
+                                          <div class="dropdown-divider my-0"></div>
+                                          <div class="bm-dropdown-footer px-3 py-2 d-flex align-items-center justify-content-between">
+                                            <small class="text-muted bm-selectedCount">All selected</small>
+                                            <button type="button" class="btn btn-sm btn-light bm-clearRestaurantsBtn">Clear</button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <button type="submit"
+                                        class="btn btn-sm btn-primary ml-2 bm-hover-lift p-2 bm-refreshBtn"
+                                        title="Apply filters">
+                                      Apply
+                                      </button>
+                                    </div>
+                                    <input type="hidden" class="bm-selectedRestaurantGuids" name="restaurant_guids" value="all">
+                                  </form>
+                                </div>
+                              </div>
+                              <hr class="my-3">
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Date</label>
+                                  <select class="form-control form-control-sm covers-date-select" style="min-width: 200px;">
+                                    <!-- injected by JS -->
+                                  </select>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group" id="granularityButtons" data-covers-granularity>
+                                  <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+                                </div>
+                              </div>
+                              <div id="coversChart" class="covers-chart" style="min-height: 280px; position: relative;"></div>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- =========================
+                          TOTAL REVENUE WIDGET
+                          ========================= -->
+                        <div class="col-12 col-lg-6" data-turnover-widget>
+                          <!-- Title + service buttons -->
+                          <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                            <h4 class="mb-0">
+                              Cover Turnover
+                              <i class="fa-solid fa-circle-info turnover-info-icon"
+                                style="font-size: 14px;"
+                                title="Shows how often capacity is used (turnover x) and how often capacity is fully utilised (100%+). Switch service, metric, time view, and restaurants."></i>
+                            </h4>
+                            <div class="service-buttons turnover-service-buttons d-flex align-items-center flex-wrap gap-2 mt-2 mt-md-0">
+                              <!-- injected by JS -->
+                            </div>
+                          </div>
+                          <!-- Card -->
+                          <div class="card shadow eq-card mb-4 p-2">
+                            <div class="card-body">
+                              <!-- KPI (left) + Filters (right) -->
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <!-- KPI -->
+                                <div class="mr-3 mb-2 mb-md-0">
+                                  <div class="text-muted small">Cover Turnover</div>
+                                  <div class="h3 mb-0 turnover-kpi-value">0.00x</div>
+                                  <div class="text-muted small mt-1">
+                                    Metric:
+                                    <span class="font-weight-bold turnover-metric-label">Turnover (x)</span>
+                                  </div>
+                                  <div class="text-muted small mt-1">
+                                    Capacity:
+                                    <span class="font-weight-bold turnover-capacity-label">0</span>
+                                  </div>
+                                </div>
+                                <!-- Filters -->
+                                <div class="d-flex align-items-center flex-wrap justify-content-end">
+                                  <form class="form-inline align-items-center bm-filters-form turnover-filters-form">
+                                    <!-- XR Date range -->
+                                    <div class="form-group mr-2">
+                                      <div class="xr-date-wrapper" data-xr-range>
+                                        <div class="xr-trigger border px-2 py-2 bg-light"
+                                          role="button" tabindex="0"
+                                          aria-haspopup="dialog" aria-expanded="false">
+                                          <i class="fe fe-calendar fe-16 mx-2"></i>
+                                          <span class="xr-label">Select range</span>
+                                        </div>
+                                        <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                                        <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                                      </div>
+                                    </div>
+                                    <!-- Restaurants dropdown -->
+                                    <div class="form-group">
+                                      <div class="dropdown bm-restaurant-dropdown">
+                                        <button type="button"
+                                          class="btn btn-sm bm-filter-btn bm-hover-lift"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false"
+                                          title="Restaurants">
+                                        <span class="fe fe-filter fe-16 text-muted"></span>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right bm-dropdown bm-dropdown-shadow p-0">
+                                          <div class="bm-dropdown-header px-3 py-2">
+                                            <div class="bm-dropdown-title">Restaurants</div>
+                                          </div>
+                                          <div class="bm-dropdown-body px-3 py-2">
+                                            <label class="bm-option d-flex align-items-center mb-2">
+                                            <input class="bm-checkbox bm-selectAllRestaurants" type="checkbox" checked>
+                                            <span class="bm-option-text font-weight-bold">All Restaurants</span>
+                                            </label>
+                                            <div class="dropdown-divider my-2"></div>
+                                            <div class="bm-option-list bm-restaurantList">
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Angel">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6481a99a-ef73-4b8c-98cd-fad0c201a7ad" checked>
+                                              <span class="bm-option-text">Brother Marcus - Angel</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Borough">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="77261058-1726-4822-ac18-a1e14643beae" checked>
+                                              <span class="bm-option-text">Brother Marcus - Borough</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Canary Wharf">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="579f381d-b258-428f-acef-4b52376133b0" checked>
+                                              <span class="bm-option-text">Brother Marcus - Canary Wharf</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Covent Garden">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="9747494a-6bb4-4fda-8c29-fecca39fbdaa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Covent Garden</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Soho">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c155a999-1ef1-4d11-a9e8-b0cea9495070" checked>
+                                              <span class="bm-option-text">Brother Marcus - Soho</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - South Ken">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c15d33eb-f7c2-49bb-9a01-73de49cb95f0" checked>
+                                              <span class="bm-option-text">Brother Marcus - South Ken</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Spitalfields">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="a5672c13-7f44-4525-8447-c37a1b8128fa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Spitalfields</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-0" data-name="Brother Marcus - Victoria">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6a143d2c-6d6b-4543-a867-ad6a0b5bc787" checked>
+                                              <span class="bm-option-text">Brother Marcus - Victoria</span>
+                                              </label>
+                                            </div>
+                                          </div>
+                                          <div class="dropdown-divider my-0"></div>
+                                          <div class="bm-dropdown-footer px-3 py-2 d-flex align-items-center justify-content-between">
+                                            <small class="text-muted bm-selectedCount">All selected</small>
+                                            <button type="button" class="btn btn-sm btn-light bm-clearRestaurantsBtn">Clear</button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <button type="submit"
+                                        class="btn btn-sm btn-primary ml-2 bm-hover-lift p-2 bm-refreshBtn"
+                                        title="Apply filters">
+                                      Apply
+                                      </button>
+                                    </div>
+                                    <input type="hidden" class="bm-selectedRestaurantGuids" name="restaurant_guids" value="all">
+                                  </form>
+                                </div>
+                              </div>
+                              <hr class="my-3">
+                              <!-- Metric + Date + Granularity -->
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Metric</label>
+                                  <select class="form-control form-control-sm turnover-metric-select" style="min-width: 220px;">
+                                    <option value="turnover_x" selected>Turnover (x)</option>
+                                    <option value="util_pct">Capacity Utilisation (%)</option>
+                                  </select>
+                                </div>
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Date</label>
+                                  <select class="form-control form-control-sm turnover-date-select" style="min-width: 200px;">
+                                    <!-- injected by JS -->
+                                  </select>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group" data-turnover-granularity>
+                                  <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                                </div>
+                              </div>
+                              <!-- Chart host -->
+                              <div id="turnoverChart" class="turnover-chart" style="min-height: 280px; position: relative;"></div>
+                            </div>
+                          </div>
+
+
+                        </div>
+                        <!-- =========================
+                          SPEND PER HEAD WIDGET
+                          ========================= -->
+                        <div class="col-12 col-lg-6 mt-4 pt-4 pb-2" data-sph-widget>
+                          <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                            <h4 class="mb-0">
+                              Spend Per Head
+                              <i class="fa-solid fa-circle-info sph-info-icon"
+                                style="font-size: 14px;"
+                                title="SPH over time by Service. Switch metric (Net/Food/Drinks), time view, and restaurants."></i>
+                            </h4>
+                            <div class="service-buttons sph-service-buttons d-flex align-items-center flex-wrap gap-2 mt-2 mt-md-0">
+                              <!-- injected by JS -->
+                            </div>
+                          </div>
+                          <div class="card shadow eq-card mb-4 p-2">
+                            <div class="card-body">
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="mr-3 mb-2 mb-md-0">
+                                  <div class="text-muted small">Spend Per Head</div>
+                                  <div class="h3 mb-0 sph-total-value">£0.00</div>
+                                  <div class="text-muted small mt-1">
+                                    Metric: <span class="font-weight-bold sph-metric-label">Net</span>
+                                  </div>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap justify-content-end">
+                                  <form class="form-inline align-items-center bm-filters-form sph-filters-form">
+                                    <div class="form-group mr-2">
+                                      <div class="xr-date-wrapper" data-xr-range>
+                                        <div class="xr-trigger border px-2 py-2 bg-light"
+                                          role="button" tabindex="0"
+                                          aria-haspopup="dialog" aria-expanded="false">
+                                          <i class="fe fe-calendar fe-16 mx-2"></i>
+                                          <span class="xr-label">Select range</span>
+                                        </div>
+                                        <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                                        <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                                      </div>
+                                    </div>
+                                    <div class="form-group">
+                                      <div class="dropdown bm-restaurant-dropdown">
+                                        <button type="button"
+                                          class="btn btn-sm bm-filter-btn bm-hover-lift"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false"
+                                          title="Restaurants">
+                                        <span class="fe fe-filter fe-16 text-muted"></span>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right bm-dropdown bm-dropdown-shadow p-0">
+                                          <div class="bm-dropdown-header px-3 py-2">
+                                            <div class="bm-dropdown-title">Restaurants</div>
+                                          </div>
+                                          <div class="bm-dropdown-body px-3 py-2">
+                                            <label class="bm-option d-flex align-items-center mb-2">
+                                            <input class="bm-checkbox bm-selectAllRestaurants" type="checkbox" checked>
+                                            <span class="bm-option-text font-weight-bold">All Restaurants</span>
+                                            </label>
+                                            <div class="dropdown-divider my-2"></div>
+                                            <div class="bm-option-list bm-restaurantList">
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Angel">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6481a99a-ef73-4b8c-98cd-fad0c201a7ad" checked>
+                                              <span class="bm-option-text">Brother Marcus - Angel</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Borough">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="77261058-1726-4822-ac18-a1e14643beae" checked>
+                                              <span class="bm-option-text">Brother Marcus - Borough</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Canary Wharf">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="579f381d-b258-428f-acef-4b52376133b0" checked>
+                                              <span class="bm-option-text">Brother Marcus - Canary Wharf</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Covent Garden">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="9747494a-6bb4-4fda-8c29-fecca39fbdaa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Covent Garden</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Soho">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c155a999-1ef1-4d11-a9e8-b0cea9495070" checked>
+                                              <span class="bm-option-text">Brother Marcus - Soho</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - South Ken">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c15d33eb-f7c2-49bb-9a01-73de49cb95f0" checked>
+                                              <span class="bm-option-text">Brother Marcus - South Ken</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Spitalfields">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="a5672c13-7f44-4525-8447-c37a1b8128fa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Spitalfields</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-0" data-name="Brother Marcus - Victoria">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6a143d2c-6d6b-4543-a867-ad6a0b5bc787" checked>
+                                              <span class="bm-option-text">Brother Marcus - Victoria</span>
+                                              </label>
+                                            </div>
+                                          </div>
+                                          <div class="dropdown-divider my-0"></div>
+                                          <div class="bm-dropdown-footer px-3 py-2 d-flex align-items-center justify-content-between">
+                                            <small class="text-muted bm-selectedCount">All selected</small>
+                                            <button type="button" class="btn btn-sm btn-light bm-clearRestaurantsBtn">Clear</button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <button type="submit"
+                                        class="btn btn-sm btn-primary ml-2 bm-hover-lift p-2 bm-refreshBtn"
+                                        title="Apply filters">
+                                      Apply
+                                      </button>
+                                    </div>
+                                    <input type="hidden" class="bm-selectedRestaurantGuids" name="restaurant_guids" value="all">
+                                  </form>
+                                </div>
+                              </div>
+                              <hr class="my-3">
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Metric</label>
+                                  <select class="form-control form-control-sm sph-metric-select" style="min-width: 170px;">
+                                    <option value="net_sph" selected>Net SPH</option>
+                                    <option value="food_sph">Food SPH</option>
+                                    <option value="drinks_sph">Drinks SPH</option>
+                                  </select>
+                                </div>
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Date</label>
+                                  <select class="form-control form-control-sm sph-date-select" style="min-width: 200px;">
+                                    <!-- injected by JS -->
+                                  </select>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group" data-sph-granularity>
+                                  <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+                                </div>
+                              </div>
+                              <div id="sphChart" class="sph-chart" style="min-height: 280px; position: relative;"></div>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- =========================
+                          COVER TURNOVER / CAPACITY UTILISATION WIDGET
+                          ========================= -->
+                        <div class="col-12 col-lg-6 mt-4 pt-4 pb-2" data-revenue-widget>
+                          <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                            <h4 class="mb-0">
+                              Total Revenue
+                              <i class="fa-solid fa-circle-info revenue-info-icon"
+                                style="font-size: 14px;"
+                                title="Revenue over time by Service. Switch metric (Net/Food/Drinks), time view, and restaurants."></i>
+                            </h4>
+                            <div class="service-buttons revenue-service-buttons d-flex align-items-center flex-wrap gap-2 mt-2 mt-md-0">
+                              <!-- injected by JS -->
+                            </div>
+                          </div>
+                          <div class="card shadow eq-card mb-4 p-2">
+                            <div class="card-body">
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="mr-3 mb-2 mb-md-0">
+                                  <div class="text-muted small">Total Revenue</div>
+                                  <div class="h3 mb-0 revenue-total-value">£0</div>
+                                  <div class="text-muted small mt-1">
+                                    Metric: <span class="font-weight-bold revenue-metric-label">Net</span>
+                                  </div>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap justify-content-end">
+                                  <form class="form-inline align-items-center bm-filters-form revenue-filters-form">
+                                    <div class="form-group mr-2">
+                                      <div class="xr-date-wrapper" data-xr-range>
+                                        <div class="xr-trigger border px-2 py-2 bg-light"
+                                          role="button" tabindex="0"
+                                          aria-haspopup="dialog" aria-expanded="false">
+                                          <i class="fe fe-calendar fe-16 mx-2"></i>
+                                          <span class="xr-label">Select range</span>
+                                        </div>
+                                        <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                                        <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                                      </div>
+                                    </div>
+                                    <div class="form-group">
+                                      <div class="dropdown bm-restaurant-dropdown">
+                                        <button type="button"
+                                          class="btn btn-sm bm-filter-btn bm-hover-lift"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false"
+                                          title="Restaurants">
+                                        <span class="fe fe-filter fe-16 text-muted"></span>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right bm-dropdown bm-dropdown-shadow p-0">
+                                          <div class="bm-dropdown-header px-3 py-2">
+                                            <div class="bm-dropdown-title">Restaurants</div>
+                                          </div>
+                                          <div class="bm-dropdown-body px-3 py-2">
+                                            <label class="bm-option d-flex align-items-center mb-2">
+                                            <input class="bm-checkbox bm-selectAllRestaurants" type="checkbox" checked>
+                                            <span class="bm-option-text font-weight-bold">All Restaurants</span>
+                                            </label>
+                                            <div class="dropdown-divider my-2"></div>
+                                            <div class="bm-option-list bm-restaurantList">
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Angel">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6481a99a-ef73-4b8c-98cd-fad0c201a7ad" checked>
+                                              <span class="bm-option-text">Brother Marcus - Angel</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Borough">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="77261058-1726-4822-ac18-a1e14643beae" checked>
+                                              <span class="bm-option-text">Brother Marcus - Borough</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Canary Wharf">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="579f381d-b258-428f-acef-4b52376133b0" checked>
+                                              <span class="bm-option-text">Brother Marcus - Canary Wharf</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Covent Garden">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="9747494a-6bb4-4fda-8c29-fecca39fbdaa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Covent Garden</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Soho">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c155a999-1ef1-4d11-a9e8-b0cea9495070" checked>
+                                              <span class="bm-option-text">Brother Marcus - Soho</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - South Ken">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="c15d33eb-f7c2-49bb-9a01-73de49cb95f0" checked>
+                                              <span class="bm-option-text">Brother Marcus - South Ken</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-2" data-name="Brother Marcus - Spitalfields">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="a5672c13-7f44-4525-8447-c37a1b8128fa" checked>
+                                              <span class="bm-option-text">Brother Marcus - Spitalfields</span>
+                                              </label>
+                                              <label class="bm-option d-flex align-items-center mb-0" data-name="Brother Marcus - Victoria">
+                                              <input class="bm-checkbox bm-restaurant-checkbox" type="checkbox"
+                                                value="6a143d2c-6d6b-4543-a867-ad6a0b5bc787" checked>
+                                              <span class="bm-option-text">Brother Marcus - Victoria</span>
+                                              </label>
+                                            </div>
+                                          </div>
+                                          <div class="dropdown-divider my-0"></div>
+                                          <div class="bm-dropdown-footer px-3 py-2 d-flex align-items-center justify-content-between">
+                                            <small class="text-muted bm-selectedCount">All selected</small>
+                                            <button type="button" class="btn btn-sm btn-light bm-clearRestaurantsBtn">Clear</button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <button type="submit"
+                                        class="btn btn-sm btn-primary ml-2 bm-hover-lift p-2 bm-refreshBtn"
+                                        title="Apply filters">
+                                      Apply
+                                      </button>
+                                    </div>
+                                    <input type="hidden" class="bm-selectedRestaurantGuids" name="restaurant_guids" value="all">
+                                  </form>
+                                </div>
+                              </div>
+                              <hr class="my-3">
+                              <div class="d-flex align-items-center justify-content-between flex-wrap mb-2">
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Metric</label>
+                                  <select class="form-control form-control-sm revenue-metric-select" style="min-width: 170px;">
+                                    <option value="net_revenue" selected>Net Revenue</option>
+                                    <option value="food_revenue">Food Revenue</option>
+                                    <option value="drinks_revenue">Drinks Revenue</option>
+                                  </select>
+                                </div>
+                                <div class="d-flex align-items-center mb-2 mb-md-0">
+                                  <label class="small text-muted mb-0 mr-2">Date</label>
+                                  <select class="form-control form-control-sm revenue-date-select" style="min-width: 200px;">
+                                    <!-- injected by JS -->
+                                  </select>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group" data-revenue-granularity>
+                                  <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                                  <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+                                </div>
+                              </div>
+                              <div id="revenueChart" class="revenue-chart" style="min-height: 280px; position: relative;"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- /row (3 widgets) -->
+                    </div>
+                    <!-- /card-body -->
+                  </div>
+                  <!-- /collapse -->
+                </div>
+                <!-- /card -->
+              </div>
+              <!-- /accordion -->
+            </div>
+          </div>
+        </div>
+      </main>
+
+    </div>
+
+    <!-- Footer (INSIDE wrapper is fine too; keep same include) -->
+    {% include 'components/footer.html' %}
+
+    {% include 'components/cover_js.html' %}
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var NET_REVENUE_API_URL = "/backend/net_revenue"; // /backend/net_revenue?restaurant_guid=all&startdate=YYYY-MM-DD&enddate=YYYY-MM-DD
+  var SERVICE_ORDER = ["Whole Day", "Breakfast", "Brunch", "Lunch", "Dinner"];
+  var GRANULARITY_MAP = { "15m": "15m", "30m": "30m", "1h": "60m", "daily": "day" };
+  var METRIC_LABELS = {
+    net_revenue: "Net",
+    food_revenue: "Food",
+    drinks_revenue: "Drinks"
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function todayYmd() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function isoToYmd(iso) {
+    if (!iso) return null;
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function ymdToDate(ymd) {
+    var p = (ymd || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(cur.getFullYear() + "-" + pad2(cur.getMonth() + 1) + "-" + pad2(cur.getDate()));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function uniq(arr) { return Array.from(new Set(arr)); }
+
+  function formatGBP(v) {
+    var n = safeNum(v);
+    return "£" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ==========================================================
+  // LOADER (center of chart)
+  // ==========================================================
+  function setChartLoading($chartHost, on) {
+    if (!$chartHost) return;
+
+    var existing = $chartHost.querySelector(".revenue-loader");
+    if (on) {
+      if (existing) return;
+
+      var parentPos = window.getComputedStyle($chartHost).position;
+      if (parentPos === "static") $chartHost.style.position = "relative";
+
+      var overlay = document.createElement("div");
+      overlay.className = "revenue-loader";
+      overlay.style.position = "absolute";
+      overlay.style.inset = "0";
+      overlay.style.display = "flex";
+      overlay.style.alignItems = "center";
+      overlay.style.justifyContent = "center";
+      overlay.style.background = "rgba(255,255,255,0.65)";
+      overlay.style.zIndex = "5";
+
+      overlay.innerHTML = `
+        <div class="spinner-border mr-3 text-primary" role="status">
+          <span class="sr-only">Loading...</span>
+        </div>
+      `;
+
+      $chartHost.appendChild(overlay);
+    } else {
+      if (existing) existing.remove();
+    }
+  }
+
+  // ==========================================================
+  // RESTAURANT SELECTION (all / single / multi)
+  // ==========================================================
+  function sumInto(obj, key, val) {
+    obj[key] = safeNum(obj[key]) + safeNum(val);
+  }
+
+  // Combine multiple restaurant scopes into one synthetic scope
+  function combineRestaurantScopes(restaurantsMap, selectedRestaurantKeys) {
+    var combined = { services: {}, totals: {} };
+
+    SERVICE_ORDER.forEach(function (svc) {
+      combined.services[svc] = { series_by_date: {}, totals: {} };
+    });
+
+    function mergeTotals(targetTotals, srcTotals) {
+      if (!srcTotals) return;
+      Object.keys(srcTotals).forEach(function (k) {
+        sumInto(targetTotals, k, srcTotals[k]);
+      });
+    }
+
+    function mergeService(targetSvc, srcSvc) {
+      if (!srcSvc) return;
+
+      mergeTotals(targetSvc.totals, srcSvc.totals);
+
+      var sbd = srcSvc.series_by_date || {};
+      Object.keys(sbd).forEach(function (dateKey) {
+        var dayObj = sbd[dateKey];
+        if (!targetSvc.series_by_date[dateKey]) targetSvc.series_by_date[dateKey] = {};
+
+        // dayObj expected: { "08:00": {net,food,drinks}, ... } OR for day view maybe { net_revenue: x, ... }
+        if (dayObj && typeof dayObj === "object") {
+          Object.keys(dayObj).forEach(function (timeKey) {
+            var valObj = dayObj[timeKey];
+
+            if (valObj && typeof valObj === "object") {
+              if (!targetSvc.series_by_date[dateKey][timeKey]) targetSvc.series_by_date[dateKey][timeKey] = {};
+              Object.keys(valObj).forEach(function (metricKey) {
+                sumInto(targetSvc.series_by_date[dateKey][timeKey], metricKey, valObj[metricKey]);
+              });
+            } else {
+              // unexpected numeric at timeKey
+              sumInto(targetSvc.series_by_date[dateKey], timeKey, valObj);
+            }
+          });
+        }
+      });
+    }
+
+    selectedRestaurantKeys.forEach(function (k) {
+      var src = restaurantsMap[k];
+      if (!src || !src.services) return;
+
+      // service-level
+      SERVICE_ORDER.forEach(function (svc) {
+        mergeService(combined.services[svc], src.services[svc]);
+      });
+
+      // overall totals (optional)
+      mergeTotals(combined.totals, src.totals);
+    });
+
+    return combined;
+  }
+
+  function getSelectedRestaurantModeAndKeys(widgetEl) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    if (!list) return { mode: "all", keys: [] };
+
+    var checks = list.querySelectorAll(".bm-restaurant-checkbox");
+    var selected = [];
+    checks.forEach(function (cb) { if (cb.checked) selected.push(cb); });
+
+    var allSelected = !!(selectAll && selectAll.checked);
+    if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+    if (allSelected || selected.length === 0) return { mode: "all", keys: [] };
+
+    var keys = [];
+    selected.forEach(function (cb) {
+      var guid = (cb.value || "").trim();
+      var lbl = cb.closest("label");
+      var name = lbl ? (lbl.getAttribute("data-name") || "").trim() : "";
+      if (name) keys.push(name);
+      if (guid) keys.push(guid);
+    });
+
+    keys = uniq(keys);
+    return { mode: (selected.length === 1 ? "single" : "multi"), keys: keys };
+  }
+
+  // ==========================================================
+  // COMPUTE TOTAL (robust)
+  // ==========================================================
+  function computeTotalFromTotalsOrSeries(serviceBlock, metricKey, mode, startYmd, endYmd, activeDateYmd) {
+    if (!serviceBlock) return 0;
+
+    // prefer totals if present
+    if (serviceBlock.totals && metricKey in serviceBlock.totals) {
+      return safeNum(serviceBlock.totals[metricKey]);
+    }
+
+    var sbd = serviceBlock.series_by_date || {};
+
+    // daily = sum each date's TOTAL-like
+    if (mode === "daily") {
+      var dates = enumerateDates(startYmd, endYmd);
+      var sum = 0;
+
+      dates.forEach(function (d) {
+        var dayObj = sbd[d];
+        if (!dayObj) return;
+
+        // possible shapes:
+        // 1) dayObj: { net_revenue:x, food_revenue:y, drinks_revenue:z }
+        // 2) dayObj: { TOTAL: {..} } (rare)
+        // 3) dayObj: { "08:00": {..}, ... } (not typical for day view)
+        if (typeof dayObj === "object") {
+          if (metricKey in dayObj && typeof dayObj[metricKey] !== "object") {
+            sum += safeNum(dayObj[metricKey]);
+            return;
+          }
+
+          if ("TOTAL" in dayObj && dayObj.TOTAL && typeof dayObj.TOTAL === "object") {
+            sum += safeNum(dayObj.TOTAL[metricKey]);
+            return;
+          }
+
+          // fallback: sum over times
+          Object.keys(dayObj).forEach(function (t) {
+            var v = dayObj[t];
+            if (v && typeof v === "object") sum += safeNum(v[metricKey]);
+          });
+        }
+      });
+
+      return sum;
+    }
+
+    // intraday = sum time buckets on one date
+    var obj = sbd[activeDateYmd] || {};
+    var tSum = 0;
+
+    if (obj && typeof obj === "object") {
+      Object.keys(obj).forEach(function (t) {
+        var v = obj[t];
+        if (v && typeof v === "object") tSum += safeNum(v[metricKey]);
+      });
+
+      // fallback if only metric exists at date level
+      if (tSum === 0 && metricKey in obj && typeof obj[metricKey] !== "object") {
+        tSum = safeNum(obj[metricKey]);
+      }
+    }
+
+    return tSum;
+  }
+
+  // ==========================================================
+  // SERIES BUILDERS
+  // ==========================================================
+  function seriesDaily(serviceBlock, metricKey, startYmd, endYmd) {
+    var dates = enumerateDates(startYmd, endYmd);
+    var sbd = serviceBlock?.series_by_date || {};
+    var labels = [];
+    var values = [];
+
+    dates.forEach(function (d) {
+      var dayObj = sbd[d];
+      var val = 0;
+
+      if (dayObj && typeof dayObj === "object") {
+        if (metricKey in dayObj && typeof dayObj[metricKey] !== "object") {
+          val = safeNum(dayObj[metricKey]);
+        } else if ("TOTAL" in dayObj && dayObj.TOTAL && typeof dayObj.TOTAL === "object") {
+          val = safeNum(dayObj.TOTAL[metricKey]);
+        } else {
+          // fallback: sum over times
+          Object.keys(dayObj).forEach(function (t) {
+            var v = dayObj[t];
+            if (v && typeof v === "object") val += safeNum(v[metricKey]);
+          });
+        }
+      }
+
+      labels.push(d);
+      values.push(val);
+    });
+
+    return { labels: labels, values: values };
+  }
+
+  function seriesIntraday(serviceBlock, metricKey, dateYmd) {
+    var sbd = serviceBlock?.series_by_date || {};
+    var dayObj = sbd[dateYmd] || {};
+    var labels = [];
+    var values = [];
+
+    if (!dayObj || typeof dayObj !== "object") return { labels: [], values: [] };
+
+    var times = Object.keys(dayObj)
+      .filter(function (k) { return k !== "TOTAL" && dayObj[k] && typeof dayObj[k] === "object"; })
+      .sort();
+
+    times.forEach(function (t) {
+      labels.push(t);
+      values.push(safeNum(dayObj[t][metricKey]));
+    });
+
+    return { labels: labels, values: values };
+  }
+
+  // ==========================================================
+  // APEX CHART
+  // ==========================================================
+  function ensureChart(state, $chartHost, widgetEl) {
+    if (!window.ApexCharts) {
+      console.error("ApexCharts not found. Load apexcharts before this script.");
+      return null;
+    }
+    if (!$chartHost) {
+      console.error("Revenue chart host not found.");
+      return null;
+    }
+    if (state.chart) return state.chart;
+
+    var wid = widgetEl.getAttribute("data-revenue-id");
+    if (!wid) {
+      wid = "revenue_" + Math.random().toString(36).slice(2);
+      widgetEl.setAttribute("data-revenue-id", wid);
+    }
+
+    var options = {
+      chart: {
+        type: "bar",
+        height: 280,
+        toolbar: {
+          show: true,
+          tools: {
+            download: true,
+            selection: true,
+            zoom: true,
+            zoomin: true,
+            zoomout: true,
+            pan: true,
+            reset: true
+          },
+          export: {
+            csv: {
+              filename: "revenue_" + wid,
+              columnDelimiter: ",",
+              headerCategory: "x",
+              headerValue: "value"
+            },
+            svg: { filename: "revenue_" + wid },
+            png: { filename: "revenue_" + wid }
+          }
+        }
+      },
+      series: [{ name: "Revenue", data: [] }],
+      xaxis: { categories: [] },
+      yaxis: {
+        labels: {
+          formatter: function (v) { return "£" + Math.round(v).toLocaleString(); }
+        }
+      },
+      stroke: { width: 2, curve: "smooth" },
+      markers: { size: 0 },
+      tooltip: {
+        y: { formatter: function (v) { return formatGBP(v); } }
+      },
+      noData: { text: "No data for selected filters" }
+    };
+
+    state.chart = new ApexCharts($chartHost, options);
+    state.chart.render();
+    return state.chart;
+  }
+
+  function updateChart(state, labels, values, mode, metricKey) {
+    var chart = state.chart;
+    if (!chart) return;
+
+    state._lastLabels = labels.slice();
+    state._lastValues = values.slice();
+    state._lastMode = mode;
+    state._lastMetric = metricKey;
+
+    var chartType = (mode === "daily") ? "bar" : "line";
+
+    chart.updateOptions(
+      {
+        chart: { type: chartType },
+        xaxis: { categories: labels },
+        series: [{ name: METRIC_LABELS[metricKey] ? (METRIC_LABELS[metricKey] + " Revenue") : "Revenue", data: values }]
+      },
+      false,
+      true
+    );
+  }
+
+  // ==========================================================
+  // MAIN WIDGET INIT
+  // ==========================================================
+  function initRevenueWidget(widgetEl) {
+    if (!widgetEl || widgetEl.__revenueInit) return;
+    widgetEl.__revenueInit = true;
+
+    // IMPORTANT: Your HTML snippet doesn't include a wrapper attr.
+    // We'll treat the closest column/card area as the widget root by selecting via chart id.
+    // So pass the element that contains #revenueChart.
+    var $chartHost = widgetEl.querySelector("#revenueChart") || widgetEl.querySelector(".revenue-chart");
+    if (!$chartHost) return;
+
+    var $serviceButtonsWrap = widgetEl.querySelector(".revenue-service-buttons") || widgetEl.querySelector(".service-buttons");
+    var $totalValue = widgetEl.querySelector(".revenue-total-value");
+    var $metricLabel = widgetEl.querySelector(".revenue-metric-label");
+
+    var $metricSelect = widgetEl.querySelector(".revenue-metric-select");
+    var $dateSelect = widgetEl.querySelector(".revenue-date-select");
+
+    var $granularityGroup = widgetEl.querySelector("[data-revenue-granularity]");
+    var $filtersForm = widgetEl.querySelector(".revenue-filters-form") || widgetEl.querySelector(".bm-filters-form");
+
+    var $selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    var $restaurantList = widgetEl.querySelector(".bm-restaurantList");
+    var $selectedCount = widgetEl.querySelector(".bm-selectedCount");
+    var $clearBtn = widgetEl.querySelector(".bm-clearRestaurantsBtn");
+    var $hiddenSelected = widgetEl.querySelector(".bm-selectedRestaurantGuids");
+
+    // State
+    var state = {
+      intervalKey: "daily",         // default daily
+      serviceName: "Whole Day",
+      metricKey: "net_revenue",     // default net
+      selectedDate: null,
+      apiResponse: null,
+      chart: null,
+      _lastLabels: [],
+      _lastValues: [],
+      _lastMode: "daily",
+      _lastMetric: "net_revenue"
+    };
+
+    // XR range reader
+    function readRangeFromXR() {
+      var startIso = widgetEl.querySelector(".xr-start-input")?.value || "";
+      var endIso = widgetEl.querySelector(".xr-end-input")?.value || "";
+      var t = todayYmd();
+      var startYmd = isoToYmd(startIso) || t;
+      var endYmd = isoToYmd(endIso) || t;
+      return { startYmd: startYmd, endYmd: endYmd };
+    }
+
+    function syncRestaurantHiddenAndLabel() {
+      if (!$restaurantList) return;
+
+      var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+      var selected = [];
+      checks.forEach(function (cb) { if (cb.checked) selected.push(cb); });
+
+      var allSelected = false;
+      if ($selectAll && $selectAll.checked) allSelected = true;
+      if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+      if (allSelected || selected.length === 0) {
+        if ($hiddenSelected) $hiddenSelected.value = "all";
+        if ($selectedCount) $selectedCount.textContent = "All selected";
+        return;
+      }
+
+      var guids = selected.map(function (cb) { return (cb.value || "").trim(); }).filter(Boolean);
+      if ($hiddenSelected) $hiddenSelected.value = guids.length ? guids.join(",") : "all";
+
+      if ($selectedCount) {
+        if (selected.length === 1) {
+          var lbl = selected[0].closest("label");
+          var name = lbl ? (lbl.getAttribute("data-name") || "Selected") : "Selected";
+          $selectedCount.textContent = name;
+        } else {
+          $selectedCount.textContent = selected.length + " selected";
+        }
+      }
+    }
+
+    function bindRestaurantDropdown() {
+      if (!$restaurantList) return;
+
+      if ($selectAll) {
+        $selectAll.addEventListener("change", function () {
+          var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+          checks.forEach(function (cb) { cb.checked = $selectAll.checked; });
+
+          if (!$selectAll.checked) {
+            if (checks[0]) checks[0].checked = true;
+          }
+          syncRestaurantHiddenAndLabel();
+        });
+      }
+
+      $restaurantList.addEventListener("change", function (e) {
+        var cb = e.target;
+        if (!cb || !cb.classList.contains("bm-restaurant-checkbox")) return;
+
+        var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+        var selected = [];
+        checks.forEach(function (x) { if (x.checked) selected.push(x); });
+
+        var allSelected = checks.length && selected.length === checks.length;
+        if ($selectAll) $selectAll.checked = allSelected;
+
+        if (selected.length === 0) {
+          if ($selectAll) $selectAll.checked = true;
+          checks.forEach(function (x) { x.checked = true; });
+        }
+
+        syncRestaurantHiddenAndLabel();
+      });
+
+      if ($clearBtn) {
+        $clearBtn.addEventListener("click", function () {
+          if ($selectAll) $selectAll.checked = true;
+          var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+          checks.forEach(function (cb) { cb.checked = true; });
+          syncRestaurantHiddenAndLabel();
+        });
+      }
+
+      if ($selectAll) $selectAll.checked = true;
+      if ($restaurantList) {
+        $restaurantList.querySelectorAll(".bm-restaurant-checkbox").forEach(function (cb) { cb.checked = true; });
+      }
+      syncRestaurantHiddenAndLabel();
+    }
+
+    function setGranularityActive() {
+      if (!$granularityGroup) return;
+      $granularityGroup.querySelectorAll("button[data-value]").forEach(function (b) {
+        var on = b.getAttribute("data-value") === state.intervalKey;
+        b.classList.toggle("active", on);
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    function bindGranularityButtons() {
+      if (!$granularityGroup) return;
+      $granularityGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+
+        state.intervalKey = btn.getAttribute("data-value");
+        setGranularityActive();
+        refreshDateSelect();
+        render();
+      });
+      setGranularityActive();
+    }
+
+    function refreshDateSelect() {
+      if (!$dateSelect) return;
+
+      var r = readRangeFromXR();
+      var dates = enumerateDates(r.startYmd, r.endYmd);
+      if (!dates.length) dates = [todayYmd()];
+
+      // for intraday, you must pick ONE date; default = latest
+      if (!state.selectedDate) state.selectedDate = dates[dates.length - 1];
+      if (dates.indexOf(state.selectedDate) === -1) state.selectedDate = dates[dates.length - 1];
+
+      $dateSelect.innerHTML = "";
+      dates.forEach(function (d) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === state.selectedDate) opt.selected = true;
+        $dateSelect.appendChild(opt);
+      });
+
+      // daily view doesn't need single-date (but keep it for when switching back)
+      $dateSelect.disabled = (state.intervalKey === "daily");
+    }
+
+    function bindDateSelect() {
+      if (!$dateSelect) return;
+      $dateSelect.addEventListener("change", function () {
+        state.selectedDate = $dateSelect.value || state.selectedDate;
+        render();
+      });
+    }
+
+    function bindMetricSelect() {
+      if (!$metricSelect) return;
+      $metricSelect.addEventListener("change", function () {
+        state.metricKey = $metricSelect.value || "net_revenue";
+        if ($metricLabel) $metricLabel.textContent = METRIC_LABELS[state.metricKey] || "Net";
+        render();
+      });
+
+      // init label
+      if ($metricLabel) $metricLabel.textContent = METRIC_LABELS[state.metricKey] || "Net";
+    }
+
+    function serviceExists(scopeBlock, serviceName) {
+      var sb = scopeBlock?.services?.[serviceName];
+      if (!sb) return false;
+
+      // if totals exist and any revenue > 0 => exists
+      if (sb.totals && (safeNum(sb.totals.net_revenue) + safeNum(sb.totals.food_revenue) + safeNum(sb.totals.drinks_revenue)) > 0) {
+        return true;
+      }
+
+      var sbd = sb.series_by_date || {};
+      return Object.keys(sbd).length > 0;
+    }
+
+    function buildServiceButtons(scopeBlock) {
+      if (!$serviceButtonsWrap) return;
+
+      $serviceButtonsWrap.innerHTML = "";
+      $serviceButtonsWrap.classList.add("gap-2");
+
+      SERVICE_ORDER.forEach(function (svc) {
+        if (!serviceExists(scopeBlock, svc)) return;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + (svc === state.serviceName ? "btn-primary" : "btn-outline-primary");
+        btn.setAttribute("data-service", svc);
+        btn.textContent = svc;
+
+        btn.addEventListener("click", function () {
+          state.serviceName = svc;
+          render();
+        });
+
+        $serviceButtonsWrap.appendChild(btn);
+      });
+
+      if (!serviceExists(scopeBlock, state.serviceName)) {
+        state.serviceName = serviceExists(scopeBlock, "Whole Day")
+          ? "Whole Day"
+          : (SERVICE_ORDER.find(function (x) { return serviceExists(scopeBlock, x); }) || "Whole Day");
+      }
+
+      $serviceButtonsWrap.querySelectorAll("button[data-service]").forEach(function (b) {
+        var on = b.getAttribute("data-service") === state.serviceName;
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    // API
+    function buildApiUrl() {
+      var r = readRangeFromXR();
+      return (
+        NET_REVENUE_API_URL +
+        "?restaurant_guid=" + encodeURIComponent("all") +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function fetchRevenue() {
+      var url = buildApiUrl();
+      setChartLoading($chartHost, true);
+
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { state.apiResponse = data; return data; })
+        .finally(function () { setChartLoading($chartHost, false); });
+    }
+
+    function extractIntervalBlock(resp) {
+      if (!resp || !resp.intervals) return null;
+      var apiKey = GRANULARITY_MAP[state.intervalKey] || "day";
+      return resp.intervals[apiKey] || null;
+    }
+
+    function resolveScopeBlock(intervalBlock) {
+      if (!intervalBlock) return null;
+
+      var pick = getSelectedRestaurantModeAndKeys(widgetEl);
+
+      // all => combined
+      if (pick.mode === "all") return intervalBlock.combined || null;
+
+      var restaurantsMap = intervalBlock.restaurants || {};
+      var existing = pick.keys.filter(function (k) { return restaurantsMap[k]; });
+
+      // single match => direct
+      if (pick.mode === "single" && existing.length === 1) {
+        return restaurantsMap[existing[0]] || intervalBlock.combined || null;
+      }
+
+      // multi => combine
+      if (existing.length >= 1) return combineRestaurantScopes(restaurantsMap, existing);
+
+      return intervalBlock.combined || null;
+    }
+
+    function getServiceBlock(scopeBlock) {
+      if (!scopeBlock || !scopeBlock.services) return null;
+      return scopeBlock.services[state.serviceName] || null;
+    }
+
+    function render() {
+      var resp = state.apiResponse;
+      var intervalBlock = extractIntervalBlock(resp);
+      var mode = (state.intervalKey === "daily") ? "daily" : "intraday";
+
+      if (!resp || resp.status !== "success" || !intervalBlock) {
+        if ($totalValue) $totalValue.textContent = "£0";
+        updateChart(state, [], [], mode, state.metricKey);
+        return;
+      }
+
+      var scopeBlock = resolveScopeBlock(intervalBlock);
+      if (!scopeBlock) {
+        if ($totalValue) $totalValue.textContent = "£0";
+        updateChart(state, [], [], mode, state.metricKey);
+        return;
+      }
+
+      buildServiceButtons(scopeBlock);
+
+      var serviceBlock = getServiceBlock(scopeBlock);
+      if (!serviceBlock) {
+        if ($totalValue) $totalValue.textContent = "£0";
+        updateChart(state, [], [], mode, state.metricKey);
+        return;
+      }
+
+      var r = readRangeFromXR();
+      refreshDateSelect();
+
+      var activeDate = state.selectedDate || r.endYmd;
+
+      // KPI total (use totals if available)
+      var total = computeTotalFromTotalsOrSeries(serviceBlock, state.metricKey, mode, r.startYmd, r.endYmd, activeDate);
+      if ($totalValue) $totalValue.textContent = formatGBP(total);
+
+      // series
+      if (mode === "daily") {
+        var dxy = seriesDaily(serviceBlock, state.metricKey, r.startYmd, r.endYmd);
+        updateChart(state, dxy.labels, dxy.values, "daily", state.metricKey);
+      } else {
+        var ixy = seriesIntraday(serviceBlock, state.metricKey, activeDate);
+        updateChart(state, ixy.labels, ixy.values, "intraday", state.metricKey);
+      }
+    }
+
+    function bindFiltersForm() {
+      if (!$filtersForm) return;
+
+      $filtersForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        syncRestaurantHiddenAndLabel();
+        refreshDateSelect();
+
+        fetchRevenue()
+          .then(function () {
+            ensureChart(state, $chartHost, widgetEl);
+            render();
+          })
+          .catch(function (err) {
+            console.error("Revenue fetch failed:", err);
+            if ($totalValue) $totalValue.textContent = "£0";
+            updateChart(state, [], [], (state.intervalKey === "daily") ? "daily" : "intraday", state.metricKey);
+          });
+      });
+    }
+
+    function bindInfoTooltip() {
+      var icon = widgetEl.querySelector(".revenue-info-icon") || widgetEl.querySelector(".fa-circle-info");
+      if (!icon) return;
+
+      if (window.jQuery && window.jQuery.fn && window.jQuery.fn.tooltip) {
+        window.jQuery(icon).tooltip({ placement: "top", trigger: "hover", container: "body" });
+      }
+    }
+
+    function init() {
+      bindInfoTooltip();
+      bindRestaurantDropdown();
+      bindGranularityButtons();
+      bindDateSelect();
+      bindMetricSelect();
+      bindFiltersForm();
+
+      // defaults
+      syncRestaurantHiddenAndLabel();
+      refreshDateSelect();
+      setGranularityActive();
+
+      ensureChart(state, $chartHost, widgetEl);
+
+      // initial load (today -> today)
+      fetchRevenue()
+        .then(function () { render(); })
+        .catch(function (err) { console.error("Initial revenue fetch failed:", err); });
+    }
+
+    init();
+  }
+
+  // ==========================================================
+  // INIT ON PAGE
+  // ==========================================================
+  function initAllRevenue() {
+    // Use the nearest container that contains #revenueChart
+    document.querySelectorAll("#revenueChart").forEach(function (chartEl) {
+      var root = chartEl.closest(".col-12") || chartEl.closest(".card") || document;
+      initRevenueWidget(root);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAllRevenue);
+  else initAllRevenue();
+
+})();
+</script>
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  // Uses same endpoint payload shape as your revenue widget, but we read *_sph keys + covers.
+  var SPH_API_URL = "/backend/spend_per_head";
+  var SERVICE_ORDER = ["Whole Day", "Breakfast", "Brunch", "Lunch", "Dinner"];
+  var GRANULARITY_MAP = { "15m": "15m", "30m": "30m", "1h": "60m", "daily": "day" };
+
+  var METRIC_LABELS = {
+    net_sph: "Net",
+    food_sph: "Food",
+    drinks_sph: "Drinks"
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function todayYmd() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function isoToYmd(iso) {
+    if (!iso) return null;
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function ymdToDate(ymd) {
+    var p = (ymd || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(cur.getFullYear() + "-" + pad2(cur.getMonth() + 1) + "-" + pad2(cur.getDate()));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function uniq(arr) { return Array.from(new Set(arr)); }
+
+  function formatGBP(v) {
+    var n = safeNum(v);
+    return "£" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ==========================================================
+  // LOADER
+  // ==========================================================
+  function setChartLoading($chartHost, on) {
+    if (!$chartHost) return;
+
+    var existing = $chartHost.querySelector(".sph-loader");
+    if (on) {
+      if (existing) return;
+
+      var parentPos = window.getComputedStyle($chartHost).position;
+      if (parentPos === "static") $chartHost.style.position = "relative";
+
+      var overlay = document.createElement("div");
+      overlay.className = "sph-loader";
+      overlay.style.position = "absolute";
+      overlay.style.inset = "0";
+      overlay.style.display = "flex";
+      overlay.style.alignItems = "center";
+      overlay.style.justifyContent = "center";
+      overlay.style.background = "rgba(255,255,255,0.65)";
+      overlay.style.zIndex = "5";
+
+      overlay.innerHTML = `
+        <div class="spinner-border mr-3 text-primary" role="status">
+          <span class="sr-only">Loading...</span>
+        </div>
+      `;
+      $chartHost.appendChild(overlay);
+    } else {
+      if (existing) existing.remove();
+    }
+  }
+
+  // ==========================================================
+  // RESTAURANT SELECTION (same idea as revenue widget)
+  // ==========================================================
+  function sumInto(obj, key, val) {
+    obj[key] = safeNum(obj[key]) + safeNum(val);
+  }
+
+  function combineRestaurantScopes(restaurantsMap, selectedRestaurantKeys) {
+    var combined = { services: {}, totals: {} };
+
+    SERVICE_ORDER.forEach(function (svc) {
+      combined.services[svc] = { series_by_date: {}, totals: {} };
+    });
+
+    function mergeTotals(targetTotals, srcTotals) {
+      if (!srcTotals) return;
+      Object.keys(srcTotals).forEach(function (k) {
+        sumInto(targetTotals, k, srcTotals[k]);
+      });
+    }
+
+    function mergeService(targetSvc, srcSvc) {
+      if (!srcSvc) return;
+
+      mergeTotals(targetSvc.totals, srcSvc.totals);
+
+      var sbd = srcSvc.series_by_date || {};
+      Object.keys(sbd).forEach(function (dateKey) {
+        var dayObj = sbd[dateKey];
+        if (!targetSvc.series_by_date[dateKey]) targetSvc.series_by_date[dateKey] = {};
+
+        if (dayObj && typeof dayObj === "object") {
+          Object.keys(dayObj).forEach(function (timeKey) {
+            var valObj = dayObj[timeKey];
+
+            if (valObj && typeof valObj === "object") {
+              if (!targetSvc.series_by_date[dateKey][timeKey]) targetSvc.series_by_date[dateKey][timeKey] = {};
+              Object.keys(valObj).forEach(function (metricKey) {
+                sumInto(targetSvc.series_by_date[dateKey][timeKey], metricKey, valObj[metricKey]);
+              });
+            } else {
+              sumInto(targetSvc.series_by_date[dateKey], timeKey, valObj);
+            }
+          });
+        }
+      });
+    }
+
+    selectedRestaurantKeys.forEach(function (k) {
+      var src = restaurantsMap[k];
+      if (!src || !src.services) return;
+
+      SERVICE_ORDER.forEach(function (svc) {
+        mergeService(combined.services[svc], src.services[svc]);
+      });
+
+      mergeTotals(combined.totals, src.totals);
+    });
+
+    return combined;
+  }
+
+  function getSelectedRestaurantModeAndKeys(widgetEl) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    if (!list) return { mode: "all", keys: [] };
+
+    var checks = list.querySelectorAll(".bm-restaurant-checkbox");
+    var selected = [];
+    checks.forEach(function (cb) { if (cb.checked) selected.push(cb); });
+
+    var allSelected = !!(selectAll && selectAll.checked);
+    if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+    if (allSelected || selected.length === 0) return { mode: "all", keys: [] };
+
+    var keys = [];
+    selected.forEach(function (cb) {
+      var guid = (cb.value || "").trim();
+      var lbl = cb.closest("label");
+      var name = lbl ? (lbl.getAttribute("data-name") || "").trim() : "";
+      if (name) keys.push(name);
+      if (guid) keys.push(guid);
+    });
+
+    keys = uniq(keys);
+    return { mode: (selected.length === 1 ? "single" : "multi"), keys: keys };
+  }
+
+  // ==========================================================
+  // SPH COMPUTATION (weighted by covers)
+  // ==========================================================
+  // IMPORTANT: SPH must be weighted, not averaged.
+  // For a range: (sum revenue) / (sum covers) OR use totals if present.
+  function revenueKeyFromSphKey(metricKey) {
+    if (metricKey === "net_sph") return "net_revenue";
+    if (metricKey === "food_sph") return "food_revenue";
+    if (metricKey === "drinks_sph") return "drinks_revenue";
+    return "net_revenue";
+  }
+
+  function computeWeightedSph(serviceBlock, metricKey, mode, startYmd, endYmd, activeDateYmd) {
+    if (!serviceBlock) return 0;
+
+    var revKey = revenueKeyFromSphKey(metricKey);
+
+    // Prefer totals if present (covers + revenue)
+    if (serviceBlock.totals) {
+      var coversT = safeNum(serviceBlock.totals.covers);
+      var revT = safeNum(serviceBlock.totals[revKey]);
+      if (coversT > 0 && revT > 0) return revT / coversT;
+
+      // If API provides sph totals directly, use it as a fallback
+      if (metricKey in serviceBlock.totals) {
+        return safeNum(serviceBlock.totals[metricKey]);
+      }
+    }
+
+    var sbd = serviceBlock.series_by_date || {};
+
+    function sumForDate(d) {
+      var dayObj = sbd[d];
+      if (!dayObj || typeof dayObj !== "object") return { rev: 0, covers: 0 };
+
+      // possible shapes:
+      // 1) intraday: { "07:30": {covers, net_revenue, ...}, ... }
+      // 2) daily: { covers, net_revenue, ... } OR { TOTAL:{...} }
+      var rev = 0, covers = 0;
+
+      if (typeof dayObj.covers !== "undefined" || typeof dayObj[revKey] !== "undefined") {
+        covers += safeNum(dayObj.covers);
+        rev += safeNum(dayObj[revKey]);
+        return { rev: rev, covers: covers };
+      }
+
+      if (dayObj.TOTAL && typeof dayObj.TOTAL === "object") {
+        covers += safeNum(dayObj.TOTAL.covers);
+        rev += safeNum(dayObj.TOTAL[revKey]);
+        return { rev: rev, covers: covers };
+      }
+
+      Object.keys(dayObj).forEach(function (t) {
+        var v = dayObj[t];
+        if (v && typeof v === "object") {
+          covers += safeNum(v.covers);
+          rev += safeNum(v[revKey]);
+        }
+      });
+
+      return { rev: rev, covers: covers };
+    }
+
+    if (mode === "daily") {
+      var dates = enumerateDates(startYmd, endYmd);
+      var totRev = 0, totCov = 0;
+      dates.forEach(function (d) {
+        var x = sumForDate(d);
+        totRev += x.rev;
+        totCov += x.covers;
+      });
+      return totCov > 0 ? (totRev / totCov) : 0;
+    }
+
+    var one = sumForDate(activeDateYmd);
+    return one.covers > 0 ? (one.rev / one.covers) : 0;
+  }
+
+  // ==========================================================
+  // SERIES BUILDERS (SPH values weighted per bucket)
+  // ==========================================================
+  function seriesDailySph(serviceBlock, metricKey, startYmd, endYmd) {
+    var dates = enumerateDates(startYmd, endYmd);
+    var sbd = serviceBlock?.series_by_date || {};
+    var labels = [];
+    var values = [];
+
+    var revKey = revenueKeyFromSphKey(metricKey);
+
+    dates.forEach(function (d) {
+      var dayObj = sbd[d];
+      var rev = 0, covers = 0;
+
+      if (dayObj && typeof dayObj === "object") {
+        if (typeof dayObj.covers !== "undefined" || typeof dayObj[revKey] !== "undefined") {
+          covers = safeNum(dayObj.covers);
+          rev = safeNum(dayObj[revKey]);
+        } else if (dayObj.TOTAL && typeof dayObj.TOTAL === "object") {
+          covers = safeNum(dayObj.TOTAL.covers);
+          rev = safeNum(dayObj.TOTAL[revKey]);
+        } else {
+          Object.keys(dayObj).forEach(function (t) {
+            var v = dayObj[t];
+            if (v && typeof v === "object") {
+              covers += safeNum(v.covers);
+              rev += safeNum(v[revKey]);
+            }
+          });
+        }
+      }
+
+      labels.push(d);
+      values.push(covers > 0 ? (rev / covers) : 0);
+    });
+
+    return { labels: labels, values: values };
+  }
+
+  function seriesIntradaySph(serviceBlock, metricKey, dateYmd) {
+    var sbd = serviceBlock?.series_by_date || {};
+    var dayObj = sbd[dateYmd] || {};
+    var labels = [];
+    var values = [];
+
+    if (!dayObj || typeof dayObj !== "object") return { labels: [], values: [] };
+
+    var revKey = revenueKeyFromSphKey(metricKey);
+
+    var times = Object.keys(dayObj)
+      .filter(function (k) { return k !== "TOTAL" && dayObj[k] && typeof dayObj[k] === "object"; })
+      .sort();
+
+    times.forEach(function (t) {
+      var bucket = dayObj[t] || {};
+      var covers = safeNum(bucket.covers);
+      var rev = safeNum(bucket[revKey]);
+      labels.push(t);
+      values.push(covers > 0 ? (rev / covers) : 0);
+    });
+
+    return { labels: labels, values: values };
+  }
+
+  // ==========================================================
+  // APEX CHART
+  // ==========================================================
+  function ensureChart(state, $chartHost, widgetEl) {
+    if (!window.ApexCharts) {
+      console.error("ApexCharts not found. Load apexcharts before this script.");
+      return null;
+    }
+    if (!$chartHost) {
+      console.error("SPH chart host not found.");
+      return null;
+    }
+    if (state.chart) return state.chart;
+
+    var wid = widgetEl.getAttribute("data-sph-id");
+    if (!wid) {
+      wid = "sph_" + Math.random().toString(36).slice(2);
+      widgetEl.setAttribute("data-sph-id", wid);
+    }
+
+    var options = {
+      chart: {
+        type: "bar",
+        height: 280,
+        toolbar: {
+          show: true,
+          tools: {
+            download: true,
+            selection: true,
+            zoom: true,
+            zoomin: true,
+            zoomout: true,
+            pan: true,
+            reset: true
+          },
+          export: {
+            csv: {
+              filename: "sph_" + wid,
+              columnDelimiter: ",",
+              headerCategory: "x",
+              headerValue: "value"
+            },
+            svg: { filename: "sph_" + wid },
+            png: { filename: "sph_" + wid }
+          }
+        }
+      },
+      series: [{ name: "SPH", data: [] }],
+      xaxis: { categories: [] },
+      yaxis: {
+        labels: {
+          formatter: function (v) { return "£" + (safeNum(v)).toFixed(2); }
+        }
+      },
+      stroke: { width: 2, curve: "smooth" },
+      markers: { size: 0 },
+      tooltip: {
+        y: { formatter: function (v) { return formatGBP(v); } }
+      },
+      noData: { text: "No data for selected filters" }
+    };
+
+    state.chart = new ApexCharts($chartHost, options);
+    state.chart.render();
+    return state.chart;
+  }
+
+  function updateChart(state, labels, values, mode, metricKey) {
+    var chart = state.chart;
+    if (!chart) return;
+
+    var chartType = (mode === "daily") ? "bar" : "line";
+
+    chart.updateOptions(
+      {
+        chart: { type: chartType },
+        xaxis: { categories: labels },
+        series: [{
+          name: (METRIC_LABELS[metricKey] ? (METRIC_LABELS[metricKey] + " SPH") : "SPH"),
+          data: values
+        }]
+      },
+      false,
+      true
+    );
+  }
+
+  // ==========================================================
+  // MAIN WIDGET INIT
+  // ==========================================================
+  function initSphWidget(widgetEl) {
+    if (!widgetEl || widgetEl.__sphInit) return;
+    widgetEl.__sphInit = true;
+
+    var $chartHost = widgetEl.querySelector("#sphChart") || widgetEl.querySelector(".sph-chart");
+    if (!$chartHost) return;
+
+    var $serviceButtonsWrap = widgetEl.querySelector(".sph-service-buttons") || widgetEl.querySelector(".service-buttons");
+    var $totalValue = widgetEl.querySelector(".sph-total-value");
+    var $metricLabel = widgetEl.querySelector(".sph-metric-label");
+
+    var $metricSelect = widgetEl.querySelector(".sph-metric-select");
+    var $dateSelect = widgetEl.querySelector(".sph-date-select");
+
+    var $granularityGroup = widgetEl.querySelector("[data-sph-granularity]");
+    var $filtersForm = widgetEl.querySelector(".sph-filters-form") || widgetEl.querySelector(".bm-filters-form");
+
+    var $selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    var $restaurantList = widgetEl.querySelector(".bm-restaurantList");
+    var $selectedCount = widgetEl.querySelector(".bm-selectedCount");
+    var $clearBtn = widgetEl.querySelector(".bm-clearRestaurantsBtn");
+    var $hiddenSelected = widgetEl.querySelector(".bm-selectedRestaurantGuids");
+
+    var state = {
+      intervalKey: "daily",
+      serviceName: "Whole Day",
+      metricKey: "net_sph",
+      selectedDate: null,
+      apiResponse: null,
+      chart: null
+    };
+
+    // XR range reader
+    function readRangeFromXR() {
+      var startIso = widgetEl.querySelector(".xr-start-input")?.value || "";
+      var endIso = widgetEl.querySelector(".xr-end-input")?.value || "";
+      var t = todayYmd();
+      var startYmd = isoToYmd(startIso) || t;
+      var endYmd = isoToYmd(endIso) || t;
+      return { startYmd: startYmd, endYmd: endYmd };
+    }
+
+    function syncRestaurantHiddenAndLabel() {
+      if (!$restaurantList) return;
+
+      var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+      var selected = [];
+      checks.forEach(function (cb) { if (cb.checked) selected.push(cb); });
+
+      var allSelected = false;
+      if ($selectAll && $selectAll.checked) allSelected = true;
+      if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+      if (allSelected || selected.length === 0) {
+        if ($hiddenSelected) $hiddenSelected.value = "all";
+        if ($selectedCount) $selectedCount.textContent = "All selected";
+        return;
+      }
+
+      var guids = selected.map(function (cb) { return (cb.value || "").trim(); }).filter(Boolean);
+      if ($hiddenSelected) $hiddenSelected.value = guids.length ? guids.join(",") : "all";
+
+      if ($selectedCount) {
+        if (selected.length === 1) {
+          var lbl = selected[0].closest("label");
+          var name = lbl ? (lbl.getAttribute("data-name") || "Selected") : "Selected";
+          $selectedCount.textContent = name;
+        } else {
+          $selectedCount.textContent = selected.length + " selected";
+        }
+      }
+    }
+
+    function bindRestaurantDropdown() {
+      if (!$restaurantList) return;
+
+      if ($selectAll) {
+        $selectAll.addEventListener("change", function () {
+          var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+          checks.forEach(function (cb) { cb.checked = $selectAll.checked; });
+
+          if (!$selectAll.checked) {
+            if (checks[0]) checks[0].checked = true;
+          }
+          syncRestaurantHiddenAndLabel();
+        });
+      }
+
+      $restaurantList.addEventListener("change", function (e) {
+        var cb = e.target;
+        if (!cb || !cb.classList.contains("bm-restaurant-checkbox")) return;
+
+        var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+        var selected = [];
+        checks.forEach(function (x) { if (x.checked) selected.push(x); });
+
+        var allSelected = checks.length && selected.length === checks.length;
+        if ($selectAll) $selectAll.checked = allSelected;
+
+        if (selected.length === 0) {
+          if ($selectAll) $selectAll.checked = true;
+          checks.forEach(function (x) { x.checked = true; });
+        }
+
+        syncRestaurantHiddenAndLabel();
+      });
+
+      if ($clearBtn) {
+        $clearBtn.addEventListener("click", function () {
+          if ($selectAll) $selectAll.checked = true;
+          var checks = $restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+          checks.forEach(function (cb) { cb.checked = true; });
+          syncRestaurantHiddenAndLabel();
+        });
+      }
+
+      if ($selectAll) $selectAll.checked = true;
+      if ($restaurantList) {
+        $restaurantList.querySelectorAll(".bm-restaurant-checkbox").forEach(function (cb) { cb.checked = true; });
+      }
+      syncRestaurantHiddenAndLabel();
+    }
+
+    function setGranularityActive() {
+      if (!$granularityGroup) return;
+      $granularityGroup.querySelectorAll("button[data-value]").forEach(function (b) {
+        var on = b.getAttribute("data-value") === state.intervalKey;
+        b.classList.toggle("active", on);
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    function bindGranularityButtons() {
+      if (!$granularityGroup) return;
+      $granularityGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+
+        state.intervalKey = btn.getAttribute("data-value");
+        setGranularityActive();
+        refreshDateSelect();
+        render();
+      });
+      setGranularityActive();
+    }
+
+    function refreshDateSelect() {
+      if (!$dateSelect) return;
+
+      var r = readRangeFromXR();
+      var dates = enumerateDates(r.startYmd, r.endYmd);
+      if (!dates.length) dates = [todayYmd()];
+
+      if (!state.selectedDate) state.selectedDate = dates[dates.length - 1];
+      if (dates.indexOf(state.selectedDate) === -1) state.selectedDate = dates[dates.length - 1];
+
+      $dateSelect.innerHTML = "";
+      dates.forEach(function (d) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === state.selectedDate) opt.selected = true;
+        $dateSelect.appendChild(opt);
+      });
+
+      $dateSelect.disabled = (state.intervalKey === "daily");
+    }
+
+    function bindDateSelect() {
+      if (!$dateSelect) return;
+      $dateSelect.addEventListener("change", function () {
+        state.selectedDate = $dateSelect.value || state.selectedDate;
+        render();
+      });
+    }
+
+    function bindMetricSelect() {
+      if (!$metricSelect) return;
+      $metricSelect.addEventListener("change", function () {
+        state.metricKey = $metricSelect.value || "net_sph";
+        if ($metricLabel) $metricLabel.textContent = METRIC_LABELS[state.metricKey] || "Net";
+        render();
+      });
+
+      if ($metricLabel) $metricLabel.textContent = METRIC_LABELS[state.metricKey] || "Net";
+    }
+
+    function serviceExists(scopeBlock, serviceName) {
+      var sb = scopeBlock?.services?.[serviceName];
+      if (!sb) return false;
+
+      // If totals have covers > 0, service exists
+      if (sb.totals && safeNum(sb.totals.covers) > 0) return true;
+
+      var sbd = sb.series_by_date || {};
+      return Object.keys(sbd).length > 0;
+    }
+
+    function buildServiceButtons(scopeBlock) {
+      if (!$serviceButtonsWrap) return;
+
+      $serviceButtonsWrap.innerHTML = "";
+      $serviceButtonsWrap.classList.add("gap-2");
+
+      SERVICE_ORDER.forEach(function (svc) {
+        if (!serviceExists(scopeBlock, svc)) return;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + (svc === state.serviceName ? "btn-primary" : "btn-outline-primary");
+        btn.setAttribute("data-service", svc);
+        btn.textContent = svc;
+
+        btn.addEventListener("click", function () {
+          state.serviceName = svc;
+          render();
+        });
+
+        $serviceButtonsWrap.appendChild(btn);
+      });
+
+      if (!serviceExists(scopeBlock, state.serviceName)) {
+        state.serviceName = serviceExists(scopeBlock, "Whole Day")
+          ? "Whole Day"
+          : (SERVICE_ORDER.find(function (x) { return serviceExists(scopeBlock, x); }) || "Whole Day");
+      }
+
+      $serviceButtonsWrap.querySelectorAll("button[data-service]").forEach(function (b) {
+        var on = b.getAttribute("data-service") === state.serviceName;
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    // API
+    function buildApiUrl() {
+      var r = readRangeFromXR();
+      return (
+        SPH_API_URL +
+        "?restaurant_guid=" + encodeURIComponent("all") +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function fetchSph() {
+      var url = buildApiUrl();
+      setChartLoading($chartHost, true);
+
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { state.apiResponse = data; return data; })
+        .finally(function () { setChartLoading($chartHost, false); });
+    }
+
+    function extractIntervalBlock(resp) {
+      if (!resp || !resp.intervals) return null;
+      var apiKey = GRANULARITY_MAP[state.intervalKey] || "day";
+      return resp.intervals[apiKey] || null;
+    }
+
+    function resolveScopeBlock(intervalBlock) {
+      if (!intervalBlock) return null;
+
+      var pick = getSelectedRestaurantModeAndKeys(widgetEl);
+
+      if (pick.mode === "all") return intervalBlock.combined || null;
+
+      var restaurantsMap = intervalBlock.restaurants || {};
+      var existing = pick.keys.filter(function (k) { return restaurantsMap[k]; });
+
+      if (pick.mode === "single" && existing.length === 1) {
+        return restaurantsMap[existing[0]] || intervalBlock.combined || null;
+      }
+
+      if (existing.length >= 1) return combineRestaurantScopes(restaurantsMap, existing);
+
+      return intervalBlock.combined || null;
+    }
+
+    function getServiceBlock(scopeBlock) {
+      if (!scopeBlock || !scopeBlock.services) return null;
+      return scopeBlock.services[state.serviceName] || null;
+    }
+
+    function render() {
+      var resp = state.apiResponse;
+      var intervalBlock = extractIntervalBlock(resp);
+      var mode = (state.intervalKey === "daily") ? "daily" : "intraday";
+
+      if (!resp || resp.status !== "success" || !intervalBlock) {
+        if ($totalValue) $totalValue.textContent = "£0.00";
+        updateChart(state, [], [], mode, state.metricKey);
+        return;
+      }
+
+      var scopeBlock = resolveScopeBlock(intervalBlock);
+      if (!scopeBlock) {
+        if ($totalValue) $totalValue.textContent = "£0.00";
+        updateChart(state, [], [], mode, state.metricKey);
+        return;
+      }
+
+      buildServiceButtons(scopeBlock);
+
+      var serviceBlock = getServiceBlock(scopeBlock);
+      if (!serviceBlock) {
+        if ($totalValue) $totalValue.textContent = "£0.00";
+        updateChart(state, [], [], mode, state.metricKey);
+        return;
+      }
+
+      var r = readRangeFromXR();
+      refreshDateSelect();
+      var activeDate = state.selectedDate || r.endYmd;
+
+      // KPI (weighted SPH)
+      var sph = computeWeightedSph(serviceBlock, state.metricKey, mode, r.startYmd, r.endYmd, activeDate);
+      if ($totalValue) $totalValue.textContent = formatGBP(sph);
+
+      // Series
+      if (mode === "daily") {
+        var dxy = seriesDailySph(serviceBlock, state.metricKey, r.startYmd, r.endYmd);
+        updateChart(state, dxy.labels, dxy.values, "daily", state.metricKey);
+      } else {
+        var ixy = seriesIntradaySph(serviceBlock, state.metricKey, activeDate);
+        updateChart(state, ixy.labels, ixy.values, "intraday", state.metricKey);
+      }
+    }
+
+    function bindFiltersForm() {
+      if (!$filtersForm) return;
+
+      $filtersForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        syncRestaurantHiddenAndLabel();
+        refreshDateSelect();
+
+        fetchSph()
+          .then(function () {
+            ensureChart(state, $chartHost, widgetEl);
+            render();
+          })
+          .catch(function (err) {
+            console.error("SPH fetch failed:", err);
+            if ($totalValue) $totalValue.textContent = "£0.00";
+            updateChart(state, [], [], (state.intervalKey === "daily") ? "daily" : "intraday", state.metricKey);
+          });
+      });
+    }
+
+    function bindInfoTooltip() {
+      var icon = widgetEl.querySelector(".sph-info-icon") || widgetEl.querySelector(".fa-circle-info");
+      if (!icon) return;
+
+      if (window.jQuery && window.jQuery.fn && window.jQuery.fn.tooltip) {
+        window.jQuery(icon).tooltip({ placement: "top", trigger: "hover", container: "body" });
+      }
+    }
+
+    function init() {
+      bindInfoTooltip();
+      bindRestaurantDropdown();
+      bindGranularityButtons();
+      bindDateSelect();
+      bindMetricSelect();
+      bindFiltersForm();
+
+      syncRestaurantHiddenAndLabel();
+      refreshDateSelect();
+      setGranularityActive();
+
+      ensureChart(state, $chartHost, widgetEl);
+
+      fetchSph()
+        .then(function () { render(); })
+        .catch(function (err) { console.error("Initial SPH fetch failed:", err); });
+    }
+
+    init();
+  }
+
+  // ==========================================================
+  // INIT ON PAGE
+  // ==========================================================
+  function initAllSph() {
+    document.querySelectorAll("#sphChart").forEach(function (chartEl) {
+      var root = chartEl.closest(".col-12") || chartEl.closest(".card") || document;
+      initSphWidget(root);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAllSph);
+  else initAllSph();
+
+})();
+</script>
+
+
+
+
+
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/cover_turnover"; // <-- change to your endpoint
+  var SERVICE_ORDER = ["Whole Day", "Breakfast", "Brunch", "Lunch", "Dinner"];
+  var GRANULARITY_MAP = { "daily": "day", "1h": "60m" };
+
+  var RESTAURANT_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function isoToYmd(iso) {
+    if (!iso) return null;
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+  function ymdToDate(ymdStr) {
+    var p = (ymdStr || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(ymd(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function setChartLoading($chartHost, on) {
+    if (!$chartHost) return;
+    var existing = $chartHost.querySelector(".turnover-loader");
+    if (on) {
+      if (existing) return;
+      var parentPos = window.getComputedStyle($chartHost).position;
+      if (parentPos === "static") $chartHost.style.position = "relative";
+
+      var overlay = document.createElement("div");
+      overlay.className = "turnover-loader";
+      overlay.style.position = "absolute";
+      overlay.style.inset = "0";
+      overlay.style.display = "flex";
+      overlay.style.alignItems = "center";
+      overlay.style.justifyContent = "center";
+      overlay.style.background = "rgba(255,255,255,0.65)";
+      overlay.style.zIndex = "5";
+      overlay.innerHTML =
+        '<div class="spinner-border mr-3 text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+      $chartHost.appendChild(overlay);
+    } else {
+      if (existing) existing.remove();
+    }
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = b.getAttribute("data-value") === value;
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  // ==========================================================
+  // RESTAURANT SELECTION (same behaviour as your other widgets)
+  // ==========================================================
+  function uniq(arr) { return Array.from(new Set(arr)); }
+
+  function getSelectedRestaurantNames(widgetEl) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    if (!list) return ["combined"];
+
+    var checks = Array.prototype.slice.call(list.querySelectorAll(".bm-restaurant-checkbox"));
+    var selected = checks.filter(function (cb) { return cb.checked; });
+
+    var allSelected = !!(selectAll && selectAll.checked);
+    if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+    if (allSelected || selected.length === 0) return ["combined"];
+
+    var names = [];
+    selected.forEach(function (cb) {
+      var lbl = cb.closest("label");
+      var name = lbl ? (lbl.getAttribute("data-name") || "").trim() : "";
+      if (name) names.push(name);
+    });
+
+    names = uniq(names);
+    return names.length ? names : ["combined"];
+  }
+
+  function syncRestaurantHiddenAndLabel(widgetEl) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    var selectedCount = widgetEl.querySelector(".bm-selectedCount");
+    var hiddenSelected = widgetEl.querySelector(".bm-selectedRestaurantGuids");
+
+    if (!list) return;
+
+    var checks = list.querySelectorAll(".bm-restaurant-checkbox");
+    var selected = [];
+    checks.forEach(function (cb) { if (cb.checked) selected.push(cb); });
+
+    var allSelected = false;
+    if (selectAll && selectAll.checked) allSelected = true;
+    if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+    if (allSelected || selected.length === 0) {
+      if (hiddenSelected) hiddenSelected.value = "all";
+      if (selectedCount) selectedCount.textContent = "All selected";
+      return;
+    }
+
+    var guids = selected.map(function (cb) { return (cb.value || "").trim(); }).filter(Boolean);
+    if (hiddenSelected) hiddenSelected.value = guids.length ? guids.join(",") : "all";
+
+    if (selectedCount) {
+      if (selected.length === 1) {
+        var lbl = selected[0].closest("label");
+        var name = lbl ? (lbl.getAttribute("data-name") || "Selected") : "Selected";
+        selectedCount.textContent = name;
+      } else {
+        selectedCount.textContent = selected.length + " selected";
+      }
+    }
+  }
+
+  function bindRestaurantDropdown(widgetEl, onChanged) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    var clearBtn = widgetEl.querySelector(".bm-clearRestaurantsBtn");
+    if (!list) return;
+
+    if (selectAll) {
+      selectAll.addEventListener("change", function () {
+        var checks = list.querySelectorAll(".bm-restaurant-checkbox");
+        checks.forEach(function (cb) { cb.checked = selectAll.checked; });
+        if (!selectAll.checked && checks[0]) checks[0].checked = true;
+        syncRestaurantHiddenAndLabel(widgetEl);
+        onChanged();
+      });
+    }
+
+    list.addEventListener("change", function (e) {
+      var cb = e.target;
+      if (!cb || !cb.classList.contains("bm-restaurant-checkbox")) return;
+
+      var checks = list.querySelectorAll(".bm-restaurant-checkbox");
+      var selected = [];
+      checks.forEach(function (x) { if (x.checked) selected.push(x); });
+
+      var allSelected = checks.length && selected.length === checks.length;
+      if (selectAll) selectAll.checked = allSelected;
+
+      if (selected.length === 0) {
+        if (selectAll) selectAll.checked = true;
+        checks.forEach(function (x) { x.checked = true; });
+      }
+
+      syncRestaurantHiddenAndLabel(widgetEl);
+      onChanged();
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        if (selectAll) selectAll.checked = true;
+        list.querySelectorAll(".bm-restaurant-checkbox").forEach(function (cb) { cb.checked = true; });
+        syncRestaurantHiddenAndLabel(widgetEl);
+        onChanged();
+      });
+    }
+
+    // default all selected
+    if (selectAll) selectAll.checked = true;
+    list.querySelectorAll(".bm-restaurant-checkbox").forEach(function (cb) { cb.checked = true; });
+    syncRestaurantHiddenAndLabel(widgetEl);
+  }
+
+  // ==========================================================
+  // PAYLOAD READERS (matches your JSON)
+  // ==========================================================
+  function extractIntervalBlock(resp, intervalKey) {
+    if (!resp || !resp.intervals) return null;
+    var apiKey = GRANULARITY_MAP[intervalKey] || "day";
+    return resp.intervals[apiKey] || null;
+  }
+
+  function getServiceBlock(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function scopeCapacity(scopeBlock) {
+    return safeNum(scopeBlock && scopeBlock.capacity);
+  }
+
+  // For daily: series_by_date_turnover_x[dateKey].TOTAL
+  // For intraday (if you later add): series_by_date_turnover_x[dateKey][timeKey]
+  function readTurnoverAt(serviceBlock, dateKey, timeKey) {
+    var sbd = serviceBlock && serviceBlock.series_by_date_turnover_x ? serviceBlock.series_by_date_turnover_x : {};
+    var dayObj = sbd[dateKey];
+    if (!dayObj) return 0;
+
+    if (typeof dayObj === "object") {
+      if (timeKey) return safeNum(dayObj[timeKey]);
+      if ("TOTAL" in dayObj) return safeNum(dayObj.TOTAL);
+
+      // fallback: if object but no TOTAL, sum numeric keys
+      var sum = 0;
+      Object.keys(dayObj).forEach(function (k) { sum += safeNum(dayObj[k]); });
+      return sum;
+    }
+
+    return safeNum(dayObj);
+  }
+
+  function collectAllTimesForDate(scopeBlock, serviceName, dateKey) {
+    // In your example, hourly interval objects are empty.
+    // This function supports when hourly exists later.
+    var svc = getServiceBlock(scopeBlock, serviceName);
+    var sbd = svc && svc.series_by_date_turnover_x ? svc.series_by_date_turnover_x : {};
+    var dayObj = sbd[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return [];
+    return Object.keys(dayObj).filter(function (k) { return k !== "TOTAL"; }).sort();
+  }
+
+  // ==========================================================
+  // COMBINE MULTI RESTAURANTS (weighted by capacity)
+  // Turnover_x combined should be covers/capacity, but we only have turnover_x.
+  // So we approximate by capacity-weighted average:
+  // combined_turnover = sum(turnover_x_i * cap_i) / sum(cap_i)
+  // ==========================================================
+  function computeCombinedTurnoverFromSelected(intervalBlock, serviceName, dateKey, timeKey, selectedNames) {
+    if (!intervalBlock) return 0;
+
+    // if "combined" mode, use combined directly
+    if (selectedNames.length === 1 && selectedNames[0] === "combined") {
+      var svcC = getServiceBlock(intervalBlock.combined, serviceName);
+      return readTurnoverAt(svcC, dateKey, timeKey);
+    }
+
+    var restaurants = intervalBlock.restaurants || {};
+    var capSum = 0;
+    var weighted = 0;
+
+    selectedNames.forEach(function (rname) {
+      var rb = restaurants[rname];
+      if (!rb) return;
+      var cap = scopeCapacity(rb);
+      if (cap <= 0) return;
+
+      var svc = getServiceBlock(rb, serviceName);
+      var tx = readTurnoverAt(svc, dateKey, timeKey);
+
+      capSum += cap;
+      weighted += tx * cap;
+    });
+
+    if (capSum <= 0) return 0;
+    return weighted / capSum;
+  }
+
+  function computeSelectionCapacity(intervalBlock, selectedNames) {
+    if (!intervalBlock) return 0;
+    if (selectedNames.length === 1 && selectedNames[0] === "combined") return scopeCapacity(intervalBlock.combined);
+
+    var restaurants = intervalBlock.restaurants || {};
+    var sum = 0;
+    selectedNames.forEach(function (rname) {
+      var rb = restaurants[rname];
+      if (!rb) return;
+      sum += scopeCapacity(rb);
+    });
+    return sum;
+  }
+
+  // ==========================================================
+  // APEX CHART
+  // ==========================================================
+  function ensureChart(state, host) {
+    if (!window.ApexCharts) {
+      console.error("ApexCharts not found. Load apexcharts before this script.");
+      return null;
+    }
+    if (!host) return null;
+    if (state.chart) return state.chart;
+
+    var opts = {
+      chart: {
+        type: "line",
+        height: 280,
+        toolbar: { show: true }
+      },
+      series: [{ name: "Turnover", data: [] }],
+      xaxis: { categories: [] },
+      yaxis: { labels: { formatter: function (v) { return v; } } },
+      stroke: { width: 2, curve: "smooth" },
+      markers: { size: 0 },
+      noData: { text: "No data for selected filters" },
+      tooltip: { y: { formatter: function (v) { return v; } } }
+    };
+
+    state.chart = new ApexCharts(host, opts);
+    state.chart.render();
+    return state.chart;
+  }
+
+  function updateChart(state, labels, values, mode, metricKey) {
+    if (!state.chart) return;
+
+    var chartType = (mode === "daily") ? "bar" : "line";
+    var seriesName =
+      metricKey === "turnover_x" ? "Turnover (x)" :
+      metricKey === "util_pct" ? "Utilisation (%)" :
+      "Fully utilised count";
+
+    state.chart.updateOptions(
+      { chart: { type: chartType }, xaxis: { categories: labels } },
+      false,
+      true
+    );
+    state.chart.updateSeries([{ name: seriesName, data: values }], true);
+  }
+
+  // ==========================================================
+  // MAIN WIDGET INIT
+  // ==========================================================
+  function initTurnoverWidget(widgetEl) {
+    if (!widgetEl || widgetEl.__turnoverInit) return;
+    widgetEl.__turnoverInit = true;
+
+    var $serviceBtnsWrap = widgetEl.querySelector(".turnover-service-buttons");
+    var $kpi = widgetEl.querySelector(".turnover-kpi-value");
+    var $metricLabel = widgetEl.querySelector(".turnover-metric-label");
+    var $capLabel = widgetEl.querySelector(".turnover-capacity-label");
+    var $fullCountLabel = widgetEl.querySelector(".turnover-fullcount-label");
+
+    var $metricSelect = widgetEl.querySelector(".turnover-metric-select");
+    var $dateSelect = widgetEl.querySelector(".turnover-date-select");
+    var $granGroup = widgetEl.querySelector("[data-turnover-granularity]");
+    var $form = widgetEl.querySelector(".turnover-filters-form");
+    var $chartHost = widgetEl.querySelector(".turnover-chart") || widgetEl.querySelector("#turnoverChart");
+
+    var state = {
+      intervalKey: "daily",
+      serviceName: "Whole Day",
+      metricKey: ($metricSelect && $metricSelect.value) ? $metricSelect.value : "turnover_x",
+      selectedDate: null,
+      apiResponse: null,
+      chart: null
+    };
+
+    function readRangeFromXRorDefault() {
+      var startIso = (widgetEl.querySelector(".xr-start-input") || {}).value || "";
+      var endIso = (widgetEl.querySelector(".xr-end-input") || {}).value || "";
+
+      var today = ymd(new Date());
+      var startYmd = isoToYmd(startIso) || today;
+      var endYmd = isoToYmd(endIso) || today;
+
+      return { startYmd: startYmd, endYmd: endYmd };
+    }
+
+    function buildApiUrl() {
+      var r = readRangeFromXRorDefault();
+      // backend currently expects: restaurant_guid, startdate, enddate
+      return (
+        API_URL +
+        "?restaurant_guid=all" +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function fetchData() {
+      setChartLoading($chartHost, true);
+      return fetch(buildApiUrl(), { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { state.apiResponse = data; return data; })
+        .finally(function () { setChartLoading($chartHost, false); });
+    }
+
+    function serviceExistsInScope(scopeBlock, serviceName) {
+      var sb = getServiceBlock(scopeBlock, serviceName);
+      if (!sb) return false;
+
+      var sbd = sb.series_by_date_turnover_x || {};
+      return Object.keys(sbd).length > 0;
+    }
+
+    function buildServiceButtons(intervalBlock) {
+      if (!$serviceBtnsWrap) return;
+
+      // decide a scope to inspect services from (combined is safest)
+      var scope = intervalBlock && intervalBlock.combined ? intervalBlock.combined : null;
+
+      $serviceBtnsWrap.innerHTML = "";
+
+      SERVICE_ORDER.forEach(function (svc) {
+        if (!serviceExistsInScope(scope, svc)) return;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + (svc === state.serviceName ? "btn-primary" : "btn-outline-primary");
+        btn.setAttribute("data-service", svc);
+        btn.textContent = svc;
+
+        btn.addEventListener("click", function () {
+          state.serviceName = svc;
+          render();
+        });
+
+        $serviceBtnsWrap.appendChild(btn);
+      });
+
+      // fallback if current service doesn't exist
+      if (scope && !serviceExistsInScope(scope, state.serviceName)) {
+        var found = SERVICE_ORDER.find(function (s) { return serviceExistsInScope(scope, s); });
+        state.serviceName = found || "Whole Day";
+      }
+
+      // repaint active
+      $serviceBtnsWrap.querySelectorAll("button[data-service]").forEach(function (b) {
+        var on = b.getAttribute("data-service") === state.serviceName;
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    function refreshDateSelect() {
+      if (!$dateSelect) return;
+
+      var r = readRangeFromXRorDefault();
+      var dates = enumerateDates(r.startYmd, r.endYmd);
+      if (!dates.length) dates = [ymd(new Date())];
+
+      if (!state.selectedDate) state.selectedDate = dates[dates.length - 1];
+      if (dates.indexOf(state.selectedDate) === -1) state.selectedDate = dates[dates.length - 1];
+
+      $dateSelect.innerHTML = "";
+      dates.forEach(function (d) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === state.selectedDate) opt.selected = true;
+        $dateSelect.appendChild(opt);
+      });
+
+      // Only relevant for intraday
+      $dateSelect.closest(".d-flex") && ($dateSelect.closest(".d-flex").style.display = (state.intervalKey === "daily" ? "none" : ""));
+    }
+
+    function computeFullUtilCount(turnoverSeriesValues) {
+      var c = 0;
+      for (var i = 0; i < turnoverSeriesValues.length; i++) {
+        if (safeNum(turnoverSeriesValues[i]) >= 1) c++;
+      }
+      return c;
+    }
+
+    function render() {
+      var resp = state.apiResponse;
+      if (!resp || resp.status !== "success") {
+        if ($kpi) $kpi.textContent = (state.metricKey === "full_util_count") ? "0" : "0.00";
+        if ($capLabel) $capLabel.textContent = "0";
+        if ($fullCountLabel) $fullCountLabel.textContent = "0";
+        updateChart(state, [], [], (state.intervalKey === "daily" ? "daily" : "intraday"), state.metricKey);
+        return;
+      }
+
+      var intervalBlock = extractIntervalBlock(resp, state.intervalKey);
+      if (!intervalBlock) {
+        if ($kpi) $kpi.textContent = (state.metricKey === "full_util_count") ? "0" : "0.00";
+        updateChart(state, [], [], (state.intervalKey === "daily" ? "daily" : "intraday"), state.metricKey);
+        return;
+      }
+
+      buildServiceButtons(intervalBlock);
+      refreshDateSelect();
+
+      var mode = (state.intervalKey === "daily") ? "daily" : "intraday";
+      var r = readRangeFromXRorDefault();
+      var dates = enumerateDates(r.startYmd, r.endYmd);
+
+      var selectedNames = getSelectedRestaurantNames(widgetEl);
+      var capSel = computeSelectionCapacity(intervalBlock, selectedNames);
+      if ($capLabel) $capLabel.textContent = Math.round(capSel).toLocaleString();
+
+      // Build base turnover series
+      var labels = [];
+      var turnoverValues = [];
+
+      if (mode === "daily") {
+        dates.forEach(function (d) {
+          labels.push(d);
+          var tx = computeCombinedTurnoverFromSelected(intervalBlock, state.serviceName, d, null, selectedNames);
+          turnoverValues.push(tx);
+        });
+      } else {
+        var activeDate = state.selectedDate || r.endYmd;
+        var times = [];
+
+        // Try using combined times; if none, union from restaurants
+        if (selectedNames.length === 1 && selectedNames[0] === "combined") {
+          times = collectAllTimesForDate(intervalBlock.combined, state.serviceName, activeDate);
+        } else {
+          var set = new Set();
+          (intervalBlock.restaurants || {});
+          selectedNames.forEach(function (rn) {
+            var rb = (intervalBlock.restaurants || {})[rn];
+            if (!rb) return;
+            collectAllTimesForDate(rb, state.serviceName, activeDate).forEach(function (t) { set.add(t); });
+          });
+          times = Array.from(set).sort();
+        }
+
+        // If hourly series is not provided by API yet, show empty
+        times.forEach(function (t) {
+          labels.push(t);
+          var tx2 = computeCombinedTurnoverFromSelected(intervalBlock, state.serviceName, activeDate, t, selectedNames);
+          turnoverValues.push(tx2);
+        });
+      }
+
+      // Fully utilised count always based on turnover series (>= 1)
+      var fullCount = computeFullUtilCount(turnoverValues);
+      if ($fullCountLabel) $fullCountLabel.textContent = fullCount.toLocaleString();
+
+      // KPI + chart values depends on metric
+      var metricKey = state.metricKey;
+      var chartValues = [];
+
+      if (metricKey === "turnover_x") {
+        chartValues = turnoverValues.map(function (v) { return Number(safeNum(v).toFixed(4)); });
+        var totalTx = 0;
+        for (var i = 0; i < turnoverValues.length; i++) totalTx += safeNum(turnoverValues[i]);
+        var kpiTx = (mode === "daily")
+          ? (turnoverValues.length ? (totalTx / turnoverValues.length) : 0) // avg across days
+          : (turnoverValues.length ? (totalTx) : 0); // sum across buckets (optional)
+        if ($kpi) $kpi.textContent = Number(kpiTx.toFixed(4)) + "x";
+        if ($metricLabel) $metricLabel.textContent = "Turnover (x)";
+      }
+      else if (metricKey === "util_pct") {
+        chartValues = turnoverValues.map(function (v) { return Number((safeNum(v) * 100).toFixed(2)); });
+        var totalPct = 0;
+        for (var j = 0; j < chartValues.length; j++) totalPct += safeNum(chartValues[j]);
+        var kpiPct = (mode === "daily")
+          ? (chartValues.length ? (totalPct / chartValues.length) : 0)
+          : (chartValues.length ? (totalPct / chartValues.length) : 0);
+        if ($kpi) $kpi.textContent = Number(kpiPct.toFixed(2)).toLocaleString() + "%";
+        if ($metricLabel) $metricLabel.textContent = "Capacity Utilisation (%)";
+      }
+      else if (metricKey === "full_util_count") {
+        // Chart shows 1/0 per point (or day) so you can see when it was full
+        chartValues = turnoverValues.map(function (v) { return safeNum(v) >= 1 ? 1 : 0; });
+        if ($kpi) $kpi.textContent = String(fullCount);
+        if ($metricLabel) $metricLabel.textContent = "Fully utilised count (≥100%)";
+      }
+
+      // Ensure chart + update
+      ensureChart(state, $chartHost);
+      updateChart(state, labels, chartValues, mode, metricKey);
+    }
+
+    function bindUI() {
+      // granularity
+      if ($granGroup) {
+        $granGroup.addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-value]");
+          if (!btn) return;
+          state.intervalKey = btn.getAttribute("data-value") || "daily";
+          setButtonGroupActive($granGroup, state.intervalKey);
+          refreshDateSelect();
+          render();
+        });
+        setButtonGroupActive($granGroup, state.intervalKey);
+      }
+
+      // metric
+      if ($metricSelect) {
+        $metricSelect.addEventListener("change", function () {
+          state.metricKey = $metricSelect.value || "turnover_x";
+          render();
+        });
+      }
+
+      // date select
+      if ($dateSelect) {
+        $dateSelect.addEventListener("change", function () {
+          state.selectedDate = $dateSelect.value || state.selectedDate;
+          render();
+        });
+      }
+
+      // restaurant dropdown logic
+      bindRestaurantDropdown(widgetEl, function () { render(); });
+
+      // apply button (form submit)
+      if ($form) {
+        $form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          syncRestaurantHiddenAndLabel(widgetEl);
+          refreshDateSelect();
+          fetchData()
+            .then(function () { render(); })
+            .catch(function (err) {
+              console.error("Turnover fetch failed:", err);
+              if ($kpi) $kpi.textContent = (state.metricKey === "full_util_count") ? "0" : "0.00";
+              updateChart(state, [], [], (state.intervalKey === "daily" ? "daily" : "intraday"), state.metricKey);
+            });
+        });
+      }
+
+      // tooltip
+      var icon = widgetEl.querySelector(".turnover-info-icon");
+      if (icon && window.jQuery && window.jQuery.fn && window.jQuery.fn.tooltip) {
+        window.jQuery(icon).tooltip({ placement: "top", trigger: "hover", container: "body" });
+      }
+    }
+
+    function init() {
+      ensureChart(state, $chartHost);
+      bindUI();
+      refreshDateSelect();
+
+      fetchData()
+        .then(function () { render(); })
+        .catch(function (err) { console.error("Initial turnover fetch failed:", err); });
+    }
+
+    init();
+  }
+
+  function initAll() {
+    document.querySelectorAll("[data-turnover-widget]").forEach(initTurnoverWidget);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll);
+  else initAll();
+
+})();
+</script>
+
+  </body>
+</html>

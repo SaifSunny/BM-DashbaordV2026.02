@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<main role="main" class="main-content">
+  <div class="container-fluid">
+
+    <!-- =========================
+         KITCHEN vs BAR WORKLOAD
+         ========================= -->
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div>
+                <h4 class="mb-0">
+                  Kitchen vs Bar Workload
+                  <i class="fa-solid fa-circle-info"
+                     style="font-size: 14px;"
+                     title="Workload is total item quantity per bucket. Kitchen uses food category; Bar uses drinks category. Combined + per-restaurant breakdown, filterable by service."></i>
+                </h4>
+                <div class="text-muted small">Time-bucketed item quantities for Kitchen (Food) vs Bar (Drinks).</div>
+              </div>
+
+              <form class="form-inline align-items-center kbw-filters-form">
+                <div class="form-group mr-2">
+                  <div class="xr-date-wrapper" data-xr-range>
+                    <div class="xr-trigger border px-2 py-2 bg-light"
+                         role="button"
+                         tabindex="0"
+                         aria-haspopup="dialog"
+                         aria-expanded="false">
+                      <i class="fe fe-calendar fe-16 mx-2"></i>
+                      <span class="xr-label">Select range</span>
+                    </div>
+                    <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                    <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                  </div>
+                </div>
+
+                <input type="hidden" name="branch_guid" value="all">
+
+                <button type="submit" class="btn btn-sm btn-primary mr-2" title="Apply filters">Apply</button>
+
+                <div class="ml-md-2 d-flex align-items-center">
+                  <div class="spinner-border spinner-border-sm text-primary mr-2 kbw-loading d-none"
+                       role="status" aria-label="Loading"></div>
+                  <div class="text-danger small kbw-error d-none">Failed to load</div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Controls -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="d-flex align-items-center flex-wrap">
+                <div class="btn-group btn-group-sm mb-2 mb-md-0 mr-3" role="group" data-kbw-interval>
+                  <button type="button" class="btn btn-outline-primary active" data-value="15m">15 min</button>
+                  <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                  <button type="button" class="btn btn-outline-primary" data-value="1h">Hourly</button>
+                  <button type="button" class="btn btn-outline-primary" data-value="daily">Daily</button>
+                </div>
+
+                <div class="form-group mb-2 mb-md-0 mr-3">
+                  <label class="sr-only" for="kbwServiceSelect">Service</label>
+                  <select id="kbwServiceSelect" class="form-control form-control-sm kbw-service-select">
+                    <option value="Whole Day" selected>Whole Day</option>
+                  </select>
+                </div>
+
+                <div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-kbw-view>
+                  <button type="button" class="btn btn-outline-secondary active" data-value="kitchen">Kitchen</button>
+                  <button type="button" class="btn btn-outline-secondary" data-value="bar">Bar</button>
+                </div>
+              </div>
+
+              <div class="text-muted small">
+                Total (<span class="kbw-view-label">Kitchen</span>):
+                <span class="font-weight-bold kbw-total-badge">0</span>
+              </div>
+            </div>
+
+            <!-- Main table -->
+            <div class="table-responsive">
+              <table class="table" id="kbwTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 120px;">
+                      <span class="kbw-time-col-label">Time</span>
+                    </th>
+                    <th class="text-right" style="min-width: 120px;">Combined</th>
+                    <th class="text-right" style="min-width: 110px;">Angel</th>
+                    <th class="text-right" style="min-width: 110px;">Borough</th>
+                    <th class="text-right" style="min-width: 130px;">Canary Wharf</th>
+                    <th class="text-right" style="min-width: 130px;">Covent Garden</th>
+                    <th class="text-right" style="min-width: 110px;">Soho</th>
+                    <th class="text-right" style="min-width: 120px;">South Ken</th>
+                    <th class="text-right" style="min-width: 130px;">Spitalfields</th>
+                    <th class="text-right" style="min-width: 120px;">Victoria</th>
+                  </tr>
+                </thead>
+                <tbody class="kbw-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2 kbw-range-note"></div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+
+
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/kitchen_bar_workload";
+
+  // UI -> backend intervals key
+  var INTERVAL_KEY = {
+    "daily": "day",
+    "1h": "60m",
+    "30m": "30m",
+    "15m": "15m"
+  };
+
+  // For this API, each service block contains:
+  //   { kitchen_workload: {series_by_date,total_qty}, bar_workload: {series_by_date,total_qty} }
+  var VIEW_KEY = {
+    "kitchen": "kitchen_workload",
+    "bar": "bar_workload"
+  };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  var REST_SHORT = {
+    "Brother Marcus - Angel": "Angel",
+    "Brother Marcus - Borough": "Borough",
+    "Brother Marcus - Canary Wharf": "Canary Wharf",
+    "Brother Marcus - Covent Garden": "Covent Garden",
+    "Brother Marcus - Soho": "Soho",
+    "Brother Marcus - South Ken": "South Ken",
+    "Brother Marcus - Spitalfields": "Spitalfields",
+    "Brother Marcus - Victoria": "Victoria"
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) { var n = Number(x); return Number.isFinite(n) ? n : 0; }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function show(el){ if(el) el.classList.remove("d-none"); }
+  function hide(el){ if(el) el.classList.add("d-none"); }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = (b.getAttribute("data-value") === value);
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function setButtonGroupActiveSecondary(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = (b.getAttribute("data-value") === value);
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-secondary", on);
+      b.classList.toggle("btn-outline-secondary", !on);
+    });
+  }
+
+  function clearTable(tbody, colspan, msg) {
+    tbody.innerHTML =
+      '<tr><td colspan="' + colspan + '" class="text-center text-muted py-4">' +
+      escapeHtml(msg || "No data") +
+      "</td></tr>";
+  }
+
+  function sortKeys(obj) {
+    return Object.keys(obj || {}).sort(function(a,b){ return (a < b ? -1 : a > b ? 1 : 0); });
+  }
+
+  // ==========================================================
+  // PAYLOAD ACCESSORS
+  // ==========================================================
+  function getIntervalBlock(payload, uiIntervalKey) {
+    if (!payload || !payload.intervals) return null;
+    var k = INTERVAL_KEY[uiIntervalKey] || "15m";
+    return payload.intervals[k] || null;
+  }
+
+  function getServiceBlock(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function getWorkloadSeries(serviceBlock, viewName) {
+    if (!serviceBlock) return null;
+    var wk = VIEW_KEY[viewName] || "kitchen_workload";
+    var obj = serviceBlock[wk];
+    return (obj && obj.series_by_date) ? obj.series_by_date : null;
+  }
+
+  function getWorkloadTotal(serviceBlock, viewName) {
+    if (!serviceBlock) return 0;
+    var wk = VIEW_KEY[viewName] || "kitchen_workload";
+    var obj = serviceBlock[wk];
+    if (obj && obj.total_qty != null) return safeNum(obj.total_qty);
+    return 0;
+  }
+
+  function readCell(seriesByDate, dateKey, timeKey) {
+    if (!seriesByDate || !seriesByDate[dateKey]) return null;
+    var dayObj = seriesByDate[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return null;
+    var v = dayObj[timeKey];
+    return (v == null) ? null : safeNum(v);
+  }
+
+  function collectDatesUnion(intervalBlock, serviceName, viewName) {
+    var set = new Set();
+
+    // combined
+    var combinedSvc = getServiceBlock(intervalBlock && intervalBlock.combined, serviceName);
+    var sbdC = getWorkloadSeries(combinedSvc, viewName);
+    if (sbdC) Object.keys(sbdC).forEach(function(d){ set.add(d); });
+
+    // restaurants
+    var rmap = (intervalBlock && intervalBlock.restaurants) ? intervalBlock.restaurants : {};
+    REST_NAMES.forEach(function(rn){
+      var rb = rmap[rn];
+      var svcR = getServiceBlock(rb, serviceName);
+      var sbdR = getWorkloadSeries(svcR, viewName);
+      if (sbdR) Object.keys(sbdR).forEach(function(d){ set.add(d); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  function collectTimesUnion(intervalBlock, serviceName, viewName, dateKey) {
+    var set = new Set();
+
+    // combined
+    var combinedSvc = getServiceBlock(intervalBlock && intervalBlock.combined, serviceName);
+    var sbdC = getWorkloadSeries(combinedSvc, viewName);
+    if (sbdC && sbdC[dateKey]) Object.keys(sbdC[dateKey]).forEach(function(t){ set.add(t); });
+
+    // restaurants
+    var rmap = (intervalBlock && intervalBlock.restaurants) ? intervalBlock.restaurants : {};
+    REST_NAMES.forEach(function(rn){
+      var rb = rmap[rn];
+      var svcR = getServiceBlock(rb, serviceName);
+      var sbdR = getWorkloadSeries(svcR, viewName);
+      if (sbdR && sbdR[dateKey]) Object.keys(sbdR[dateKey]).forEach(function(t){ set.add(t); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  // ==========================================================
+  // MAIN INIT
+  // ==========================================================
+  function initKBWWidget() {
+    var tableEl = document.querySelector("#kbwTable");
+    if (!tableEl) return;
+
+    var rootEl = tableEl.closest(".container-fluid") || document;
+    if (rootEl.__bmKBWInit) return;
+    rootEl.__bmKBWInit = true;
+
+    // elements
+    var form = rootEl.querySelector(".kbw-filters-form");
+    var tbody = rootEl.querySelector(".kbw-tbody");
+
+    var intervalGroup = rootEl.querySelector("[data-kbw-interval]");
+    var viewGroup = rootEl.querySelector("[data-kbw-view]");
+    var serviceSelect = rootEl.querySelector(".kbw-service-select");
+
+    var viewLabelEl = rootEl.querySelector(".kbw-view-label");
+    var totalBadge = rootEl.querySelector(".kbw-total-badge");
+    var timeColLabel = rootEl.querySelector(".kbw-time-col-label");
+    var rangeNote = rootEl.querySelector(".kbw-range-note");
+
+    var xrStartInput = rootEl.querySelector(".xr-start-input");
+    var xrEndInput = rootEl.querySelector(".xr-end-input");
+
+    var loadingEl = rootEl.querySelector(".kbw-loading");
+    var errorEl = rootEl.querySelector(".kbw-error");
+
+    if (!tbody) return;
+
+    // STATE
+    var LS_KEY = "bm_kbw_v1";
+    var state = (function loadState(){
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { return null; }
+    })() || {
+      range: defaultWeekRangeYmd(),
+      intervalKey: "15m",
+      serviceName: "Whole Day",
+      viewName: "kitchen",
+      payload: null
+    };
+
+    var aborter = null;
+
+    function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function setXRLabel(startYmd, endYmd) {
+      var label = rootEl.querySelector(".kbw-filters-form .xr-label");
+      if (label) label.textContent = startYmd + " → " + endYmd;
+    }
+
+    function applyRangeToInputs() {
+      if (xrStartInput) xrStartInput.value = state.range.startYmd;
+      if (xrEndInput) xrEndInput.value = state.range.endYmd;
+      setXRLabel(state.range.startYmd, state.range.endYmd);
+    }
+
+    function readRangeFromInputs() {
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(xrStartInput && xrStartInput.value) || state.range.startYmd || dflt.startYmd;
+      var endYmd = toYmdFlexible(xrEndInput && xrEndInput.value) || state.range.endYmd || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(startYmd, endYmd);
+      saveState();
+      return state.range;
+    }
+
+    function setLoading(msg){
+      clearTable(tbody, 10, msg || "Loading…");
+      if (loadingEl) show(loadingEl);
+      if (errorEl) hide(errorEl);
+    }
+
+    function setError(msg){
+      clearTable(tbody, 10, msg || "Fetch failed");
+      if (loadingEl) hide(loadingEl);
+      if (errorEl) { errorEl.textContent = msg || "Failed to load"; show(errorEl); }
+    }
+
+    function updateMetaText() {
+      if (viewLabelEl) viewLabelEl.textContent = (state.viewName === "bar" ? "Bar" : "Kitchen");
+
+      if (timeColLabel) {
+        timeColLabel.textContent = (state.intervalKey === "daily") ? "Date" : "Time";
+      }
+
+      if (rangeNote) {
+        rangeNote.textContent =
+          "Range: " + state.range.startYmd + " → " + state.range.endYmd +
+          " | Interval: " + state.intervalKey +
+          " | Service: " + state.serviceName +
+          " | View: " + (state.viewName === "bar" ? "Bar" : "Kitchen");
+      }
+    }
+
+    function hydrateServiceDropdown(payload) {
+      if (!serviceSelect) return;
+
+      var current = state.serviceName || (serviceSelect.value || "Whole Day");
+
+      // prefer 15m interval combined services, else any interval
+      var block = getIntervalBlock(payload, state.intervalKey) || getIntervalBlock(payload, "15m") || null;
+      if (!block || !block.combined || !block.combined.services) return;
+
+      var names = Object.keys(block.combined.services).sort();
+      if (!names.length) return;
+
+      serviceSelect.innerHTML = names.map(function(n){
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
+      }).join("");
+
+      if (names.indexOf(current) >= 0) {
+        serviceSelect.value = current;
+      } else if (names.indexOf("Whole Day") >= 0) {
+        serviceSelect.value = "Whole Day";
+        state.serviceName = "Whole Day";
+      } else {
+        serviceSelect.value = names[0];
+        state.serviceName = names[0];
+      }
+    }
+
+    function updateTotal(payload) {
+      var block = getIntervalBlock(payload, state.intervalKey);
+      if (!block) { if (totalBadge) totalBadge.textContent = "0"; return; }
+
+      var combinedSvc = getServiceBlock(block.combined, state.serviceName);
+      var total = getWorkloadTotal(combinedSvc, state.viewName);
+      if (totalBadge) totalBadge.textContent = String(Math.round(safeNum(total)));
+    }
+
+    function buildTable(payload) {
+      var block = getIntervalBlock(payload, state.intervalKey);
+      if (!block) { clearTable(tbody, 10, "No interval data"); return; }
+
+      var serviceName = state.serviceName || "Whole Day";
+      var viewName = state.viewName || "kitchen";
+
+      var combinedSvc = getServiceBlock(block.combined, serviceName);
+      var sbdCombined = getWorkloadSeries(combinedSvc, viewName) || {};
+
+      var dateKeys = collectDatesUnion(block, serviceName, viewName);
+      if (!dateKeys.length) { clearTable(tbody, 10, "No data for this range"); return; }
+
+      var rows = [];
+      var isDaily = (state.intervalKey === "daily");
+
+      var rmap = block.restaurants || {};
+
+      if (isDaily) {
+        // for "day" interval: backend usually uses "TOTAL" time key (consistent with your other services)
+        dateKeys.forEach(function(dateKey){
+          var cols = [];
+          cols.push("<td>" + escapeHtml(dateKey) + "</td>");
+
+          var vC = readCell(sbdCombined, dateKey, "TOTAL");
+          cols.push('<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(safeNum(vC)))) + "</td>");
+
+          REST_NAMES.forEach(function(rn){
+            var rb = rmap[rn];
+            var svcR = getServiceBlock(rb, serviceName);
+            var sbdR = getWorkloadSeries(svcR, viewName);
+            var vR = readCell(sbdR, dateKey, "TOTAL");
+            cols.push('<td class="text-right">' + escapeHtml(String(Math.round(safeNum(vR)))) + "</td>");
+          });
+
+          rows.push("<tr>" + cols.join("") + "</tr>");
+        });
+
+        tbody.innerHTML = rows.join("");
+        return;
+      }
+
+      // bucketed intervals: group by date, list times
+      dateKeys.forEach(function(dateKey){
+        var times = collectTimesUnion(block, serviceName, viewName, dateKey);
+        if (!times.length) return;
+
+        rows.push(
+          '<tr class="bg-light">' +
+            '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+          "</tr>"
+        );
+
+        times.forEach(function(t){
+          var cols2 = [];
+          cols2.push("<td>" + escapeHtml(t) + "</td>");
+
+          var vC2 = readCell(sbdCombined, dateKey, t);
+          cols2.push('<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(safeNum(vC2)))) + "</td>");
+
+          REST_NAMES.forEach(function(rn){
+            var rb2 = rmap[rn];
+            var svcR2 = getServiceBlock(rb2, serviceName);
+            var sbdR2 = getWorkloadSeries(svcR2, viewName);
+            var vR2 = readCell(sbdR2, dateKey, t);
+            cols2.push('<td class="text-right">' + escapeHtml(String(Math.round(safeNum(vR2)))) + "</td>");
+          });
+
+          rows.push("<tr>" + cols2.join("") + "</tr>");
+        });
+      });
+
+      if (!rows.length) clearTable(tbody, 10, "No data for this range");
+      else tbody.innerHTML = rows.join("");
+    }
+
+    function render() {
+      updateMetaText();
+
+      var payload = state.payload;
+      if (!payload || payload.status !== "success") {
+        clearTable(tbody, 10, "No data yet — apply filters");
+        if (totalBadge) totalBadge.textContent = "0";
+        if (loadingEl) hide(loadingEl);
+        return;
+      }
+
+      hydrateServiceDropdown(payload);
+      updateMetaText(); // service might change
+      buildTable(payload);
+      updateTotal(payload);
+
+      if (loadingEl) hide(loadingEl);
+    }
+
+    function buildUrl() {
+      var r = state.range;
+
+      var bgEl = form ? form.querySelector('input[name="branch_guid"]') : null;
+      var branchGuid = (bgEl && bgEl.value) ? bgEl.value : "all";
+
+      var qs = new URLSearchParams();
+      qs.set("branch_guid", branchGuid);
+      qs.set("startdate", r.startYmd);
+      qs.set("enddate", r.endYmd);
+      return API_URL + "?" + qs.toString();
+    }
+
+    function fetchAll() {
+      if (aborter) { try { aborter.abort(); } catch (e) {} }
+      aborter = new AbortController();
+
+      setLoading("Loading…");
+
+      var url = buildUrl();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" }, signal: aborter.signal })
+        .then(function (resp) { if (!resp.ok) throw new Error("HTTP " + resp.status); return resp.json(); })
+        .then(function (payload) { state.payload = payload; saveState(); return payload; });
+    }
+
+    function refresh() {
+      readRangeFromInputs();
+      fetchAll()
+        .then(function () { render(); })
+        .catch(function (err) {
+          console.error("kitchen_bar_workload fetch failed:", err);
+          setError("Failed to load");
+          if (loadingEl) hide(loadingEl);
+        });
+    }
+
+    // ----------------------------------------------------------
+    // BINDINGS
+    // ----------------------------------------------------------
+    if (intervalGroup) {
+      intervalGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+
+        state.intervalKey = btn.getAttribute("data-value") || "15m";
+        setButtonGroupActive(intervalGroup, state.intervalKey);
+        saveState();
+        render(); // use same payload
+      });
+
+      setButtonGroupActive(intervalGroup, state.intervalKey);
+    }
+
+    if (viewGroup) {
+      viewGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+
+        state.viewName = btn.getAttribute("data-value") || "kitchen";
+        setButtonGroupActiveSecondary(viewGroup, state.viewName);
+        saveState();
+        render();
+      });
+
+      setButtonGroupActiveSecondary(viewGroup, state.viewName);
+    }
+
+    if (serviceSelect) {
+      if (state.serviceName) serviceSelect.value = state.serviceName;
+
+      serviceSelect.addEventListener("change", function () {
+        state.serviceName = serviceSelect.value || "Whole Day";
+        saveState();
+        render();
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        refresh();
+      });
+    }
+
+    // INIT
+    applyRangeToInputs();
+    render();   // placeholders
+    refresh();  // fetch
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initKBWWidget);
+  } else {
+    initKBWWidget();
+  }
+})();
+</script>
+
+	</body>
+</html>

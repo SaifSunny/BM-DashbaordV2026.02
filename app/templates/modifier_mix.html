@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<main role="main" class="main-content">
+  <div class="container-fluid">
+
+    <!-- =========================
+         MODIFIER MIX (NON-ALLERGY) (HTML)
+         Updated for NEW API shape:
+           - intervals.{day|15m|30m|60m}.{combined|restaurants}.services[service].series_by_date
+           - summary.modifier_count, summary.modifier_wise, summary.dish_wise
+         ========================= -->
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <!-- TOP TABLE (time buckets) -->
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div>
+                <h4 class="mb-0">
+                  Modifier Mix (Non-Allergy)
+                  <i class="fa-solid fa-circle-info"
+                     style="font-size: 14px;"
+                     title="Counts of NON-allergy modifiers (OrderModifier.is_allergy is NULL/0). Top table shows counts by time bucket and selected service. Bottom tables show whole-period top modifiers and top dishes."></i>
+                </h4>
+                <div class="text-muted small">Time-bucketed modifier counts + whole-period breakdown (non-allergy only).</div>
+              </div>
+
+              <form class="form-inline align-items-center modifier-mix-filters-form">
+                <div class="form-group mr-2">
+                  <div class="xr-date-wrapper" data-xr-range>
+                    <div class="xr-trigger border px-2 py-2 bg-light"
+                         role="button"
+                         tabindex="0"
+                         aria-haspopup="dialog"
+                         aria-expanded="false">
+                      <i class="fe fe-calendar fe-16 mx-2"></i>
+                      <span class="xr-label">Select range</span>
+                    </div>
+                    <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                    <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                  </div>
+                </div>
+
+                <input type="hidden" name="branch_guid" value="all">
+
+                <button type="submit" class="btn btn-sm btn-primary mr-2" title="Apply filters">Apply</button>
+
+                <div class="ml-md-2 d-flex align-items-center">
+                  <div class="spinner-border spinner-border-sm text-primary mr-2 modifier-mix-loading d-none"
+                       role="status" aria-label="Loading"></div>
+                  <div class="text-danger small modifier-mix-error d-none">Failed to load</div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Controls row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="d-flex align-items-center flex-wrap">
+
+                <label class="small text-muted mb-0 mr-2">Service</label>
+                <select class="form-control form-control-sm modifier-mix-service-select" style="min-width: 200px;">
+                  <option value="Whole Day" selected>Whole Day</option>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Brunch">Brunch</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+
+                <div class="btn-group btn-group-sm ml-3 mb-2 mb-md-0" role="group" data-modifier-granularity>
+                  <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                  <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                  <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                  <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+                </div>
+
+              </div>
+
+              <div class="text-muted small">
+                Total modifiers:
+                <span class="font-weight-bold modifier-total-badge">0</span>
+              </div>
+            </div>
+
+            <!-- Top Table -->
+            <div class="table-responsive">
+              <table class="table datatables" id="modifierMixBucketsTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 160px;">
+                      <span class="modifier-time-col-label">Time</span>
+                    </th>
+                    <th class="text-right" style="min-width: 120px;">Combined</th>
+                    <th class="text-right" style="min-width: 120px;">Angel</th>
+                    <th class="text-right" style="min-width: 120px;">Borough</th>
+                    <th class="text-right" style="min-width: 140px;">Canary Wharf</th>
+                    <th class="text-right" style="min-width: 140px;">Covent Garden</th>
+                    <th class="text-right" style="min-width: 110px;">Soho</th>
+                    <th class="text-right" style="min-width: 130px;">South Ken</th>
+                    <th class="text-right" style="min-width: 140px;">Spitalfields</th>
+                    <th class="text-right" style="min-width: 120px;">Victoria</th>
+                  </tr>
+                </thead>
+                <tbody class="modifier-buckets-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2 modifier-range-note"></div>
+
+          </div>
+        </div>
+
+        <!-- BOTTOM: 2 SIDE-BY-SIDE TABLES -->
+        <div class="row">
+
+          <!-- Modifier wise -->
+          <div class="col-12 col-lg-6">
+            <div class="card shadow mb-4">
+              <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h5 class="mb-0">Top Modifiers</h5>
+                  <span class="text-muted small">Whole period</span>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table" id="modifierWiseTable">
+                    <thead class="thead-light">
+                      <tr>
+                        <th>Modifier</th>
+                        <th class="text-right" style="min-width: 110px;">Count</th>
+                      </tr>
+                    </thead>
+                    <tbody class="modifier-wise-tbody">
+                      <tr>
+                        <td colspan="2" class="text-center text-muted py-4">No data yet</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Dish wise -->
+          <div class="col-12 col-lg-6">
+            <div class="card shadow mb-4">
+              <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h5 class="mb-0">Top Dishes With Modifiers</h5>
+                  <span class="text-muted small">Whole period</span>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table" id="modifierDishWiseTable">
+                    <thead class="thead-light">
+                      <tr>
+                        <th>Dish</th>
+                        <th class="text-right" style="min-width: 110px;">Count</th>
+                      </tr>
+                    </thead>
+                    <tbody class="modifier-dishwise-tbody">
+                      <tr>
+                        <td colspan="2" class="text-center text-muted py-4">No data yet</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+
+
+
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  // ✅ Modifier Mix endpoint
+  var API_URL = "/backend/modifier_mix";
+
+  // UI button value -> intervals key (matches your TotalCoversService-style payload)
+  var INTERVAL_KEY = {
+    "daily": "day",
+    "1h": "60m",
+    "30m": "30m",
+    "15m": "15m"
+  };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  // (Header labels already in your HTML as short names,
+  // but keep this map if you later want to auto-fix headers.)
+  var REST_SHORT = {
+    "Brother Marcus - Angel": "Angel",
+    "Brother Marcus - Borough": "Borough",
+    "Brother Marcus - Canary Wharf": "Canary Wharf",
+    "Brother Marcus - Covent Garden": "Covent Garden",
+    "Brother Marcus - Soho": "Soho",
+    "Brother Marcus - South Ken": "South Ken",
+    "Brother Marcus - Spitalfields": "Spitalfields",
+    "Brother Marcus - Victoria": "Victoria"
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) { var n = Number(x); return Number.isFinite(n) ? n : 0; }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function show(el){ if(el) el.classList.remove("d-none"); }
+  function hide(el){ if(el) el.classList.add("d-none"); }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = (b.getAttribute("data-value") === value);
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function clearTable(tbody, colspan, msg) {
+    tbody.innerHTML =
+      '<tr><td colspan="' + colspan + '" class="text-center text-muted py-4">' +
+      escapeHtml(msg || "No data") +
+      "</td></tr>";
+  }
+
+  function sortKeys(obj) {
+    return Object.keys(obj || {}).sort(function(a,b){ return (a < b ? -1 : a > b ? 1 : 0); });
+  }
+
+  // ==========================================================
+  // PAYLOAD ACCESSORS (TotalCoversService-style)
+  // ==========================================================
+  function getIntervalBlock(payload, uiIntervalKey) {
+    if (!payload || !payload.intervals) return null;
+    var k = INTERVAL_KEY[uiIntervalKey] || "day";
+    return payload.intervals[k] || null;
+  }
+
+  function getService(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function getSeriesByDate(serviceBlock) {
+    return (serviceBlock && serviceBlock.series_by_date) ? serviceBlock.series_by_date : null;
+  }
+
+  function readCell(seriesByDate, dateKey, timeKey) {
+    if (!seriesByDate || !seriesByDate[dateKey]) return null;
+    var dayObj = seriesByDate[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return null;
+    var v = dayObj[timeKey];
+    return (v == null) ? null : safeNum(v);
+  }
+
+  function collectDatesUnion(intervalBlock, serviceName) {
+    var set = new Set();
+
+    // combined
+    var combinedSvc = getService(intervalBlock && intervalBlock.combined, serviceName);
+    var sbdC = getSeriesByDate(combinedSvc);
+    if (sbdC) Object.keys(sbdC).forEach(function(d){ set.add(d); });
+
+    // restaurants
+    var rmap = (intervalBlock && intervalBlock.restaurants) ? intervalBlock.restaurants : {};
+    REST_NAMES.forEach(function(rn){
+      var rb = rmap[rn];
+      var sbdR = getSeriesByDate(getService(rb, serviceName));
+      if (sbdR) Object.keys(sbdR).forEach(function(d){ set.add(d); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  function collectAllTimes(intervalBlock, serviceName, dateKey) {
+    var set = new Set();
+
+    // combined
+    var combinedSvc = getService(intervalBlock && intervalBlock.combined, serviceName);
+    var sbdC = getSeriesByDate(combinedSvc);
+    if (sbdC && sbdC[dateKey]) Object.keys(sbdC[dateKey]).forEach(function(t){ set.add(t); });
+
+    // restaurants
+    var rmap = (intervalBlock && intervalBlock.restaurants) ? intervalBlock.restaurants : {};
+    REST_NAMES.forEach(function(rn){
+      var rb = rmap[rn];
+      var sbdR = getSeriesByDate(getService(rb, serviceName));
+      if (sbdR && sbdR[dateKey]) Object.keys(sbdR[dateKey]).forEach(function(t){ set.add(t); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  function computeTotalForService(intervalBlock, serviceName) {
+    // Prefer explicit totals if service has it (you can name it total_modifiers on backend)
+    var combinedSvc = getService(intervalBlock && intervalBlock.combined, serviceName);
+    if (combinedSvc && combinedSvc.total_modifiers != null) return safeNum(combinedSvc.total_modifiers);
+    if (combinedSvc && combinedSvc.total_count != null) return safeNum(combinedSvc.total_count);
+
+    // else sum series_by_date
+    var sbd = getSeriesByDate(combinedSvc) || {};
+    var total = 0;
+    Object.keys(sbd).forEach(function(d){
+      var dayObj = sbd[d] || {};
+      Object.keys(dayObj).forEach(function(t){
+        total += safeNum(dayObj[t]);
+      });
+    });
+    return total;
+  }
+
+  function getWholePeriodModifierWise(payload) {
+    // preferred: payload.summary.modifier_wise
+    if (payload && payload.summary && Array.isArray(payload.summary.modifier_wise)) return payload.summary.modifier_wise;
+    // fallback: payload.modifier_wise
+    if (payload && Array.isArray(payload.modifier_wise)) return payload.modifier_wise;
+    return [];
+  }
+
+  function getWholePeriodDishWise(payload) {
+    // preferred: payload.summary.dish_wise
+    if (payload && payload.summary && Array.isArray(payload.summary.dish_wise)) return payload.summary.dish_wise;
+    // fallback: payload.dish_wise
+    if (payload && Array.isArray(payload.dish_wise)) return payload.dish_wise;
+    return [];
+  }
+
+  function setTimeColLabel(labelEl, uiIntervalKey) {
+    if (!labelEl) return;
+    labelEl.textContent = (uiIntervalKey === "daily") ? "Date" : "Time";
+  }
+
+  // ==========================================================
+  // MAIN INIT
+  // ==========================================================
+  function initModifierMixWidget() {
+    var tableEl = document.querySelector("#modifierMixBucketsTable");
+    if (!tableEl) return;
+
+    var rootEl = tableEl.closest(".container-fluid") || document;
+    if (rootEl.__bmModifierMixInit) return;
+    rootEl.__bmModifierMixInit = true;
+
+    var form = rootEl.querySelector(".modifier-mix-filters-form");
+    var bucketsTbody = rootEl.querySelector(".modifier-buckets-tbody");
+    var modifierWiseTbody = rootEl.querySelector(".modifier-wise-tbody");
+    var dishWiseTbody = rootEl.querySelector(".modifier-dishwise-tbody");
+
+    var granGroup = rootEl.querySelector("[data-modifier-granularity]");
+    var serviceSelect = rootEl.querySelector(".modifier-mix-service-select");
+    var timeColLabel = rootEl.querySelector(".modifier-time-col-label");
+
+    var totalBadge = rootEl.querySelector(".modifier-total-badge");
+    var rangeNote = rootEl.querySelector(".modifier-range-note");
+    var xrStartInput = rootEl.querySelector(".xr-start-input");
+    var xrEndInput = rootEl.querySelector(".xr-end-input");
+
+    var loadingEl = rootEl.querySelector(".modifier-mix-loading");
+    var errorEl = rootEl.querySelector(".modifier-mix-error");
+
+    if (!bucketsTbody || !modifierWiseTbody || !dishWiseTbody) return;
+
+    // STATE
+    var LS_KEY = "bm_modifier_mix_v1";
+    var state = (function loadState(){
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { return null; }
+    })() || {
+      range: defaultWeekRangeYmd(),
+      intervalKey: "daily",
+      serviceName: (serviceSelect && serviceSelect.value) ? serviceSelect.value : "Whole Day",
+      payload: null
+    };
+
+    var aborter = null;
+
+    function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function setXRLabel(startYmd, endYmd) {
+      var label = rootEl.querySelector(".modifier-mix-filters-form .xr-label");
+      if (label) label.textContent = startYmd + " → " + endYmd;
+    }
+
+    function applyRangeToInputs() {
+      if (xrStartInput) xrStartInput.value = state.range.startYmd;
+      if (xrEndInput) xrEndInput.value = state.range.endYmd;
+      setXRLabel(state.range.startYmd, state.range.endYmd);
+    }
+
+    function readRangeFromInputs() {
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(xrStartInput && xrStartInput.value) || state.range.startYmd || dflt.startYmd;
+      var endYmd = toYmdFlexible(xrEndInput && xrEndInput.value) || state.range.endYmd || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(startYmd, endYmd);
+      saveState();
+      return state.range;
+    }
+
+    function setLoading(msg){
+      clearTable(bucketsTbody, 10, msg || "Loading…");
+      if (loadingEl) show(loadingEl);
+      if (errorEl) hide(errorEl);
+    }
+
+    function setError(msg){
+      clearTable(bucketsTbody, 10, msg || "Fetch failed");
+      if (loadingEl) hide(loadingEl);
+      if (errorEl) { errorEl.textContent = msg || "Failed to load"; show(errorEl); }
+    }
+
+    function updateRangeNote() {
+      if (!rangeNote) return;
+      rangeNote.textContent =
+        "Range: " + state.range.startYmd + " → " + state.range.endYmd +
+        " (Service: " + (state.serviceName || "Whole Day") + ").";
+    }
+
+    function hydrateServiceDropdown(payload) {
+      if (!serviceSelect) return;
+
+      var current = state.serviceName || (serviceSelect.value || "Whole Day");
+
+      // derive from day interval combined services
+      var dayBlock = getIntervalBlock(payload, "daily");
+      var combined = dayBlock && dayBlock.combined ? dayBlock.combined : null;
+      var services = (combined && combined.services) ? combined.services : null;
+      if (!services) return;
+
+      var names = Object.keys(services).sort();
+      if (!names.length) return;
+
+      // rebuild options
+      serviceSelect.innerHTML = names.map(function(n){
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
+      }).join("");
+
+      if (names.indexOf(current) >= 0) {
+        serviceSelect.value = current;
+      } else if (names.indexOf("Whole Day") >= 0) {
+        serviceSelect.value = "Whole Day";
+        state.serviceName = "Whole Day";
+      } else {
+        serviceSelect.value = names[0];
+        state.serviceName = names[0];
+      }
+    }
+
+    function renderBottomTables(payload) {
+      var mods = getWholePeriodModifierWise(payload);
+      var dishes = getWholePeriodDishWise(payload);
+
+      if (!mods.length) {
+        clearTable(modifierWiseTbody, 2, "No data");
+      } else {
+        modifierWiseTbody.innerHTML = mods.map(function(r){
+          var name = (r && (r.name || r.display_name)) || "Unknown";
+          var cnt = safeNum(r && r.count);
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(name) + "</td>" +
+              '<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(cnt))) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      if (!dishes.length) {
+        clearTable(dishWiseTbody, 2, "No data");
+      } else {
+        dishWiseTbody.innerHTML = dishes.map(function(r){
+          var dish = (r && (r.dish || r.name)) || "Unknown";
+          var cnt = safeNum(r && r.count);
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(dish) + "</td>" +
+              '<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(cnt))) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+    }
+
+    function buildTopTable(payload) {
+      var intervalBlock = getIntervalBlock(payload, state.intervalKey);
+      if (!intervalBlock) {
+        clearTable(bucketsTbody, 10, "No interval data");
+        return;
+      }
+
+      var serviceName = state.serviceName || "Whole Day";
+
+      setTimeColLabel(timeColLabel, state.intervalKey);
+
+      var combinedSvc = getService(intervalBlock.combined, serviceName);
+      var combinedSbd = getSeriesByDate(combinedSvc) || {};
+
+      var dateKeys = collectDatesUnion(intervalBlock, serviceName);
+      if (!dateKeys.length) {
+        clearTable(bucketsTbody, 10, "No data for this range");
+        return;
+      }
+
+      var isDaily = (state.intervalKey === "daily");
+      var rows = [];
+
+      if (isDaily) {
+        dateKeys.forEach(function(dateKey){
+          var cols = [];
+          cols.push("<td>" + escapeHtml(dateKey) + "</td>");
+
+          var combinedVal = readCell(combinedSbd, dateKey, "TOTAL");
+          cols.push('<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(safeNum(combinedVal)))) + "</td>");
+
+          var rmap = intervalBlock.restaurants || {};
+          REST_NAMES.forEach(function(restName){
+            var rb = rmap[restName];
+            var sbdR = getSeriesByDate(getService(rb, serviceName));
+            var v = readCell(sbdR, dateKey, "TOTAL");
+            cols.push('<td class="text-right">' + escapeHtml(String(Math.round(safeNum(v)))) + "</td>");
+          });
+
+          rows.push("<tr>" + cols.join("") + "</tr>");
+        });
+
+        bucketsTbody.innerHTML = rows.join("");
+        return;
+      }
+
+      dateKeys.forEach(function(dateKey){
+        var times = collectAllTimes(intervalBlock, serviceName, dateKey);
+        if (!times.length) return;
+
+        rows.push(
+          '<tr class="bg-light">' +
+            '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+          "</tr>"
+        );
+
+        times.forEach(function(t){
+          var cols2 = [];
+          cols2.push("<td>" + escapeHtml(t) + "</td>");
+
+          var combinedVal2 = readCell(combinedSbd, dateKey, t);
+          cols2.push('<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(safeNum(combinedVal2)))) + "</td>");
+
+          var rmap2 = intervalBlock.restaurants || {};
+          REST_NAMES.forEach(function(restName){
+            var rb2 = rmap2[restName];
+            var sbdR2 = getSeriesByDate(getService(rb2, serviceName));
+            var v2 = readCell(sbdR2, dateKey, t);
+            cols2.push('<td class="text-right">' + escapeHtml(String(Math.round(safeNum(v2)))) + "</td>");
+          });
+
+          rows.push("<tr>" + cols2.join("") + "</tr>");
+        });
+      });
+
+      if (!rows.length) clearTable(bucketsTbody, 10, "No data for this range");
+      else bucketsTbody.innerHTML = rows.join("");
+    }
+
+    function updateTotalBadge(payload) {
+      var intervalBlock = getIntervalBlock(payload, state.intervalKey);
+      if (!intervalBlock) {
+        if (totalBadge) totalBadge.textContent = "0";
+        return;
+      }
+      var total = computeTotalForService(intervalBlock, state.serviceName || "Whole Day");
+      if (totalBadge) totalBadge.textContent = String(Math.round(total));
+    }
+
+    function render() {
+      updateRangeNote();
+
+      var payload = state.payload;
+      if (!payload || payload.status !== "success") {
+        clearTable(bucketsTbody, 10, "No data yet — apply filters");
+        clearTable(modifierWiseTbody, 2, "No data yet");
+        clearTable(dishWiseTbody, 2, "No data yet");
+        if (totalBadge) totalBadge.textContent = "0";
+        if (loadingEl) hide(loadingEl);
+        return;
+      }
+
+      hydrateServiceDropdown(payload);
+      buildTopTable(payload);
+      updateTotalBadge(payload);
+      renderBottomTables(payload);
+
+      if (loadingEl) hide(loadingEl);
+    }
+
+    function buildUrl() {
+      var r = state.range;
+
+      // ✅ your HTML uses branch_guid
+      var bgEl = form ? form.querySelector('input[name="branch_guid"]') : null;
+      var branchGuid = (bgEl && bgEl.value) ? bgEl.value : "all";
+
+      var qs = new URLSearchParams();
+      qs.set("branch_guid", branchGuid);
+      qs.set("startdate", r.startYmd);
+      qs.set("enddate", r.endYmd);
+      return API_URL + "?" + qs.toString();
+    }
+
+    function fetchAll() {
+      if (aborter) { try { aborter.abort(); } catch (e) {} }
+      aborter = new AbortController();
+
+      setLoading("Loading…");
+
+      var url = buildUrl();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" }, signal: aborter.signal })
+        .then(function (resp) { if (!resp.ok) throw new Error("HTTP " + resp.status); return resp.json(); })
+        .then(function (payload) { state.payload = payload; saveState(); return payload; });
+    }
+
+    function refresh() {
+      readRangeFromInputs();
+      fetchAll()
+        .then(function () { render(); })
+        .catch(function (err) {
+          console.error("modifier_mix fetch failed:", err);
+          setError("Failed to load");
+          if (loadingEl) hide(loadingEl);
+        });
+    }
+
+    // ----------------------------------------------------------
+    // BINDINGS
+    // ----------------------------------------------------------
+    if (granGroup) {
+      granGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.intervalKey = btn.getAttribute("data-value") || "daily";
+        setButtonGroupActive(granGroup, state.intervalKey);
+        saveState();
+        render(); // no refetch needed
+      });
+      setButtonGroupActive(granGroup, state.intervalKey);
+    }
+
+    if (serviceSelect) {
+      // set initial from state
+      if (state.serviceName) serviceSelect.value = state.serviceName;
+
+      serviceSelect.addEventListener("change", function () {
+        state.serviceName = serviceSelect.value || "Whole Day";
+        saveState();
+        render();
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        refresh();
+      });
+    }
+
+    // INIT
+    applyRangeToInputs();
+    render();   // placeholders
+    refresh();  // fetch
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initModifierMixWidget);
+  } else {
+    initModifierMixWidget();
+  }
+})();
+</script>
+	</body>
+</html>

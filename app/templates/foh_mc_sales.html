@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<main role="main" class="main-content">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div>
+                <h4 class="mb-0">
+                  Server Set Menu Leaderboard
+                  <i class="fa-solid fa-circle-info"
+                     style="font-size: 14px;"
+                     title="Shows covers, revenue, and SPH per server for Set Menu categories. Categories are normalised (e.g. Marcus Choice (BM/CW) -> Marcus' Choice £42, Set Menu (BM) -> Set Menu £42)."></i>
+                </h4>
+                <div class="text-muted small">Leaderboard by service + category, with restaurant switch + date range.</div>
+              </div>
+
+              <form class="form-inline align-items-center server-setmenu-filters-form">
+                <!-- XR Date Range -->
+                <div class="form-group mr-2">
+                  <div class="xr-date-wrapper" data-xr-range>
+                    <div class="xr-trigger border px-2 py-2 bg-light"
+                         role="button"
+                         tabindex="0"
+                         aria-haspopup="dialog"
+                         aria-expanded="false">
+                      <i class="fe fe-calendar fe-16 mx-2"></i>
+                      <span class="xr-label">Select range</span>
+                    </div>
+                    <input type="hidden" class="xr-start-input" name="startdate" autocomplete="off">
+                    <input type="hidden" class="xr-end-input" name="enddate" autocomplete="off">
+                  </div>
+                </div>
+
+                <!-- Restaurant dropdown -->
+                <div class="form-group mr-2">
+                  <select class="form-control form-control-sm server-setmenu-restaurant" name="scope" title="Restaurant">
+                    <option value="combined">All Restaurants (Combined)</option>
+                    <option value="Brother Marcus - Angel">Brother Marcus - Angel</option>
+                    <option value="Brother Marcus - Borough">Brother Marcus - Borough</option>
+                    <option value="Brother Marcus - Canary Wharf">Brother Marcus - Canary Wharf</option>
+                    <option value="Brother Marcus - Covent Garden">Brother Marcus - Covent Garden</option>
+                    <option value="Brother Marcus - Soho">Brother Marcus - Soho</option>
+                    <option value="Brother Marcus - South Ken">Brother Marcus - South Ken</option>
+                    <option value="Brother Marcus - Spitalfields">Brother Marcus - Spitalfields</option>
+                    <option value="Brother Marcus - Victoria">Brother Marcus - Victoria</option>
+                  </select>
+                </div>
+
+                <!-- Service dropdown (hydrated from API) -->
+                <div class="form-group mr-2">
+                  <select class="form-control form-control-sm server-setmenu-service" name="service" title="Service">
+                    <option value="Whole Day">Whole Day</option>
+                  </select>
+                </div>
+
+                <!-- Category dropdown (canonical, can also be hydrated) -->
+                <div class="form-group mr-2">
+                  <select class="form-control form-control-sm server-setmenu-category" name="category" title="Category">
+                    <option value="Marcus' Choice £42">Marcus' Choice £42</option>
+                    <option value="Set Menu £42">Set Menu £42</option>
+                    <option value="Pre-Theatre Set Menu £25">Pre-Theatre Set Menu £25</option>
+                    <option value="Special Set Menu £35">Special Set Menu £35</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-primary mr-2" title="Apply filters">Apply</button>
+
+                <div class="ml-md-2 d-flex align-items-center">
+                  <div class="spinner-border spinner-border-sm text-primary mr-2 server-setmenu-loading d-none"
+                       role="status" aria-label="Loading"></div>
+                  <div class="text-danger small server-setmenu-error d-none">Failed to load</div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Totals -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="text-muted small">
+                Totals (selected service + category):
+                <span class="ml-2">Covers: <span class="font-weight-bold server-setmenu-total-covers">0</span></span>
+                <span class="ml-3">Revenue: <span class="font-weight-bold server-setmenu-total-rev">£0.00</span></span>
+                <span class="ml-3">SPH: <span class="font-weight-bold server-setmenu-total-sph">£0.0000</span></span>
+              </div>
+
+              <div class="text-muted small server-setmenu-range-note"></div>
+            </div>
+
+            <!-- Leaderboard table -->
+            <div class="table-responsive">
+              <table class="table" id="serverSetMenuTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 220px;">Server</th>
+                    <th class="text-right" style="min-width: 90px;">Covers</th>
+                    <th class="text-right" style="min-width: 140px;">Revenue</th>
+                    <th class="text-right" style="min-width: 110px;">SPH</th>
+                  </tr>
+                </thead>
+                <tbody class="server-setmenu-tbody">
+                  <tr>
+                    <td colspan="4" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2">
+              Categories normalised:
+              <span class="font-weight-bold">Marcus Choice (BM/CW)</span> → <span class="font-weight-bold">Marcus' Choice £42</span>,
+              <span class="font-weight-bold">Set Menu (BM)</span> → <span class="font-weight-bold">Set Menu £42</span>.
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  // Change this to your real endpoint for the set-menu service
+  // e.g. "/backend/server_set_menu"
+  var API_URL = "/backend/foh_mc_sales";
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) { var n = Number(x); return Number.isFinite(n) ? n : 0; }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function money(x) { return "£" + safeNum(x).toFixed(2); }
+  function money4(x) { return "£" + safeNum(x).toFixed(4); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function show(el){ if (el) el.classList.remove("d-none"); }
+  function hide(el){ if (el) el.classList.add("d-none"); }
+
+  function clearTable(tbody, colspan, msg) {
+    if (!tbody) return;
+    tbody.innerHTML =
+      '<tr><td colspan="' + colspan + '" class="text-center text-muted py-4">' +
+      escapeHtml(msg || "No data") +
+      "</td></tr>";
+  }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun,1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  // ==========================================================
+  // PAYLOAD ACCESSORS (matches your API shape)
+  // payload.data.combined.services[svc].categories[cat] -> { servers:[...], totals:{...} }
+  // payload.data.restaurants[rest].services[svc].categories[cat] -> same
+  // ==========================================================
+  function getDataRoot(payload) {
+    return payload && payload.data ? payload.data : null;
+  }
+
+  function getScopeBlock(payload, scopeName) {
+    var root = getDataRoot(payload);
+    if (!root) return null;
+    if (scopeName === "combined") return root.combined || null;
+    var rmap = root.restaurants || {};
+    return rmap[scopeName] || null;
+  }
+
+  function getServiceBlock(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function getCategoryBlock(serviceBlock, categoryName) {
+    if (!serviceBlock || !serviceBlock.categories) return null;
+    return serviceBlock.categories[categoryName] || null;
+  }
+
+  function getServiceNamesFromCombined(payload) {
+    var root = getDataRoot(payload);
+    var combined = root && root.combined ? root.combined : null;
+    var svcs = combined && combined.services ? combined.services : null;
+    if (!svcs) return ["Whole Day"];
+
+    var names = Object.keys(svcs).sort();
+    if (names.indexOf("Whole Day") >= 0) {
+      names = ["Whole Day"].concat(names.filter(function(n){ return n !== "Whole Day"; }));
+    }
+    return names.length ? names : ["Whole Day"];
+  }
+
+  function getCategoryNamesFromCombined(payload, serviceName) {
+    var root = getDataRoot(payload);
+    var combined = root && root.combined ? root.combined : null;
+    var svc = combined && combined.services ? combined.services[serviceName] : null;
+    var cats = svc && svc.categories ? svc.categories : null;
+
+    if (!cats) {
+      // fallback: canonical categories from summary if present
+      var summaryCats = payload && payload.summary && Array.isArray(payload.summary.canonical_categories)
+        ? payload.summary.canonical_categories
+        : null;
+      return (summaryCats && summaryCats.length) ? summaryCats.slice() : [];
+    }
+
+    return Object.keys(cats).sort();
+  }
+
+  // ==========================================================
+  // MAIN INIT
+  // ==========================================================
+  function initServerSetMenuLeaderboard() {
+    var tableEl = document.querySelector("#serverSetMenuTable");
+    if (!tableEl) return;
+
+    var rootEl = tableEl.closest(".container-fluid") || document;
+    if (rootEl.__bmServerSetMenuInit) return;
+    rootEl.__bmServerSetMenuInit = true;
+
+    var form = rootEl.querySelector(".server-setmenu-filters-form");
+    var tbody = rootEl.querySelector(".server-setmenu-tbody");
+
+    var xrStartInput = rootEl.querySelector(".server-setmenu-filters-form .xr-start-input");
+    var xrEndInput   = rootEl.querySelector(".server-setmenu-filters-form .xr-end-input");
+
+    var restaurantSelect = rootEl.querySelector(".server-setmenu-restaurant");
+    var serviceSelect    = rootEl.querySelector(".server-setmenu-service");
+    var categorySelect   = rootEl.querySelector(".server-setmenu-category");
+
+    var loadingEl = rootEl.querySelector(".server-setmenu-loading");
+    var errorEl   = rootEl.querySelector(".server-setmenu-error");
+
+    var rangeNote = rootEl.querySelector(".server-setmenu-range-note");
+    var totalCoversEl = rootEl.querySelector(".server-setmenu-total-covers");
+    var totalRevEl    = rootEl.querySelector(".server-setmenu-total-rev");
+    var totalSphEl    = rootEl.querySelector(".server-setmenu-total-sph");
+
+    if (!form || !tbody) return;
+
+    // -----------------------------
+    // STATE
+    // -----------------------------
+    var LS_KEY = "bm_server_setmenu_leaderboard_v1";
+    var state = (function loadState(){
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { return null; }
+    })() || {
+      range: defaultWeekRangeYmd(),
+      scope: "combined",
+      serviceName: "Whole Day",
+      categoryName: "Marcus' Choice £42",
+      payload: null
+    };
+
+    var aborter = null;
+
+    function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function setXRLabel(startYmd, endYmd) {
+      var label = rootEl.querySelector(".server-setmenu-filters-form .xr-label");
+      if (label) label.textContent = startYmd + " → " + endYmd;
+    }
+
+    function applyRangeToInputs() {
+      if (xrStartInput) xrStartInput.value = state.range.startYmd;
+      if (xrEndInput) xrEndInput.value = state.range.endYmd;
+      setXRLabel(state.range.startYmd, state.range.endYmd);
+    }
+
+    function readRangeFromInputs() {
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(xrStartInput && xrStartInput.value) || state.range.startYmd || dflt.startYmd;
+      var endYmd   = toYmdFlexible(xrEndInput && xrEndInput.value) || state.range.endYmd || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(startYmd, endYmd);
+      saveState();
+      return state.range;
+    }
+
+    function setLoading(msg){
+      clearTable(tbody, 4, msg || "Loading…");
+      if (loadingEl) show(loadingEl);
+      if (errorEl) hide(errorEl);
+    }
+
+    function setError(msg){
+      clearTable(tbody, 4, msg || "Fetch failed");
+      if (loadingEl) hide(loadingEl);
+      if (errorEl) { errorEl.textContent = msg || "Failed to load"; show(errorEl); }
+    }
+
+    function hydrateServiceDropdown(payload) {
+      if (!serviceSelect) return;
+
+      var names = getServiceNamesFromCombined(payload);
+      if (!names || !names.length) return;
+
+      var current = state.serviceName || "Whole Day";
+      serviceSelect.innerHTML = names.map(function(n){
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+      }).join("");
+
+      if (names.indexOf(current) >= 0) {
+        serviceSelect.value = current;
+      } else if (names.indexOf("Whole Day") >= 0) {
+        serviceSelect.value = "Whole Day";
+        state.serviceName = "Whole Day";
+      } else {
+        serviceSelect.value = names[0];
+        state.serviceName = names[0];
+      }
+    }
+
+    function hydrateCategoryDropdown(payload) {
+      if (!categorySelect) return;
+
+      var svc = state.serviceName || "Whole Day";
+      var names = getCategoryNamesFromCombined(payload, svc);
+
+      // if the service has no categories, keep whatever is already there
+      if (!names || !names.length) return;
+
+      var current = state.categoryName;
+      categorySelect.innerHTML = names.map(function(n){
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+      }).join("");
+
+      if (names.indexOf(current) >= 0) {
+        categorySelect.value = current;
+      } else {
+        categorySelect.value = names[0];
+        state.categoryName = names[0];
+      }
+    }
+
+    function renderSummary(catBlock) {
+      if (!catBlock || !catBlock.totals) {
+        if (totalCoversEl) totalCoversEl.textContent = "0";
+        if (totalRevEl) totalRevEl.textContent = "£0.00";
+        if (totalSphEl) totalSphEl.textContent = "£0.0000";
+        return;
+      }
+      var t = catBlock.totals;
+      if (totalCoversEl) totalCoversEl.textContent = String(Math.round(safeNum(t.covers)));
+      if (totalRevEl) totalRevEl.textContent = money(t.revenue);
+      if (totalSphEl) totalSphEl.textContent = money4(t.sph);
+    }
+
+    function renderLeaderboard(payload) {
+      if (!payload || payload.status !== "success") {
+        clearTable(tbody, 4, "No data yet — apply filters");
+        renderSummary(null);
+        return;
+      }
+
+      var scopeName = state.scope || "combined";
+      var serviceName = state.serviceName || "Whole Day";
+      var categoryName = state.categoryName || "";
+
+      var scopeBlock = getScopeBlock(payload, scopeName);
+      var serviceBlock = getServiceBlock(scopeBlock, serviceName);
+      var catBlock = getCategoryBlock(serviceBlock, categoryName);
+
+      if (rangeNote) {
+        rangeNote.textContent =
+          escapeHtml(state.range.startYmd) + " → " + escapeHtml(state.range.endYmd) +
+          " • " + (scopeName === "combined" ? "Combined" : escapeHtml(scopeName)) +
+          " • " + escapeHtml(serviceName) +
+          (categoryName ? (" • " + escapeHtml(categoryName)) : "");
+      }
+
+      if (!catBlock || !Array.isArray(catBlock.servers) || !catBlock.servers.length) {
+        clearTable(tbody, 4, "No server data for this selection");
+        renderSummary(catBlock);
+        return;
+      }
+
+      renderSummary(catBlock);
+
+      var rows = catBlock.servers.map(function(r){
+        var name = (r && r.server) ? r.server : "Unknown";
+        var t = (r && r.totals) ? r.totals : {};
+
+        return (
+          "<tr>" +
+            "<td class='font-weight-bold'>" + escapeHtml(name) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(String(Math.round(safeNum(t.covers)))) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(money(t.revenue)) + "</td>" +
+            "<td class='text-right'>" + escapeHtml(money4(t.sph)) + "</td>" +
+          "</tr>"
+        );
+      });
+
+      tbody.innerHTML = rows.join("");
+    }
+
+    function buildUrl() {
+      var r = state.range;
+      // Fetch ONCE with restaurant_guid=all (payload already contains per-restaurant + combined)
+      var qs = new URLSearchParams();
+      qs.set("restaurant_guid", "all");
+      qs.set("startdate", r.startYmd);
+      qs.set("enddate", r.endYmd);
+      return API_URL + "?" + qs.toString();
+    }
+
+    function fetchAll() {
+      if (aborter) { try { aborter.abort(); } catch (e) {} }
+      aborter = new AbortController();
+
+      setLoading("Loading…");
+
+      var url = buildUrl();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" }, signal: aborter.signal })
+        .then(function (resp) { if (!resp.ok) throw new Error("HTTP " + resp.status); return resp.json(); })
+        .then(function (payload) { state.payload = payload; saveState(); return payload; });
+    }
+
+    function render() {
+      var payload = state.payload;
+
+      if (payload && payload.status === "success") {
+        hydrateServiceDropdown(payload);
+        hydrateCategoryDropdown(payload);
+      }
+
+      renderLeaderboard(payload);
+      if (loadingEl) hide(loadingEl);
+      if (errorEl) hide(errorEl);
+    }
+
+    function refresh() {
+      readRangeFromInputs();
+      fetchAll()
+        .then(function () { render(); })
+        .catch(function (err) {
+          console.error("server_set_menu fetch failed:", err);
+          setError("Failed to load");
+        });
+    }
+
+    // ----------------------------------------------------------
+    // BINDINGS
+    // ----------------------------------------------------------
+    if (restaurantSelect) {
+      restaurantSelect.value = state.scope || "combined";
+      restaurantSelect.addEventListener("change", function () {
+        state.scope = restaurantSelect.value || "combined";
+        saveState();
+        render(); // no refetch needed
+      });
+    }
+
+    if (serviceSelect) {
+      serviceSelect.value = state.serviceName || "Whole Day";
+      serviceSelect.addEventListener("change", function () {
+        state.serviceName = serviceSelect.value || "Whole Day";
+        // when service changes, re-hydrate categories for that service
+        saveState();
+        render();
+      });
+    }
+
+    if (categorySelect) {
+      categorySelect.value = state.categoryName || (categorySelect.options[0] ? categorySelect.options[0].value : "");
+      categorySelect.addEventListener("change", function () {
+        state.categoryName = categorySelect.value || "";
+        saveState();
+        render(); // no refetch needed
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        refresh();
+      });
+    }
+
+    // INIT
+    applyRangeToInputs();
+    render();   // placeholders
+    refresh();  // fetch
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initServerSetMenuLeaderboard);
+  } else {
+    initServerSetMenuLeaderboard();
+  }
+})();
+</script>
+
+	</body>
+</html>

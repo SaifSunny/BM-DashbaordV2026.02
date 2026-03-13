@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+			<!-- =========================
+				TOTAL COVERS TABLE (HTML) - DEFAULT STYLES + EXPORT BUTTONS
+				========================= -->
+			<main role="main" class="main-content">
+				<div class="container-fluid">
+					<div class="row justify-content-center">
+						<div class="col-12">
+							<!-- Small table (default theme styles like your datatables example) -->
+							<div class="card shadow">
+								<div class="card-body p-4">
+									<!-- Header row: title + date range + actions -->
+									<div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+										<h4 class="mb-0">
+											Total Covers
+											<i class="fa-solid fa-circle-info covers-info-icon"
+												style="font-size: 14px;"
+												title="Covers by time/date. Switch granularity, service and date range."></i>
+										</h4>
+										<div class="d-flex align-items-center flex-wrap">
+											<!-- Date range (XR) -->
+											<form class="form-inline align-items-center covers-filters-form">
+												<div class="form-group mr-2">
+													<div class="xr-date-wrapper" data-xr-range>
+														<div class="xr-trigger border px-2 py-2 bg-light"
+															role="button"
+															tabindex="0"
+															aria-haspopup="dialog"
+															aria-expanded="false">
+															<i class="fe fe-calendar fe-16 mx-2"></i>
+															<span class="xr-label">Select range</span>
+														</div>
+														<input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+														<input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+													</div>
+												</div>
+												<input type="hidden" name="restaurant_guids" value="all">
+												<button type="submit"
+													class="btn btn-sm btn-primary mr-2"
+													title="Apply filters">
+												Apply
+												</button>
+											</form>
+										</div>
+									</div>
+									<!-- Controls row: service + granularity + total badge -->
+									<div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+										<div class="d-flex align-items-center mb-2 mb-md-0">
+											<label class="small text-muted mb-0 mr-2">Service</label>
+											<select class="form-control form-control-sm covers-service-select" style="min-width: 200px;">
+												<option value="Whole Day" selected>Whole Day</option>
+												<option value="Breakfast">Breakfast</option>
+												<option value="Brunch">Brunch</option>
+												<option value="Lunch">Lunch</option>
+												<option value="Dinner">Dinner</option>
+											</select>
+										</div>
+										<div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-covers-granularity>
+											<button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+											<button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+											<button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+											<button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+										</div>
+										<div class="text-muted small">
+											Total covers:
+											<span class="font-weight-bold covers-total-badge">0</span>
+										</div>
+									</div>
+									<!-- Export buttons (CSV / Excel) -->
+									<div class="d-flex justify-content-end mb-3">
+										<div></div>
+										<div class="btn-group" role="group" aria-label="Export">
+											<button type="button" class="btn btn-sm btn-outline-secondary covers-export-csv" title="Export to CSV">
+											<i class="fe fe-download mr-1"></i> CSV
+											</button>
+											<button type="button" class="btn btn-sm btn-outline-secondary covers-export-xlsx" title="Export to Excel">
+											<i class="fe fe-file-text mr-1"></i> Excel
+											</button>
+										</div>
+									</div>
+									<!-- Table -->
+									<div class="table-responsive">
+										<table class="table datatables" id="coversTable">
+											<thead class="thead-dark">
+												<tr>
+													<th style="min-width: 120px;">
+														<span class="covers-time-col-label">Date</span>
+													</th>
+													<th class="text-right">Combined</th>
+													<th class="text-right">Angel</th>
+													<th class="text-right">Borough</th>
+													<th class="text-right">Canary Wharf</th>
+													<th class="text-right">Covent Garden</th>
+													<th class="text-right">Soho</th>
+													<th class="text-right">South Ken</th>
+													<th class="text-right">Spitalfields</th>
+													<th class="text-right">Victoria</th>
+												</tr>
+											</thead>
+											<tbody class="covers-tbody">
+												<tr>
+													<td colspan="10" class="text-center text-muted py-4">
+														No data yet — apply filters
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+									<!-- Optional: small note for intraday grouping -->
+									<div class="small text-muted mt-2 covers-range-note"></div>
+								</div>
+							</div>
+							<!-- /Small table -->
+						</div>
+					</div>
+				</div>
+			</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+
+
+
+
+	</body>
+</html>

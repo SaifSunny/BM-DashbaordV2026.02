@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+
+<main role="main" class="main-content">
+  <div class="container-fluid">
+
+    <!-- =========================
+         ALLERGY MIX (HTML)
+         ========================= -->
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <!-- TOP TABLE (time buckets + restaurants) -->
+        <div class="card shadow mb-4">
+          <div class="card-body p-4">
+
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div>
+                <h4 class="mb-0">
+                  Allergy Mix
+                  <i class="fa-solid fa-circle-info"
+                     style="font-size: 14px;"
+                     title="Counts of allergy modifiers (OrderModifier.is_allergy=1). Top table shows counts by time bucket, service, and restaurant. Bottom tables show whole-period top allergies and top dishes."></i>
+                </h4>
+                <div class="text-muted small">Service + restaurant breakdown with time buckets.</div>
+              </div>
+
+              <form class="form-inline align-items-center allergy-mix-filters-form">
+                <div class="form-group mr-2">
+                  <div class="xr-date-wrapper" data-xr-range>
+                    <div class="xr-trigger border px-2 py-2 bg-light"
+                         role="button"
+                         tabindex="0"
+                         aria-haspopup="dialog"
+                         aria-expanded="false">
+                      <i class="fe fe-calendar fe-16 mx-2"></i>
+                      <span class="xr-label">Select range</span>
+                    </div>
+                    <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                    <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                  </div>
+                </div>
+
+                <!-- NEW (preferred by route): restaurant_guid.
+                     Back-compat: route also accepts branch_guid, but keep restaurant_guid. -->
+                <input type="hidden" name="restaurant_guid" value="all">
+
+                <button type="submit" class="btn btn-sm btn-primary mr-2" title="Apply filters">Apply</button>
+
+                <div class="ml-md-2 d-flex align-items-center">
+                  <div class="spinner-border spinner-border-sm text-primary mr-2 allergy-mix-loading d-none"
+                       role="status" aria-label="Loading"></div>
+                  <div class="text-danger small allergy-mix-error d-none">Failed to load</div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Controls row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="d-flex align-items-center flex-wrap">
+
+                <label class="small text-muted mb-0 mr-2">Service</label>
+                <select class="form-control form-control-sm allergy-service-select" style="min-width: 220px;">
+                  <option value="Whole Day" selected>Whole Day</option>
+                </select>
+
+              </div>
+
+              <div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-allergy-granularity>
+                <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                <button type="button" class="btn btn-outline-primary" data-value="hourly">Hourly</button>
+                <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+              </div>
+
+              <div class="text-muted small">
+                Total allergies:
+                <span class="font-weight-bold allergy-total-badge">0</span>
+              </div>
+            </div>
+
+            <!-- Top Table -->
+            <div class="table-responsive">
+              <table class="table" id="allergyMixBucketsTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 160px;">
+                      <span class="allergy-time-col-label">Date</span>
+                    </th>
+                    <th class="text-right" style="min-width: 110px;">Combined</th>
+                    <th class="text-right" style="min-width: 110px;">Angel</th>
+                    <th class="text-right" style="min-width: 110px;">Borough</th>
+                    <th class="text-right" style="min-width: 140px;">Canary Wharf</th>
+                    <th class="text-right" style="min-width: 140px;">Covent Garden</th>
+                    <th class="text-right" style="min-width: 110px;">Soho</th>
+                    <th class="text-right" style="min-width: 120px;">South Ken</th>
+                    <th class="text-right" style="min-width: 140px;">Spitalfields</th>
+                    <th class="text-right" style="min-width: 120px;">Victoria</th>
+                  </tr>
+                </thead>
+                <tbody class="allergy-buckets-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">No data yet — apply filters</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="small text-muted mt-2 allergy-range-note"></div>
+
+          </div>
+        </div>
+
+        <!-- BOTTOM: 2 SIDE-BY-SIDE TABLES -->
+        <div class="row">
+
+          <!-- Allergy modifier wise -->
+          <div class="col-12 col-lg-6">
+            <div class="card shadow mb-4">
+              <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h5 class="mb-0">Allergy Type Breakdown</h5>
+                  <span class="text-muted small">Whole period</span>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table" id="allergyModifierWiseTable">
+                    <thead class="thead-light">
+                      <tr>
+                        <th>Allergy</th>
+                        <th class="text-right" style="min-width: 110px;">Count</th>
+                      </tr>
+                    </thead>
+                    <tbody class="allergy-modifierwise-tbody">
+                      <tr>
+                        <td colspan="2" class="text-center text-muted py-4">No data yet</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Dish wise -->
+          <div class="col-12 col-lg-6">
+            <div class="card shadow mb-4">
+              <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h5 class="mb-0">Top Dishes With Allergies</h5>
+                  <span class="text-muted small">Whole period</span>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table" id="allergyDishWiseTable">
+                    <thead class="thead-light">
+                      <tr>
+                        <th>Dish</th>
+                        <th class="text-right" style="min-width: 110px;">Count</th>
+                      </tr>
+                    </thead>
+                    <tbody class="allergy-dishwise-tbody">
+                      <tr>
+                        <td colspan="2" class="text-center text-muted py-4">No data yet</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /row -->
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+
+
+
+
+
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/allergy_mix";
+
+  // UI button value -> intervals key
+  // daily -> "day", hourly -> "60m", 30m -> "30m", 15m -> "15m"
+  var INTERVAL_KEY = {
+    "daily": "day",
+    "hourly": "60m",
+    "30m": "30m",
+    "15m": "15m"
+  };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  var REST_SHORT = {
+    "Brother Marcus - Angel": "Angel",
+    "Brother Marcus - Borough": "Borough",
+    "Brother Marcus - Canary Wharf": "Canary Wharf",
+    "Brother Marcus - Covent Garden": "Covent Garden",
+    "Brother Marcus - Soho": "Soho",
+    "Brother Marcus - South Ken": "South Ken",
+    "Brother Marcus - Spitalfields": "Spitalfields",
+    "Brother Marcus - Victoria": "Victoria"
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) { var n = Number(x); return Number.isFinite(n) ? n : 0; }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function show(el){ if(el) el.classList.remove("d-none"); }
+  function hide(el){ if(el) el.classList.add("d-none"); }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = (b.getAttribute("data-value") === value);
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function clearTable(tbody, colspan, msg) {
+    tbody.innerHTML = '<tr><td colspan="' + colspan + '" class="text-center text-muted py-4">' + escapeHtml(msg || "No data") + "</td></tr>";
+  }
+
+  function sortKeys(obj) {
+    return Object.keys(obj || {}).sort(function(a,b){ return (a < b ? -1 : a > b ? 1 : 0); });
+  }
+
+  // ==========================================================
+  // PAYLOAD ACCESSORS (new structure)
+  // ==========================================================
+  function getIntervalBlock(payload, uiIntervalKey) {
+    if (!payload || !payload.intervals) return null;
+    var k = INTERVAL_KEY[uiIntervalKey] || "day";
+    return payload.intervals[k] || null;
+  }
+
+  function getScope(intervalBlock, scopeName, restName) {
+    if (!intervalBlock) return null;
+    if (scopeName === "combined") return intervalBlock.combined || null;
+    var rmap = intervalBlock.restaurants || {};
+    return rmap[restName] || null;
+  }
+
+  function getService(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function getSeriesByDate(serviceBlock) {
+    return (serviceBlock && serviceBlock.series_by_date) ? serviceBlock.series_by_date : null;
+  }
+
+  function readCell(seriesByDate, dateKey, timeKey) {
+    if (!seriesByDate || !seriesByDate[dateKey]) return null;
+    var dayObj = seriesByDate[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return null;
+    var v = dayObj[timeKey];
+    return (v == null) ? null : safeNum(v);
+  }
+
+  function collectDatesFromCombined(intervalBlock, serviceName) {
+    var combined = intervalBlock && intervalBlock.combined ? intervalBlock.combined : null;
+    var svc = getService(combined, serviceName);
+    var sbd = getSeriesByDate(svc) || {};
+    return sortKeys(sbd);
+  }
+
+  function collectAllTimes(intervalBlock, serviceName, dateKey) {
+    var set = new Set();
+
+    // combined
+    var combined = intervalBlock && intervalBlock.combined ? intervalBlock.combined : null;
+    var sbdC = getSeriesByDate(getService(combined, serviceName));
+    if (sbdC && sbdC[dateKey]) Object.keys(sbdC[dateKey]).forEach(function (t) { set.add(t); });
+
+    // restaurants
+    var rmap = intervalBlock && intervalBlock.restaurants ? intervalBlock.restaurants : {};
+    REST_NAMES.forEach(function (restName) {
+      var rb = rmap[restName];
+      var sbdR = getSeriesByDate(getService(rb, serviceName));
+      if (sbdR && sbdR[dateKey]) Object.keys(sbdR[dateKey]).forEach(function (t) { set.add(t); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  function computeTotalForService(intervalBlock, serviceName) {
+    // Prefer explicit total if backend provides it
+    var combined = intervalBlock && intervalBlock.combined ? intervalBlock.combined : null;
+    var svc = getService(combined, serviceName);
+
+    if (svc && svc.total_allergies != null) return safeNum(svc.total_allergies);
+    if (svc && svc.total_count != null) return safeNum(svc.total_count);
+
+    // else compute from series_by_date
+    var sbd = getSeriesByDate(svc) || {};
+    var total = 0;
+    Object.keys(sbd).forEach(function(d){
+      var dayObj = sbd[d] || {};
+      Object.keys(dayObj).forEach(function(t){
+        total += safeNum(dayObj[t]);
+      });
+    });
+    return total;
+  }
+
+  function getWholePeriodModifierWise(payload) {
+    // new recommended location
+    if (payload && payload.summary && Array.isArray(payload.summary.allergy_modifier_wise)) return payload.summary.allergy_modifier_wise;
+    // back-compat
+    if (payload && Array.isArray(payload.allergy_modifier_wise)) return payload.allergy_modifier_wise;
+    return [];
+  }
+
+  function getWholePeriodDishWise(payload) {
+    // new recommended location
+    if (payload && payload.summary && Array.isArray(payload.summary.allergy_dish_wise)) return payload.summary.allergy_dish_wise;
+    // back-compat
+    if (payload && Array.isArray(payload.allergy_dish_wise)) return payload.allergy_dish_wise;
+    return [];
+  }
+
+  function setTimeColLabel(labelEl, uiIntervalKey) {
+    if (!labelEl) return;
+    labelEl.textContent = (uiIntervalKey === "daily") ? "Date" : "Time";
+  }
+
+  // ==========================================================
+  // MAIN INIT
+  // ==========================================================
+  function initAllergyMixWidget() {
+    var tableEl = document.querySelector("#allergyMixBucketsTable");
+    if (!tableEl) return;
+
+    var rootEl = tableEl.closest(".container-fluid") || document;
+    if (rootEl.__bmAllergyMixInit) return;
+    rootEl.__bmAllergyMixInit = true;
+
+    var form = rootEl.querySelector(".allergy-mix-filters-form");
+    var bucketsTbody = rootEl.querySelector(".allergy-buckets-tbody");
+    var modifierWiseTbody = rootEl.querySelector(".allergy-modifierwise-tbody");
+    var dishWiseTbody = rootEl.querySelector(".allergy-dishwise-tbody");
+
+    var granGroup = rootEl.querySelector("[data-allergy-granularity]");
+    var serviceSelect = rootEl.querySelector(".allergy-service-select");
+    var timeColLabel = rootEl.querySelector(".allergy-time-col-label");
+
+    var totalBadge = rootEl.querySelector(".allergy-total-badge");
+    var rangeNote = rootEl.querySelector(".allergy-range-note");
+    var xrStartInput = rootEl.querySelector(".xr-start-input");
+    var xrEndInput = rootEl.querySelector(".xr-end-input");
+
+    var loadingEl = rootEl.querySelector(".allergy-mix-loading");
+    var errorEl = rootEl.querySelector(".allergy-mix-error");
+
+    if (!bucketsTbody || !modifierWiseTbody || !dishWiseTbody) return;
+
+    // STATE
+    var LS_KEY = "bm_allergy_mix_v2";
+    var state = (function loadState(){
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { return null; }
+    })() || {
+      range: defaultWeekRangeYmd(),
+      intervalKey: "daily",
+      serviceName: "Whole Day",
+      payload: null
+    };
+
+    var aborter = null;
+
+    function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function setXRLabel(startYmd, endYmd) {
+      var label = rootEl.querySelector(".allergy-mix-filters-form .xr-label");
+      if (label) label.textContent = startYmd + " → " + endYmd;
+    }
+
+    function applyRangeToInputs() {
+      if (xrStartInput) xrStartInput.value = state.range.startYmd;
+      if (xrEndInput) xrEndInput.value = state.range.endYmd;
+      setXRLabel(state.range.startYmd, state.range.endYmd);
+    }
+
+    function readRangeFromInputs() {
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(xrStartInput && xrStartInput.value) || state.range.startYmd || dflt.startYmd;
+      var endYmd = toYmdFlexible(xrEndInput && xrEndInput.value) || state.range.endYmd || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(startYmd, endYmd);
+      saveState();
+      return state.range;
+    }
+
+    function setLoading(msg){
+      clearTable(bucketsTbody, 10, msg || "Loading…");
+      if (loadingEl) show(loadingEl);
+      if (errorEl) hide(errorEl);
+    }
+
+    function setError(msg){
+      clearTable(bucketsTbody, 10, msg || "Fetch failed");
+      if (loadingEl) hide(loadingEl);
+      if (errorEl) { errorEl.textContent = msg || "Failed to load"; show(errorEl); }
+    }
+
+    function updateRangeNote() {
+      if (!rangeNote) return;
+      var label =
+        (state.intervalKey === "daily") ? "Daily totals" :
+        (state.intervalKey === "hourly") ? "Hourly buckets" :
+        (state.intervalKey === "30m") ? "30-minute buckets" :
+        "15-minute buckets";
+
+      rangeNote.textContent =
+        label + " for " + state.range.startYmd + " → " + state.range.endYmd + " (Service: " + state.serviceName + ").";
+    }
+
+    function hydrateServiceDropdown(payload) {
+      if (!serviceSelect) return;
+
+      // Keep user selection if possible
+      var current = state.serviceName || (serviceSelect.value || "Whole Day");
+
+      // derive from day interval combined services
+      var dayBlock = getIntervalBlock(payload, "daily");
+      var combined = dayBlock && dayBlock.combined ? dayBlock.combined : null;
+      var services = (combined && combined.services) ? combined.services : null;
+
+      if (!services) return;
+
+      var names = Object.keys(services).sort();
+      if (!names.length) return;
+
+      // rebuild only once per payload fetch
+      serviceSelect.innerHTML = names.map(function(n){
+        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+      }).join("");
+
+      // prefer Whole Day if exists
+      if (names.indexOf(current) >= 0) {
+        serviceSelect.value = current;
+      } else if (names.indexOf("Whole Day") >= 0) {
+        serviceSelect.value = "Whole Day";
+        state.serviceName = "Whole Day";
+      } else {
+        serviceSelect.value = names[0];
+        state.serviceName = names[0];
+      }
+    }
+
+    function renderBottomTables(payload) {
+      var mods = getWholePeriodModifierWise(payload);
+      var dishes = getWholePeriodDishWise(payload);
+
+      if (!mods.length) {
+        clearTable(modifierWiseTbody, 2, "No data");
+      } else {
+        modifierWiseTbody.innerHTML = mods.map(function(r){
+          // accept {name,count} OR {display_name,count}
+          var name = (r && (r.name || r.display_name)) || "Unknown";
+          var cnt = safeNum(r && r.count);
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(name) + "</td>" +
+              '<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(cnt))) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      if (!dishes.length) {
+        clearTable(dishWiseTbody, 2, "No data");
+      } else {
+        dishWiseTbody.innerHTML = dishes.map(function(r){
+          // accept {dish,count} OR {name,count}
+          var dish = (r && (r.dish || r.name)) || "Unknown";
+          var cnt = safeNum(r && r.count);
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(dish) + "</td>" +
+              '<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(cnt))) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+    }
+
+    function buildTopTable(payload) {
+      var intervalBlock = getIntervalBlock(payload, state.intervalKey);
+      if (!intervalBlock) {
+        clearTable(bucketsTbody, 10, "No interval data");
+        return;
+      }
+
+      var serviceName = state.serviceName || "Whole Day";
+
+      // set column label Date vs Time
+      setTimeColLabel(timeColLabel, state.intervalKey);
+
+      var combinedSvc = getService(intervalBlock.combined, serviceName);
+      var combinedSbd = getSeriesByDate(combinedSvc) || {};
+
+      var dateKeys = sortKeys(combinedSbd);
+
+      // If combined has no data, still try to collect from restaurants
+      if (!dateKeys.length) {
+        // try restaurants union
+        var rmap = intervalBlock.restaurants || {};
+        var setDates = new Set();
+        REST_NAMES.forEach(function(rn){
+          var rb = rmap[rn];
+          var sbd = getSeriesByDate(getService(rb, serviceName));
+          if (sbd) Object.keys(sbd).forEach(function(d){ setDates.add(d); });
+        });
+        dateKeys = Array.from(setDates).sort();
+      }
+
+      if (!dateKeys.length) {
+        clearTable(bucketsTbody, 10, "No data for this range");
+        return;
+      }
+
+      var rows = [];
+      var isDaily = (state.intervalKey === "daily");
+
+      if (isDaily) {
+        // for "day" interval, time key is usually "TOTAL"
+        dateKeys.forEach(function(dateKey){
+          var cols = [];
+          cols.push("<td>" + escapeHtml(dateKey) + "</td>");
+
+          // Combined
+          var combinedVal = readCell(combinedSbd, dateKey, "TOTAL");
+          cols.push('<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(safeNum(combinedVal)))) + "</td>");
+
+          // Restaurants
+          var rmap = intervalBlock.restaurants || {};
+          REST_NAMES.forEach(function(restName){
+            var rb = rmap[restName];
+            var sbdR = getSeriesByDate(getService(rb, serviceName));
+            var v = readCell(sbdR, dateKey, "TOTAL");
+            cols.push('<td class="text-right">' + escapeHtml(String(Math.round(safeNum(v)))) + "</td>");
+          });
+
+          rows.push("<tr>" + cols.join("") + "</tr>");
+        });
+
+        bucketsTbody.innerHTML = rows.join("");
+        return;
+      }
+
+      // bucketed intervals: group by date, list times
+      dateKeys.forEach(function(dateKey){
+        var times = collectAllTimes(intervalBlock, serviceName, dateKey);
+        if (!times.length) return;
+
+        rows.push(
+          '<tr class="bg-light">' +
+            '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+          "</tr>"
+        );
+
+        times.forEach(function(t){
+          var cols2 = [];
+          cols2.push("<td>" + escapeHtml(t) + "</td>");
+
+          // Combined
+          var combinedVal2 = readCell(combinedSbd, dateKey, t);
+          cols2.push('<td class="text-right font-weight-bold">' + escapeHtml(String(Math.round(safeNum(combinedVal2)))) + "</td>");
+
+          // Restaurants
+          var rmap2 = intervalBlock.restaurants || {};
+          REST_NAMES.forEach(function(restName){
+            var rb2 = rmap2[restName];
+            var sbdR2 = getSeriesByDate(getService(rb2, serviceName));
+            var v2 = readCell(sbdR2, dateKey, t);
+            cols2.push('<td class="text-right">' + escapeHtml(String(Math.round(safeNum(v2)))) + "</td>");
+          });
+
+          rows.push("<tr>" + cols2.join("") + "</tr>");
+        });
+      });
+
+      if (!rows.length) {
+        clearTable(bucketsTbody, 10, "No data for this range");
+      } else {
+        bucketsTbody.innerHTML = rows.join("");
+      }
+    }
+
+    function updateTotalBadge(payload) {
+      var intervalBlock = getIntervalBlock(payload, state.intervalKey);
+      if (!intervalBlock) {
+        if (totalBadge) totalBadge.textContent = "0";
+        return;
+      }
+      var total = computeTotalForService(intervalBlock, state.serviceName || "Whole Day");
+      if (totalBadge) totalBadge.textContent = String(Math.round(total));
+    }
+
+    function render() {
+      updateRangeNote();
+
+      var payload = state.payload;
+      if (!payload || payload.status !== "success") {
+        clearTable(bucketsTbody, 10, "No data yet — apply filters");
+        clearTable(modifierWiseTbody, 2, "No data yet");
+        clearTable(dishWiseTbody, 2, "No data yet");
+        if (totalBadge) totalBadge.textContent = "0";
+        if (loadingEl) hide(loadingEl);
+        return;
+      }
+
+      hydrateServiceDropdown(payload);
+      buildTopTable(payload);
+      updateTotalBadge(payload);
+      renderBottomTables(payload);
+
+      if (rangeNote) {
+        rangeNote.textContent = "Range: " + escapeHtml(state.range.startYmd) + " → " + escapeHtml(state.range.endYmd) +
+          " (Service: " + escapeHtml(state.serviceName || "Whole Day") + ")";
+      }
+
+      if (loadingEl) hide(loadingEl);
+    }
+
+    function buildUrl() {
+      var r = state.range;
+
+      // take restaurant_guid from hidden input
+      var rgEl = form ? form.querySelector('input[name="restaurant_guid"]') : null;
+      var restaurantGuid = (rgEl && rgEl.value) ? rgEl.value : "all";
+
+      var qs = new URLSearchParams();
+      qs.set("restaurant_guid", restaurantGuid);
+      qs.set("startdate", r.startYmd);
+      qs.set("enddate", r.endYmd);
+      return API_URL + "?" + qs.toString();
+    }
+
+    function fetchAll() {
+      if (aborter) { try { aborter.abort(); } catch (e) {} }
+      aborter = new AbortController();
+
+      setLoading("Loading…");
+
+      var url = buildUrl();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" }, signal: aborter.signal })
+        .then(function (resp) { if (!resp.ok) throw new Error("HTTP " + resp.status); return resp.json(); })
+        .then(function (payload) { state.payload = payload; saveState(); return payload; });
+    }
+
+    function refresh() {
+      readRangeFromInputs();
+      fetchAll()
+        .then(function () { render(); })
+        .catch(function (err) {
+          console.error("allergy_mix fetch failed:", err);
+          setError("Failed to load");
+          if (loadingEl) hide(loadingEl);
+        });
+    }
+
+    // ----------------------------------------------------------
+    // BINDINGS
+    // ----------------------------------------------------------
+    if (granGroup) {
+      granGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.intervalKey = btn.getAttribute("data-value") || "daily";
+        setButtonGroupActive(granGroup, state.intervalKey);
+        saveState();
+        render(); // no refetch needed; uses same payload
+      });
+      setButtonGroupActive(granGroup, state.intervalKey);
+    }
+
+    if (serviceSelect) {
+      serviceSelect.addEventListener("change", function () {
+        state.serviceName = serviceSelect.value || "Whole Day";
+        saveState();
+        render();
+      });
+
+      // initial value
+      if (state.serviceName) serviceSelect.value = state.serviceName;
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        refresh();
+      });
+    }
+
+    // INIT
+    applyRangeToInputs();
+    render();   // placeholders
+    refresh();  // fetch
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAllergyMixWidget);
+  } else {
+    initAllergyMixWidget();
+  }
+})();
+</script>
+	</body>
+</html>

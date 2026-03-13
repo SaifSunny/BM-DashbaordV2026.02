@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+<!-- =========================================================
+     RETURNING CUSTOMER SPEND INSIGHTS (HTML)
+     Works with the JS you already have (class names match)
+     ========================================================= -->
+<main role="main" class="main-content">
+  <div class="container-fluid">
+
+    <!-- Header -->
+
+
+    <!-- Filters -->
+    <div class="card shadow mb-4">
+      <div class="card-body p-3 p-md-4">
+      <div class="row d-flex justify-content-between m-2">
+        <div>
+        <h3 class="mb-1">Returning Customer Spend Insights</h3>
+        <div class="text-muted small">Food vs Drinks spend analysis for returning customers only.</div>
+        </div>
+        <div>
+          <form class="form-inline align-items-center spend-insight-filters-form">
+                  <!-- XR Date range -->
+                  <div class="form-group mr-2">
+                    <div class="xr-date-wrapper" data-xr-range>
+                      <div class="xr-trigger border px-2 py-2 bg-light"
+                           role="button"
+                           tabindex="0"
+                           aria-haspopup="dialog"
+                           aria-expanded="false">
+                        <i class="fe fe-calendar fe-16 mx-2"></i>
+                        <span class="xr-label">Select range</span>
+                      </div>
+                      <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                      <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                    </div>
+                  </div>
+
+          <button type="submit" class="btn btn-sm btn-primary mb-2 mb-md-0">Apply</button>
+
+          <div class="ml-md-auto d-flex align-items-center">
+            <div class="spinner-border spinner-border-sm text-primary mr-2 spend-loading d-none" role="status"></div>
+            <div class="text-danger small spend-error d-none">Failed to load data</div>
+          </div>
+
+              </form>
+      </div>
+      </div>
+
+      </div>
+    </div>
+
+    <!-- Combined KPI Cards -->
+    <div class="row">
+
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow h-100">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small">Returning Customers</div>
+                <div class="h3 mb-0 spend-kpi-returning">0</div>
+              </div>
+              <span class="fe fe-users fe-24 text-muted"></span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="text-muted small">Returning Orders</div>
+                <div class="h5 mb-0 spend-kpi-orders">0</div>
+              </div>
+              <div class="text-right">
+                <div class="text-muted small">Returning Covers</div>
+                <div class="h5 mb-0 spend-kpi-covers">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8 mb-4">
+        <div class="card shadow h-100">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-start justify-content-between flex-wrap">
+              <div>
+                <div class="text-muted small">Total Spend (Returning)</div>
+                <div class="h3 mb-0 spend-kpi-total">£0</div>
+              </div>
+              <div class="text-right mt-2 mt-md-0">
+                <div class="text-muted small">Total SPH</div>
+                <div class="h5 mb-0 spend-kpi-sph-total">£0.0000</div>
+              </div>
+            </div>
+
+            <hr>
+
+            <div class="row">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <div class="text-muted small">Food Spend</div>
+                    <div class="h5 mb-0 spend-kpi-food">£0</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-muted small">Food SPH</div>
+                    <div class="h6 mb-0 spend-kpi-sph-food">£0.0000</div>
+                  </div>
+                </div>
+                <div class="progress mt-2" style="height:8px;">
+                  <div class="progress-bar" role="progressbar" style="width:0%" data-food-share-bar></div>
+                </div>
+                <div class="text-muted small mt-1"><span class="food-share-pct">0%</span> of total</div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <div class="text-muted small">Drinks Spend</div>
+                    <div class="h5 mb-0 spend-kpi-drinks">£0</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-muted small">Drinks SPH</div>
+                    <div class="h6 mb-0 spend-kpi-sph-drinks">£0.0000</div>
+                  </div>
+                </div>
+                <div class="progress mt-2" style="height:8px;">
+                  <div class="progress-bar" role="progressbar" style="width:0%" data-drinks-share-bar></div>
+                </div>
+                <div class="text-muted small mt-1"><span class="drinks-share-pct">0%</span> of total</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card shadow mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start align-items-md-center justify-content-between flex-wrap mb-3">
+          <div>
+            <h4 class="mb-1">Restaurant Leaderboard</h4>
+            <div class="text-muted small">Ranked by Total Spend (returning customers).</div>
+          </div>
+          <div class="mt-2 mt-md-0">
+            <input type="text" class="form-control form-control-sm leaderboard-search" placeholder="Search restaurant…">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="thead-dark">
+              <tr>
+                <th style="width:60px;">#</th>
+                <th>Restaurant</th>
+                <th class="text-right">Customers</th>
+                <th class="text-right">Orders</th>
+                <th class="text-right">Covers</th>
+                <th class="text-right">Food</th>
+                <th class="text-right">Drinks</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">Food SPH</th>
+                <th class="text-right">Drinks SPH</th>
+                <th class="text-right">Total SPH</th>
+              </tr>
+            </thead>
+            <tbody class="leaderboard-tbody">
+              <tr><td colspan="9" class="text-center text-muted">No data</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TOP PURCHASES (TOGGLE: FOOD / DRINKS)
+         Shows ONLY 2 tables at a time: Items + Item Groups
+         Columns: Sold + Spend + SPH
+         ===================================================== -->
+    <div class="card shadow mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start align-items-md-center justify-content-between flex-wrap mb-3">
+          <div>
+            <h4 class="mb-1">Top Purchases (Returning)</h4>
+            <div class="text-muted small">Switch between Food and Drinks.</div>
+          </div>
+
+          <div class="btn-group btn-group-sm mt-2 mt-md-0" role="group" aria-label="Toggle top purchases">
+            <button type="button" class="btn btn-outline-primary top-toggle-btn active" data-top-type="food">Food</button>
+            <button type="button" class="btn btn-outline-primary top-toggle-btn" data-top-type="drinks">Drinks</button>
+          </div>
+        </div>
+
+        <div class="row">
+
+          <!-- LEFT: Top Items -->
+          <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h6 class="mb-0 top-left-title">Top Food Items (by Spend)</h6>
+              <span class="badge badge-light border small text-muted top-left-note">Sold shown if API provides it</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead class="thead-dark">
+                  <tr>
+                    <th>Item</th>
+                    <th class="text-right" style="width:120px;">Spend</th>
+                    <th class="text-right" style="width:110px;">SPH</th>
+                  </tr>
+                </thead>
+                <tbody class="top-items-tbody">
+                  <tr><td colspan="4" class="text-center text-muted">No data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- RIGHT: Top Item Groups -->
+          <div class="col-lg-6">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h6 class="mb-0 top-right-title">Top Food Groups (by Spend)</h6>
+              <span class="badge badge-light border small text-muted top-right-note">SPH = spend / returning covers</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead class="thead-dark">
+                  <tr>
+                    <th>Group</th>
+                    <th class="text-right" style="width:120px;">Spend</th>
+                    <th class="text-right" style="width:110px;">SPH</th>
+                  </tr>
+                </thead>
+                <tbody class="top-groups-tbody">
+                  <tr><td colspan="4" class="text-center text-muted">No data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // CONFIG
+  // ============================================================
+  const API_URL = '/backend/returning_customer_spend_insights';
+
+  // ============================================================
+  // DOM (scoped)
+  // ============================================================
+  const form = document.querySelector('.spend-insight-filters-form');
+  if (!form) return;
+
+  const xrWrap = form.querySelector('.xr-date-wrapper[data-xr-range]');
+  const xrLabel = xrWrap ? xrWrap.querySelector('.xr-label') : null;
+  const startInp = xrWrap ? xrWrap.querySelector('input[name="startDate"].xr-start-input') : null;
+  const endInp   = xrWrap ? xrWrap.querySelector('input[name="endDate"].xr-end-input') : null;
+
+  const spinner = form.querySelector('.spend-loading');
+  const errorEl = form.querySelector('.spend-error');
+
+  const rangeBadge = document.querySelector('.spend-range-badge'); // optional
+
+  // KPIs
+  const kpiReturning   = document.querySelector('.spend-kpi-returning');
+  const kpiOrders      = document.querySelector('.spend-kpi-orders');
+  const kpiCovers      = document.querySelector('.spend-kpi-covers');
+  const kpiTotal       = document.querySelector('.spend-kpi-total');
+  const kpiFood        = document.querySelector('.spend-kpi-food');
+  const kpiDrinks      = document.querySelector('.spend-kpi-drinks');
+  const kpiSphTotal    = document.querySelector('.spend-kpi-sph-total');
+  const kpiSphFood     = document.querySelector('.spend-kpi-sph-food');
+  const kpiSphDrinks   = document.querySelector('.spend-kpi-sph-drinks');
+
+  // Share bars
+  const foodBar = document.querySelector('[data-food-share-bar]');
+  const drinksBar = document.querySelector('[data-drinks-share-bar]');
+  const foodSharePct = document.querySelector('.food-share-pct');
+  const drinksSharePct = document.querySelector('.drinks-share-pct');
+
+  // Leaderboard
+  const leaderboardTbody = document.querySelector('.leaderboard-tbody');
+  const leaderboardSearch = document.querySelector('.leaderboard-search');
+
+  // Top Purchases
+  const topToggleBtns = Array.from(document.querySelectorAll('.top-toggle-btn'));
+  const topItemsTbody = document.querySelector('.top-items-tbody');
+  const topGroupsTbody = document.querySelector('.top-groups-tbody');
+  const topLeftTitle = document.querySelector('.top-left-title');
+  const topRightTitle = document.querySelector('.top-right-title');
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  let lastPayload = null;
+  let currentTopType = 'food';
+  let isLoading = false;
+
+  // ============================================================
+  // HELPERS
+  // ============================================================
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function dateToISO(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function isoToDate(iso) {
+    // iso must be YYYY-MM-DD
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function addDaysIso(iso, days) {
+    const d = isoToDate(iso);
+    if (!d) return '';
+    d.setDate(d.getDate() + Number(days || 0));
+    return dateToISO(d);
+  }
+
+  function toISODateFlexible(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return dateToISO(d);
+    const m1 = s.match(/^(\d{4})[\/\-](\d{2})[\/\-](\d{2})$/);
+    if (m1) return `${m1[1]}-${m1[2]}-${m1[3]}`;
+    return '';
+  }
+
+  function showError(msg) {
+    if (!errorEl) return;
+    if (msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.remove('d-none');
+    } else {
+      errorEl.classList.add('d-none');
+    }
+  }
+
+  function setSpinner(on) {
+    if (!spinner) return;
+    spinner.classList.toggle('d-none', !on);
+  }
+
+  function safeText(el, value) {
+    if (!el) return;
+    el.textContent = (value === undefined || value === null) ? '—' : String(value);
+  }
+
+  function fmtInt(n) {
+    const x = Number(n || 0);
+    return Number.isFinite(x) ? x.toLocaleString('en-GB') : '0';
+  }
+
+  function fmtMoney(n) {
+    const x = Number(n || 0);
+    const v = Number.isFinite(x) ? x : 0;
+    return '£' + v.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtSph(n) {
+    const x = Number(n || 0);
+    const v = Number.isFinite(x) ? x : 0;
+    return '£' + v.toLocaleString('en-GB', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  }
+
+  function pct(part, total) {
+    const p = Number(part || 0);
+    const t = Number(total || 0);
+    if (!t) return 0;
+    return Math.max(0, Math.min(100, (p / t) * 100));
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  function setRangeUI(startIso, endIso) {
+    // UI remains inclusive
+    if (xrLabel) xrLabel.textContent = startIso + ' → ' + endIso;
+    if (startInp) startInp.value = startIso;
+    if (endInp) endInp.value = endIso;
+
+    if (xrWrap) {
+      xrWrap.dataset.start = startIso;
+      xrWrap.dataset.end = endIso;
+    }
+
+    safeText(rangeBadge, `${startIso} - ${endIso}`);
+  }
+
+  function setLoading(on) {
+    isLoading = on;
+    setSpinner(on);
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = on;
+
+    if (on) {
+      if (leaderboardTbody) leaderboardTbody.innerHTML =
+        '<tr><td colspan="11" class="text-center text-muted">Loading…</td></tr>';
+      if (topItemsTbody) topItemsTbody.innerHTML =
+        '<tr><td colspan="3" class="text-center text-muted">Loading…</td></tr>';
+      if (topGroupsTbody) topGroupsTbody.innerHTML =
+        '<tr><td colspan="3" class="text-center text-muted">Loading…</td></tr>';
+    }
+  }
+
+  // ============================================================
+  // XR RANGE READ (robust)
+  // ============================================================
+  function readRangeFromXR() {
+    let s = toISODateFlexible(startInp ? startInp.value : '');
+    let e = toISODateFlexible(endInp ? endInp.value : '');
+
+    if ((!s || !e) && xrWrap) {
+      const ds = xrWrap.getAttribute('data-start') || xrWrap.getAttribute('data-startdate') || xrWrap.dataset.start || xrWrap.dataset.startdate;
+      const de = xrWrap.getAttribute('data-end')   || xrWrap.getAttribute('data-enddate')   || xrWrap.dataset.end   || xrWrap.dataset.enddate;
+      const s2 = toISODateFlexible(ds);
+      const e2 = toISODateFlexible(de);
+      if (s2 && e2) { s = s2; e = e2; }
+    }
+
+    return { startIso: s, endIso: e };
+  }
+
+  // ============================================================
+  // ✅ CORE FIX: inclusive UI -> exclusive API end
+  // ============================================================
+  function normalizeRangeForApi(startIso, endIso) {
+    // Make sure start <= end
+    const sd = isoToDate(startIso);
+    const ed = isoToDate(endIso);
+    if (!sd || !ed) return null;
+
+    let s = startIso;
+    let e = endIso;
+
+    if (sd.getTime() > ed.getTime()) {
+      // swap if user picks backwards
+      s = endIso;
+      e = startIso;
+    }
+
+    // Backend likely expects end exclusive. So send end + 1 day.
+    // This fixes the “single day returns 0” issue.
+    const endExclusive = addDaysIso(e, 1);
+
+    return {
+      uiStart: s,
+      uiEnd: e,
+      apiStart: s,
+      apiEnd: endExclusive
+    };
+  }
+
+  // ============================================================
+  // DEFAULT RANGE: last week Monday -> today (inclusive)
+  // ============================================================
+  function startOfIsoWeek(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = x.getDay(); // 0 Sun, 1 Mon
+    const diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function computeDefaultRange() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const thisMon = startOfIsoWeek(today);
+    const lastMon = new Date(thisMon);
+    lastMon.setDate(lastMon.getDate() - 7);
+    return { startIso: dateToISO(lastMon), endIso: dateToISO(today) };
+  }
+
+  function ensureDefaultRangeOnLoad() {
+    const existing = readRangeFromXR();
+    if (existing.startIso && existing.endIso) {
+      setRangeUI(existing.startIso, existing.endIso);
+      return existing;
+    }
+    const def = computeDefaultRange();
+    setRangeUI(def.startIso, def.endIso);
+    return def;
+  }
+
+  // ============================================================
+  // API URL (cache-buster)
+  // ============================================================
+  function buildUrl(apiStart, apiEnd) {
+    const qs = new URLSearchParams();
+    qs.set('restaurant_guid', 'all');
+    qs.set('startdate', apiStart);
+    qs.set('enddate', apiEnd);         // ✅ end exclusive now
+    qs.set('_ts', String(Date.now()));
+    return API_URL + '?' + qs.toString();
+  }
+
+  // ============================================================
+  // RENDERERS
+  // ============================================================
+  function renderKpis(payload) {
+    const c = payload && payload.combined ? payload.combined : null;
+    if (!c) return;
+
+    safeText(kpiReturning, fmtInt(c.returning_cards_count));
+    safeText(kpiOrders, fmtInt(c.returning_orders_count));
+    safeText(kpiCovers, fmtInt(c.returning_covers));
+
+    const spend = c.spend || {};
+    const sph = c.sph || c.spend_per_head || {};
+
+    safeText(kpiTotal, fmtMoney(spend.total));
+    safeText(kpiFood, fmtMoney(spend.food));
+    safeText(kpiDrinks, fmtMoney(spend.drinks));
+
+    safeText(kpiSphTotal, fmtSph(sph.total));
+    safeText(kpiSphFood, fmtSph(sph.food));
+    safeText(kpiSphDrinks, fmtSph(sph.drinks));
+
+    const foodP = pct(spend.food, spend.total);
+    const drinksP = pct(spend.drinks, spend.total);
+
+    if (foodBar) foodBar.style.width = foodP.toFixed(1) + '%';
+    if (drinksBar) drinksBar.style.width = drinksP.toFixed(1) + '%';
+
+    safeText(foodSharePct, foodP.toFixed(1) + '%');
+    safeText(drinksSharePct, drinksP.toFixed(1) + '%');
+  }
+
+  function normalizeRestaurants(payload) {
+    const map = (payload && payload.restaurants) ? payload.restaurants : {};
+    const out = [];
+
+    Object.keys(map).forEach((name) => {
+      const v = map[name] || {};
+      const spend = v.spend || {};
+      const sph = v.sph || v.spend_per_head || {};
+      out.push({
+        name,
+        returning_cards_count: Number(v.returning_cards_count || 0),
+        returning_orders_count: Number(v.returning_orders_count || 0),
+        returning_covers: Number(v.returning_covers || 0),
+        food: Number(spend.food || 0),
+        drinks: Number(spend.drinks || 0),
+        total: Number(spend.total || 0),
+        sph_food: Number(sph.food || 0),
+        sph_drinks: Number(sph.drinks || 0),
+        sph_total: Number(sph.total || 0),
+      });
+    });
+
+    out.sort((a, b) => b.total - a.total);
+    return out;
+  }
+
+  function renderLeaderboard(payload) {
+    if (!leaderboardTbody) return;
+
+    const rows = normalizeRestaurants(payload);
+    const q = (leaderboardSearch && leaderboardSearch.value ? leaderboardSearch.value : '').trim().toLowerCase();
+    const filtered = q ? rows.filter(r => r.name.toLowerCase().includes(q)) : rows;
+
+    if (!filtered.length) {
+      leaderboardTbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted">No data</td></tr>';
+      return;
+    }
+
+    leaderboardTbody.innerHTML = filtered.map((r, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(r.name)}</td>
+        <td class="text-right">${fmtInt(r.returning_cards_count)}</td>
+        <td class="text-right">${fmtInt(r.returning_orders_count)}</td>
+        <td class="text-right">${fmtInt(r.returning_covers)}</td>
+        <td class="text-right">${fmtMoney(r.food)}</td>
+        <td class="text-right">${fmtMoney(r.drinks)}</td>
+        <td class="text-right font-weight-bold">${fmtMoney(r.total)}</td>
+        <td class="text-right">${fmtSph(r.sph_food)}</td>
+        <td class="text-right">${fmtSph(r.sph_drinks)}</td>
+        <td class="text-right">${fmtSph(r.sph_total)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderTopPurchases(payload, type) {
+    if (!topItemsTbody || !topGroupsTbody) return;
+
+    const combined = payload && payload.combined ? payload.combined : {};
+    const covers = Number(combined.returning_covers || 0);
+
+    const top = combined.top || {};
+    const bucket = top[type] || {};
+
+    if (topLeftTitle) topLeftTitle.textContent = `Top ${type === 'food' ? 'Food' : 'Drinks'} Items (by Spend)`;
+    if (topRightTitle) topRightTitle.textContent = `Top ${type === 'food' ? 'Food' : 'Drinks'} Groups (by Spend)`;
+
+    const items = Array.isArray(bucket.top_displayName_by_spend) ? bucket.top_displayName_by_spend : [];
+    const groups = Array.isArray(bucket.top_itemGroup_by_spend) ? bucket.top_itemGroup_by_spend : [];
+
+    topItemsTbody.innerHTML = items.length ? items.map((it) => {
+      const spend = Number(it.spend || 0);
+      const sph = covers ? (spend / covers) : 0;
+      return `
+        <tr>
+          <td>${escapeHtml(it.name || 'Unknown')}</td>
+          <td class="text-right">${fmtMoney(spend)}</td>
+          <td class="text-right">${fmtSph(sph)}</td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="3" class="text-center text-muted">No data</td></tr>';
+
+    topGroupsTbody.innerHTML = groups.length ? groups.map((g) => {
+      const spend = Number(g.spend || 0);
+      const sph = covers ? (spend / covers) : 0;
+      return `
+        <tr>
+          <td>${escapeHtml(g.name || 'Unknown')}</td>
+          <td class="text-right">${fmtMoney(spend)}</td>
+          <td class="text-right">${fmtSph(sph)}</td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="3" class="text-center text-muted">No data</td></tr>';
+  }
+
+  // ============================================================
+  // LOAD
+  // ============================================================
+  async function loadSpendInsights(uiStart, uiEnd) {
+    if (isLoading) return;
+
+    showError(null);
+
+    const norm = normalizeRangeForApi(uiStart, uiEnd);
+    if (!norm) {
+      showError('Please select a valid date range.');
+      return;
+    }
+
+    // Keep UI showing inclusive range user selected
+    setRangeUI(norm.uiStart, norm.uiEnd);
+    setLoading(true);
+
+    try {
+      const url = buildUrl(norm.apiStart, norm.apiEnd);
+
+      const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const payload = await res.json();
+      if (!payload || payload.status !== 'success') {
+        throw new Error((payload && payload.message) ? payload.message : 'API returned error');
+      }
+
+      lastPayload = payload;
+
+      renderKpis(payload);
+      renderLeaderboard(payload);
+      renderTopPurchases(payload, currentTopType);
+    } catch (err) {
+      console.error('Returning spend insights load failed:', err);
+      showError('Failed to load data');
+
+      if (leaderboardTbody) leaderboardTbody.innerHTML =
+        '<tr><td colspan="11" class="text-center text-danger">Failed to load</td></tr>';
+      if (topItemsTbody) topItemsTbody.innerHTML =
+        '<tr><td colspan="3" class="text-center text-danger">Failed to load</td></tr>';
+      if (topGroupsTbody) topGroupsTbody.innerHTML =
+        '<tr><td colspan="3" class="text-center text-danger">Failed to load</td></tr>';
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ============================================================
+  // EVENTS
+  // ============================================================
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const r = readRangeFromXR();
+    loadSpendInsights(r.startIso, r.endIso);
+  });
+
+  if (leaderboardSearch) {
+    leaderboardSearch.addEventListener('input', function () {
+      if (lastPayload) renderLeaderboard(lastPayload);
+    });
+  }
+
+  if (topToggleBtns.length) {
+    topToggleBtns.forEach((btn) => {
+      btn.addEventListener('click', function () {
+        topToggleBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTopType = (btn.getAttribute('data-top-type') === 'drinks') ? 'drinks' : 'food';
+        if (lastPayload) renderTopPurchases(lastPayload, currentTopType);
+      });
+    });
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  const def = ensureDefaultRangeOnLoad();
+  loadSpendInsights(def.startIso, def.endIso);
+
+})();
+</script>
+	</body>
+</html>

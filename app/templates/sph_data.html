@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+<main role="main" class="main-content">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <!-- =========================
+             SPEND PER HEAD DATA TABLE
+             ========================= -->
+        <div class="card shadow">
+          <div class="card-body p-4">
+
+            <!-- Header row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Spend Per Head Data
+                <i class="fa-solid fa-circle-info sphinfo-info-icon"
+                   style="font-size: 14px;"
+                   title="SPH and Revenue by date/time. Switch metric, service, granularity and date range."></i>
+              </h4>
+
+              <div class="d-flex align-items-center flex-wrap">
+                <form class="form-inline align-items-center sphinfo-filters-form">
+
+                  <!-- XR Date range -->
+                  <div class="form-group mr-2">
+                    <div class="xr-date-wrapper" data-xr-range>
+                      <div class="xr-trigger border px-2 py-2 bg-light"
+                           role="button"
+                           tabindex="0"
+                           aria-haspopup="dialog"
+                           aria-expanded="false">
+                        <i class="fe fe-calendar fe-16 mx-2"></i>
+                        <span class="xr-label">Select range</span>
+                      </div>
+                      <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                      <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                    </div>
+                  </div>
+
+                  <input type="hidden" name="restaurant_guids" value="all">
+
+                  <button type="submit"
+                          class="btn btn-sm btn-primary mr-2"
+                          title="Apply filters">
+                    Apply
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Controls row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+
+              <!-- Service selector -->
+              <div class="d-flex align-items-center mb-2 mb-md-0">
+                <label class="small text-muted mb-0 mr-2">Service</label>
+                <select class="form-control form-control-sm sphinfo-service-select" style="min-width: 200px;">
+                  <option value="Whole Day" selected>Whole Day</option>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Brunch">Brunch</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+              </div>
+
+              <!-- Metric selector -->
+              <div class="d-flex align-items-center mb-2 mb-md-0">
+                <label class="small text-muted mb-0 mr-2">Metric</label>
+                <select class="form-control form-control-sm sphinfo-metric-select" style="min-width: 260px;">
+                  <option value="net_sph" selected>Net SPH (£)</option>
+                  <option value="food_sph">Food SPH (£)</option>
+                  <option value="drinks_sph">Drinks SPH (£)</option>
+                </select>
+              </div>
+
+              <!-- Granularity -->
+              <div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-sphinfo-granularity>
+                <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                <button type="button" class="btn btn-outline-primary" data-value="service">Service</button>
+                <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+              </div>
+
+              <!-- Summary badge -->
+              <div class="text-muted small">
+                Total / Avg:
+                <span class="font-weight-bold sphinfo-total-badge">0</span>
+              </div>
+
+            </div>
+
+            <!-- Export -->
+            <div class="d-flex justify-content-end mb-3">
+              <div class="btn-group" role="group" aria-label="Export">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary sphinfo-export-csv"
+                        title="Export to CSV">
+                  <i class="fe fe-download mr-1"></i> CSV
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary sphinfo-export-xlsx"
+                        title="Export to Excel">
+                  <i class="fe fe-file-text mr-1"></i> Excel
+                </button>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+              <table class="table datatables" id="sphInfoTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 120px;">
+                      <span class="sphinfo-time-col-label">Date</span>
+                    </th>
+                    <th class="text-right">Combined</th>
+                    <th class="text-right">Angel</th>
+                    <th class="text-right">Borough</th>
+                    <th class="text-right">Canary Wharf</th>
+                    <th class="text-right">Covent Garden</th>
+                    <th class="text-right">Soho</th>
+                    <th class="text-right">South Ken</th>
+                    <th class="text-right">Spitalfields</th>
+                    <th class="text-right">Victoria</th>
+                  </tr>
+                </thead>
+
+                <tbody class="sphinfo-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">
+                      No data yet — apply filters
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Note -->
+            <div class="small text-muted mt-2 sphinfo-range-note">
+              SPH metrics are already calculated by the API (e.g., net_sph). Revenue values are in £. “Service” view shows totals/averages per service across the selected date range.
+            </div>
+
+          </div>
+        </div>
+        <!-- /SPEND PER HEAD DATA TABLE -->
+
+      </div>
+    </div>
+  </div>
+</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/spend_per_head";
+
+  // Backend intervals: 15m, 30m, 60m, day
+  var GRANULARITY_TO_INTERVAL = {
+    "15m": "15m",
+    "30m": "30m",
+    "1h": "60m",
+    "daily": "day",
+    "service": "15m" // service view uses totals (15m block has totals in your payload)
+  };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  var REST_LABELS = {
+    "Brother Marcus - Angel": "Angel",
+    "Brother Marcus - Borough": "Borough",
+    "Brother Marcus - Canary Wharf": "Canary Wharf",
+    "Brother Marcus - Covent Garden": "Covent Garden",
+    "Brother Marcus - Soho": "Soho",
+    "Brother Marcus - South Ken": "South Ken",
+    "Brother Marcus - Spitalfields": "Spitalfields",
+    "Brother Marcus - Victoria": "Victoria"
+  };
+
+  var SERVICE_ORDER = ["Whole Day", "Breakfast", "Brunch", "Lunch", "Dinner"];
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function ymd(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function ymdToDate(ymdStr) {
+    var p = (ymdStr || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(ymd(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = b.getAttribute("data-value") === value;
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function setXRLabel(rootEl, startYmd, endYmd) {
+    var label = rootEl.querySelector(".xr-label");
+    if (!label) return;
+    label.textContent = startYmd + " → " + endYmd;
+  }
+
+  function moneyGBP(x) {
+    var n = safeNum(x);
+    return "£" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function intFmt(x) {
+    return String(Math.round(safeNum(x)).toLocaleString());
+  }
+
+  function isNonEmptyObj(o) {
+    return !!o && typeof o === "object" && Object.keys(o).length > 0;
+  }
+
+  // ==========================================================
+  // EXPORT HELPERS (CSV + "Excel" HTML)
+  // ==========================================================
+  function downloadBlob(filename, mime, bytes) {
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+  }
+
+  function csvEscape(val) {
+    var s = String(val == null ? "" : val);
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportToCsv(filename, headers, rows) {
+    var out = [];
+    out.push(headers.map(csvEscape).join(","));
+    rows.forEach(function (r) { out.push(r.map(csvEscape).join(",")); });
+    downloadBlob(filename, "text/csv;charset=utf-8", out.join("\n"));
+  }
+
+  function exportToExcelHtml(filename, headers, rows) {
+    var html = [];
+    html.push("<html><head><meta charset='utf-8'></head><body>");
+    html.push("<table border='1'>");
+    html.push("<thead><tr>");
+    headers.forEach(function (h) { html.push("<th>" + escapeHtml(h) + "</th>"); });
+    html.push("</tr></thead><tbody>");
+    rows.forEach(function (r) {
+      html.push("<tr>");
+      r.forEach(function (cell) { html.push("<td>" + escapeHtml(cell) + "</td>"); });
+      html.push("</tr>");
+    });
+    html.push("</tbody></table></body></html>");
+    downloadBlob(filename, "application/vnd.ms-excel;charset=utf-8", html.join(""));
+  }
+
+  function buildHeaders() {
+    var headers = ["Date/Time", "Combined"];
+    REST_NAMES.forEach(function (r) { headers.push(REST_LABELS[r] || r); });
+    return headers;
+  }
+
+  function buildExportFilename(state, ext) {
+    var g = state.granularityKey;
+    var svc = (state.serviceName || "Whole Day").replace(/\s+/g, "_");
+    var met = (state.metricKey || "net_sph").replace(/\s+/g, "_");
+    return "spend_per_head_" + met + "_" + svc + "_" + g + "_" + state.range.startYmd + "_to_" + state.range.endYmd + "." + ext;
+  }
+
+  // ==========================================================
+  // METRIC LOGIC (✅ FIXED SPH)
+  // ==========================================================
+  function isSphMetric(metricKey) {
+    return metricKey === "net_sph" || metricKey === "food_sph" || metricKey === "drinks_sph";
+  }
+
+  function sphRevenueKey(metricKey) {
+    if (metricKey === "net_sph") return "net_revenue";
+    if (metricKey === "food_sph") return "food_revenue";
+    if (metricKey === "drinks_sph") return "drinks_revenue";
+    return null;
+  }
+
+  function formatCell(metricKey, val) {
+    if (metricKey === "covers") return val ? intFmt(val) : "";
+    // revenue or sph = money
+    return val ? moneyGBP(val) : "";
+  }
+
+  function badgeFormat(metricKey, val) {
+    if (metricKey === "covers") return intFmt(val);
+    return moneyGBP(val);
+  }
+
+  // ==========================================================
+  // DATA ACCESSORS
+  // ==========================================================
+  function getIntervalBlock(resp, granularityKey) {
+    if (!resp || !resp.intervals) return null;
+    var intervalKey = GRANULARITY_TO_INTERVAL[granularityKey] || "15m";
+    return resp.intervals[intervalKey] || null;
+  }
+
+  function getScope(intervalBlock, scopeNameOrNull) {
+    if (!intervalBlock) return null;
+    if (!scopeNameOrNull || scopeNameOrNull === "combined") return intervalBlock.combined || null;
+    return (intervalBlock.restaurants && intervalBlock.restaurants[scopeNameOrNull]) || null;
+  }
+
+  function getService(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    var sb = scopeBlock.services[serviceName];
+    return isNonEmptyObj(sb) ? sb : null; // {} => null
+  }
+
+  function getSeriesByDate(serviceBlock) {
+    if (!serviceBlock || !serviceBlock.series_by_date || typeof serviceBlock.series_by_date !== "object") return null;
+    return serviceBlock.series_by_date;
+  }
+
+  function pickFallbackInterval(resp) {
+    if (!resp || !resp.intervals) return "15m";
+    if (resp.intervals["60m"] && isNonEmptyObj(resp.intervals["60m"])) return "60m";
+    if (resp.intervals["30m"] && isNonEmptyObj(resp.intervals["30m"])) return "30m";
+    if (resp.intervals["15m"] && isNonEmptyObj(resp.intervals["15m"])) return "15m";
+    return "15m";
+  }
+
+  function collectTimesForDate(resp, intervalKey, serviceName, dateKey) {
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) return [];
+
+    var set = new Set();
+    REST_NAMES.forEach(function (r) {
+      var scope = getScope(intervalBlock, r);
+      var svc = getService(scope, serviceName);
+      var sbd = getSeriesByDate(svc);
+      var dayObj = sbd && sbd[dateKey];
+      if (!dayObj || typeof dayObj !== "object") return;
+      Object.keys(dayObj).forEach(function (t) { set.add(t); });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  function readBucketObj(resp, intervalKey, scopeName, serviceName, dateKey, timeKey) {
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) return null;
+
+    var scope = getScope(intervalBlock, scopeName);
+    var svc = getService(scope, serviceName);
+    var sbd = getSeriesByDate(svc);
+    var dayObj = sbd && sbd[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return null;
+
+    var bucket = dayObj[timeKey];
+    return (bucket && typeof bucket === "object") ? bucket : null;
+  }
+
+  // ✅ aggregate bucket into {covers, net_revenue, food_revenue, drinks_revenue}
+  function addBucketAgg(agg, bucket) {
+    if (!bucket) return;
+    agg.covers += safeNum(bucket.covers);
+    agg.net_revenue += safeNum(bucket.net_revenue);
+    agg.food_revenue += safeNum(bucket.food_revenue);
+    agg.drinks_revenue += safeNum(bucket.drinks_revenue);
+  }
+
+  function emptyAgg() {
+    return { covers: 0, net_revenue: 0, food_revenue: 0, drinks_revenue: 0 };
+  }
+
+  // ✅ compute metric from aggregate (this is the core fix)
+  function metricFromAgg(metricKey, agg) {
+    if (metricKey === "covers") return safeNum(agg.covers);
+
+    if (isSphMetric(metricKey)) {
+      var rk = sphRevenueKey(metricKey);
+      var rev = safeNum(agg[rk]);
+      var cov = safeNum(agg.covers);
+      if (cov <= 0) return 0;
+      return rev / cov;
+    }
+
+    // revenue metric
+    return safeNum(agg[metricKey]);
+  }
+
+  // Read totals object and convert into agg (for SPH correctness)
+  function totalsToAgg(totals) {
+    totals = totals || {};
+    return {
+      covers: safeNum(totals.covers),
+      net_revenue: safeNum(totals.net_revenue),
+      food_revenue: safeNum(totals.food_revenue),
+      drinks_revenue: safeNum(totals.drinks_revenue)
+    };
+  }
+
+  function getServiceTotals(scopeBlock, serviceName) {
+    var sb = getService(scopeBlock, serviceName);
+    return (sb && sb.totals && isNonEmptyObj(sb.totals)) ? sb.totals : null;
+  }
+
+  // Sum a whole date from intraday buckets -> returns agg
+  function sumDateAggFromIntraday(resp, intervalKey, scopeName, serviceName, dateKey) {
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) return emptyAgg();
+
+    var scope = getScope(intervalBlock, scopeName);
+    var svc = getService(scope, serviceName);
+    var sbd = getSeriesByDate(svc);
+    var dayObj = sbd && sbd[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return emptyAgg();
+
+    var agg = emptyAgg();
+    Object.keys(dayObj).forEach(function (t) {
+      var b = dayObj[t];
+      if (b && typeof b === "object") addBucketAgg(agg, b);
+    });
+    return agg;
+  }
+
+  // ==========================================================
+  // TABLE BUILDERS
+  // ==========================================================
+  function buildDailyRows(resp, state) {
+    var dates = enumerateDates(state.range.startYmd, state.range.endYmd);
+    if (!dates.length) {
+      return { rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>', exportRows: [], badgeVal: 0 };
+    }
+
+    var fallbackInterval = pickFallbackInterval(resp);
+    var rowsHtml = [];
+    var exportRows = [];
+
+    // Badge:
+    // - covers/revenue -> sum over days
+    // - SPH -> weighted over whole range (rev_total / covers_total)
+    var badgeAgg = emptyAgg();
+
+    dates.forEach(function (d) {
+      // Combined = sum restaurant aggs
+      var combinedAgg = emptyAgg();
+      REST_NAMES.forEach(function (r) {
+        var a = sumDateAggFromIntraday(resp, fallbackInterval, r, state.serviceName, d);
+        combinedAgg.covers += a.covers;
+        combinedAgg.net_revenue += a.net_revenue;
+        combinedAgg.food_revenue += a.food_revenue;
+        combinedAgg.drinks_revenue += a.drinks_revenue;
+      });
+
+      // add to badge range agg
+      badgeAgg.covers += combinedAgg.covers;
+      badgeAgg.net_revenue += combinedAgg.net_revenue;
+      badgeAgg.food_revenue += combinedAgg.food_revenue;
+      badgeAgg.drinks_revenue += combinedAgg.drinks_revenue;
+
+      var combinedVal = metricFromAgg(state.metricKey, combinedAgg);
+
+      var cols = [];
+      cols.push("<td>" + escapeHtml(d) + "</td>");
+      cols.push('<td class="text-right font-weight-bold">' + escapeHtml(formatCell(state.metricKey, combinedVal)) + "</td>");
+
+      var rowArr = [d, combinedVal];
+
+      REST_NAMES.forEach(function (r) {
+        var ra = sumDateAggFromIntraday(resp, fallbackInterval, r, state.serviceName, d);
+        var rv = metricFromAgg(state.metricKey, ra);
+        cols.push('<td class="text-right">' + escapeHtml(formatCell(state.metricKey, rv)) + "</td>");
+        rowArr.push(rv);
+      });
+
+      rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+      exportRows.push(rowArr);
+    });
+
+    // badge value
+    var badgeVal = metricFromAgg(state.metricKey, badgeAgg);
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows, badgeVal: badgeVal };
+  }
+
+  function buildServiceRows(resp, state) {
+    var intervalKey = (resp && resp.intervals && resp.intervals["15m"]) ? "15m" : pickFallbackInterval(resp);
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+
+    if (!intervalBlock) {
+      return { rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>', exportRows: [], badgeVal: 0 };
+    }
+
+    var rowsHtml = [];
+    var exportRows = [];
+
+    SERVICE_ORDER.forEach(function (svcName) {
+      // Combined agg = sum restaurant totals aggs
+      var combinedAgg = emptyAgg();
+
+      REST_NAMES.forEach(function (r) {
+        var scope = getScope(intervalBlock, r);
+        var totals = getServiceTotals(scope, svcName);
+        var a = totalsToAgg(totals);
+        combinedAgg.covers += a.covers;
+        combinedAgg.net_revenue += a.net_revenue;
+        combinedAgg.food_revenue += a.food_revenue;
+        combinedAgg.drinks_revenue += a.drinks_revenue;
+      });
+
+      var combinedVal = metricFromAgg(state.metricKey, combinedAgg);
+
+      var cols = [];
+      cols.push("<td>" + escapeHtml(svcName) + "</td>");
+      cols.push('<td class="text-right font-weight-bold">' + escapeHtml(formatCell(state.metricKey, combinedVal)) + "</td>");
+
+      var rowArr = [svcName, combinedVal];
+
+      REST_NAMES.forEach(function (r) {
+        var scopeR = getScope(intervalBlock, r);
+        var totalsR = getServiceTotals(scopeR, svcName);
+        var aR = totalsToAgg(totalsR);
+        var v = metricFromAgg(state.metricKey, aR);
+        cols.push('<td class="text-right">' + escapeHtml(formatCell(state.metricKey, v)) + "</td>");
+        rowArr.push(v);
+      });
+
+      rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+      exportRows.push(rowArr);
+    });
+
+    // badge = selected service combined totals
+    var badgeAgg = emptyAgg();
+    REST_NAMES.forEach(function (r) {
+      var scopeSel = getScope(intervalBlock, r);
+      var totalsSel = getServiceTotals(scopeSel, state.serviceName);
+      var aSel = totalsToAgg(totalsSel);
+      badgeAgg.covers += aSel.covers;
+      badgeAgg.net_revenue += aSel.net_revenue;
+      badgeAgg.food_revenue += aSel.food_revenue;
+      badgeAgg.drinks_revenue += aSel.drinks_revenue;
+    });
+
+    var badgeVal = metricFromAgg(state.metricKey, badgeAgg);
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows, badgeVal: badgeVal };
+  }
+
+  function buildIntradayRows(resp, state) {
+    var intervalKey = GRANULARITY_TO_INTERVAL[state.granularityKey] || "15m";
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+
+    if (!intervalBlock || !isNonEmptyObj(intervalBlock)) {
+      intervalKey = pickFallbackInterval(resp);
+      intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    }
+
+    var dates = enumerateDates(state.range.startYmd, state.range.endYmd);
+    if (!intervalBlock || !dates.length) {
+      return { rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No interval data</td></tr>', exportRows: [], badgeVal: 0 };
+    }
+
+    var rowsHtml = [];
+    var exportRows = [];
+
+    // Badge for intraday:
+    // - covers/revenue: sum of all buckets in range
+    // - SPH: weighted over all buckets (rev_total / covers_total)
+    var badgeAgg = emptyAgg();
+
+    dates.forEach(function (dateKey) {
+      var times = collectTimesForDate(resp, intervalKey, state.serviceName, dateKey);
+      if (!times.length) return;
+
+      rowsHtml.push(
+        '<tr class="bg-light">' +
+          '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+        "</tr>"
+      );
+
+      times.forEach(function (t) {
+        // combined agg from restaurant buckets
+        var combinedAgg = emptyAgg();
+
+        REST_NAMES.forEach(function (r) {
+          var b = readBucketObj(resp, intervalKey, r, state.serviceName, dateKey, t);
+          addBucketAgg(combinedAgg, b);
+        });
+
+        // contribute to badge range agg
+        badgeAgg.covers += combinedAgg.covers;
+        badgeAgg.net_revenue += combinedAgg.net_revenue;
+        badgeAgg.food_revenue += combinedAgg.food_revenue;
+        badgeAgg.drinks_revenue += combinedAgg.drinks_revenue;
+
+        var combinedVal = metricFromAgg(state.metricKey, combinedAgg);
+
+        var cols = [];
+        cols.push("<td>" + escapeHtml(t) + "</td>");
+        cols.push('<td class="text-right font-weight-bold">' + escapeHtml(formatCell(state.metricKey, combinedVal)) + "</td>");
+
+        var rowArr = [dateKey + " " + t, combinedVal];
+
+        REST_NAMES.forEach(function (r) {
+          var bR = readBucketObj(resp, intervalKey, r, state.serviceName, dateKey, t);
+          var aR = emptyAgg();
+          addBucketAgg(aR, bR);
+          var v = metricFromAgg(state.metricKey, aR);
+          cols.push('<td class="text-right">' + escapeHtml(formatCell(state.metricKey, v)) + "</td>");
+          rowArr.push(v);
+        });
+
+        rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+        exportRows.push(rowArr);
+      });
+    });
+
+    if (!rowsHtml.length) {
+      // fallback: show combined totals if available (range summary)
+      var cTotals = intervalBlock.combined && intervalBlock.combined.totals ? intervalBlock.combined.totals : null;
+      if (cTotals) {
+        var agg = totalsToAgg(cTotals);
+        var v0 = metricFromAgg(state.metricKey, agg);
+        var html = '<tr><td>TOTAL</td><td class="text-right font-weight-bold">' + escapeHtml(formatCell(state.metricKey, v0)) + "</td>";
+        var rowArr = ["TOTAL", v0];
+
+        REST_NAMES.forEach(function (r) {
+          var rt = intervalBlock.restaurants && intervalBlock.restaurants[r] && intervalBlock.restaurants[r].totals ? intervalBlock.restaurants[r].totals : null;
+          var aR = totalsToAgg(rt);
+          var rv = metricFromAgg(state.metricKey, aR);
+          html += '<td class="text-right">' + escapeHtml(formatCell(state.metricKey, rv)) + "</td>";
+          rowArr.push(rv);
+        });
+        html += "</tr>";
+        return { rowsHtml: html, exportRows: [rowArr], badgeVal: v0 };
+      }
+
+      return { rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No buckets for selected range</td></tr>', exportRows: [], badgeVal: 0 };
+    }
+
+    var badgeVal = metricFromAgg(state.metricKey, badgeAgg);
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows, badgeVal: badgeVal };
+  }
+
+  // ==========================================================
+  // INIT TABLE (MATCH YOUR HTML)
+  // ==========================================================
+  function initSphInfoTable() {
+    var table = document.querySelector("#sphInfoTable");
+    if (!table) return;
+
+    var rootEl = table.closest(".card") || document;
+    if (rootEl.__sphInfoInit) return;
+    rootEl.__sphInfoInit = true;
+
+    var $form = rootEl.querySelector(".sphinfo-filters-form");
+    var $tbody = rootEl.querySelector(".sphinfo-tbody");
+
+    var $serviceSelect = rootEl.querySelector(".sphinfo-service-select");
+    var $metricSelect = rootEl.querySelector(".sphinfo-metric-select");
+    var $granGroup = rootEl.querySelector("[data-sphinfo-granularity]");
+
+    var $timeLabel = rootEl.querySelector(".sphinfo-time-col-label");
+    var $totalBadge = rootEl.querySelector(".sphinfo-total-badge");
+
+    var $btnCsv = rootEl.querySelector(".sphinfo-export-csv");
+    var $btnXlsx = rootEl.querySelector(".sphinfo-export-xlsx");
+
+    var state = {
+      granularityKey: "daily",
+      serviceName: $serviceSelect ? ($serviceSelect.value || "Whole Day") : "Whole Day",
+      metricKey: $metricSelect ? ($metricSelect.value || "net_sph") : "net_sph",
+      apiResponse: null,
+      range: defaultWeekRangeYmd(),
+      exportRows: [],
+      exportHeaders: buildHeaders()
+    };
+
+    function setTimeColLabel() {
+      if (!$timeLabel) return;
+      if (state.granularityKey === "service") $timeLabel.textContent = "Service";
+      else if (state.granularityKey === "daily") $timeLabel.textContent = "Date";
+      else $timeLabel.textContent = "Time";
+    }
+
+    function readRangeFromXRorDefault() {
+      var startRaw = (rootEl.querySelector(".xr-start-input") && rootEl.querySelector(".xr-start-input").value) || "";
+      var endRaw = (rootEl.querySelector(".xr-end-input") && rootEl.querySelector(".xr-end-input").value) || "";
+
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(startRaw) || dflt.startYmd;
+      var endYmd = toYmdFlexible(endRaw) || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(rootEl, startYmd, endYmd);
+      return state.range;
+    }
+
+    function buildUrl() {
+      var r = readRangeFromXRorDefault();
+      return (
+        API_URL +
+        "?restaurant_guid=all" +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function setLoading() {
+      if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Loading…</td></tr>';
+    }
+
+    function fetchData() {
+      var url = buildUrl();
+      setLoading();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          state.apiResponse = data;
+          return data;
+        });
+    }
+
+    function render() {
+      setTimeColLabel();
+
+      var resp = state.apiResponse;
+      if (!resp || resp.status !== "success") {
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>';
+        if ($totalBadge) $totalBadge.textContent = badgeFormat(state.metricKey, 0);
+        state.exportRows = [];
+        return;
+      }
+
+      var out;
+      if (state.granularityKey === "service") out = buildServiceRows(resp, state);
+      else if (state.granularityKey === "daily") out = buildDailyRows(resp, state);
+      else out = buildIntradayRows(resp, state);
+
+      if ($tbody) $tbody.innerHTML = out.rowsHtml || "";
+      if ($totalBadge) $totalBadge.textContent = badgeFormat(state.metricKey, out.badgeVal || 0);
+
+      state.exportRows = out.exportRows || [];
+      state.exportHeaders = buildHeaders();
+    }
+
+    function bindExports() {
+      if ($btnCsv) {
+        $btnCsv.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToCsv(buildExportFilename(state, "csv"), state.exportHeaders, state.exportRows);
+        });
+      }
+      if ($btnXlsx) {
+        $btnXlsx.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToExcelHtml(buildExportFilename(state, "xls"), state.exportHeaders, state.exportRows);
+        });
+      }
+    }
+
+    if ($granGroup) {
+      $granGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.granularityKey = btn.getAttribute("data-value") || "daily";
+        setButtonGroupActive($granGroup, state.granularityKey);
+        render(); // same payload
+      });
+      setButtonGroupActive($granGroup, state.granularityKey);
+    }
+
+    if ($serviceSelect) {
+      $serviceSelect.addEventListener("change", function () {
+        state.serviceName = $serviceSelect.value || "Whole Day";
+        render();
+      });
+    }
+
+    if ($metricSelect) {
+      $metricSelect.addEventListener("change", function () {
+        state.metricKey = $metricSelect.value || "net_sph";
+        render();
+      });
+    }
+
+    if ($form) {
+      $form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        readRangeFromXRorDefault();
+
+        fetchData()
+          .then(function () { render(); })
+          .catch(function (err) {
+            console.error("Spend per head table fetch failed:", err);
+            if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Fetch failed</td></tr>';
+            if ($totalBadge) $totalBadge.textContent = badgeFormat(state.metricKey, 0);
+            state.exportRows = [];
+          });
+      });
+    }
+
+    bindExports();
+
+    // initial load
+    readRangeFromXRorDefault();
+    fetchData()
+      .then(function () { render(); })
+      .catch(function (err) {
+        console.error("Initial spend per head fetch failed:", err);
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Fetch failed</td></tr>';
+      });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSphInfoTable);
+  else initSphInfoTable();
+
+})();
+</script>
+
+
+	</body>
+</html>

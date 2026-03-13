@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+<main role="main" class="main-content">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12">
+
+        <!-- =========================
+             COVER REVENUE DATA TABLE
+             ========================= -->
+        <div class="card shadow">
+          <div class="card-body p-4">
+
+            <!-- Header row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h4 class="mb-0">
+                Net Revenue Data
+                <i class="fa-solid fa-circle-info coverrev-info-icon"
+                   style="font-size: 14px;"
+                   title="Revenue and SPH (revenue ÷ covers) by date/time. Switch metric, service, granularity and date range."></i>
+              </h4>
+
+              <div class="d-flex align-items-center flex-wrap">
+                <form class="form-inline align-items-center coverrev-filters-form">
+
+                  <!-- XR Date range -->
+                  <div class="form-group mr-2">
+                    <div class="xr-date-wrapper" data-xr-range>
+                      <div class="xr-trigger border px-2 py-2 bg-light"
+                           role="button"
+                           tabindex="0"
+                           aria-haspopup="dialog"
+                           aria-expanded="false">
+                        <i class="fe fe-calendar fe-16 mx-2"></i>
+                        <span class="xr-label">Select range</span>
+                      </div>
+                      <input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+                      <input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+                    </div>
+                  </div>
+
+                  <input type="hidden" name="restaurant_guids" value="all">
+
+                  <button type="submit"
+                          class="btn btn-sm btn-primary mr-2"
+                          title="Apply filters">
+                    Apply
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Controls row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+
+              <!-- Service selector -->
+              <div class="d-flex align-items-center mb-2 mb-md-0">
+                <label class="small text-muted mb-0 mr-2">Service</label>
+                <select class="form-control form-control-sm coverrev-service-select" style="min-width: 200px;">
+                  <option value="Whole Day" selected>Whole Day</option>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Brunch">Brunch</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+              </div>
+
+              <!-- Metric selector -->
+              <div class="d-flex align-items-center mb-2 mb-md-0">
+                <label class="small text-muted mb-0 mr-2">Metric</label>
+                <select class="form-control form-control-sm coverrev-metric-select" style="min-width: 240px;">
+                  <option value="net_revenue" selected>Net Revenue (£)</option>
+                  <option value="food_revenue">Food Revenue (£)</option>
+                  <option value="drinks_revenue">Drinks Revenue (£)</option>
+                </select>
+              </div>
+
+              <!-- Granularity -->
+              <div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-coverrev-granularity>
+                <button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+                <button type="button" class="btn btn-outline-primary" data-value="service">Service</button>
+                <button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+                <button type="button" class="btn btn-outline-primary" data-value="30m">30 min</button>
+                <button type="button" class="btn btn-outline-primary" data-value="15m">15 min</button>
+              </div>
+
+              <!-- Summary badge -->
+              <div class="text-muted small">
+                Total:
+                <span class="font-weight-bold coverrev-total-badge">£0.00</span>
+              </div>
+
+            </div>
+
+            <!-- Export -->
+            <div class="d-flex justify-content-end mb-3">
+              <div class="btn-group" role="group" aria-label="Export">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary coverrev-export-csv"
+                        title="Export to CSV">
+                  <i class="fe fe-download mr-1"></i> CSV
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary coverrev-export-xlsx"
+                        title="Export to Excel">
+                  <i class="fe fe-file-text mr-1"></i> Excel
+                </button>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+              <table class="table datatables" id="coverRevenueTable">
+                <thead class="thead-dark">
+                  <tr>
+                    <th style="min-width: 120px;">
+                      <span class="coverrev-time-col-label">Date</span>
+                    </th>
+                    <th class="text-right">Combined</th>
+                    <th class="text-right">Angel</th>
+                    <th class="text-right">Borough</th>
+                    <th class="text-right">Canary Wharf</th>
+                    <th class="text-right">Covent Garden</th>
+                    <th class="text-right">Soho</th>
+                    <th class="text-right">South Ken</th>
+                    <th class="text-right">Spitalfields</th>
+                    <th class="text-right">Victoria</th>
+                  </tr>
+                </thead>
+
+                <tbody class="coverrev-tbody">
+                  <tr>
+                    <td colspan="10" class="text-center text-muted py-4">
+                      No data yet — apply filters
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Note -->
+            <div class="small text-muted mt-2 coverrev-range-note">
+              Revenue values are shown in £. SPH = Revenue ÷ Covers.
+              "Service" view shows totals per service across the selected date range.
+            </div>
+
+          </div>
+        </div>
+        <!-- /COVER REVENUE DATA TABLE -->
+
+      </div>
+    </div>
+  </div>
+</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  // ✅ This MUST be your JSON backend endpoint (not the page route)
+  var API_URL = "/backend/net_revenue";
+
+  // Your backend intervals are: 15m, 30m, 60m, day
+  // Your UI buttons are: 15m, 30m, 1h, daily, service
+  var GRANULARITY_TO_INTERVAL = {
+    "15m": "15m",
+    "30m": "30m",
+    "1h": "60m",
+    "daily": "day",
+    "service": "day" // derived from day totals
+  };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  var REST_LABELS = {
+    "Brother Marcus - Angel": "Angel",
+    "Brother Marcus - Borough": "Borough",
+    "Brother Marcus - Canary Wharf": "Canary Wharf",
+    "Brother Marcus - Covent Garden": "Covent Garden",
+    "Brother Marcus - Soho": "Soho",
+    "Brother Marcus - South Ken": "South Ken",
+    "Brother Marcus - Spitalfields": "Spitalfields",
+    "Brother Marcus - Victoria": "Victoria"
+  };
+
+  // Service list for service totals view (rows = services)
+  var SERVICE_ORDER = ["Whole Day", "Breakfast", "Brunch", "Lunch", "Dinner"];
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function ymd(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  // Accepts YYYY-MM-DD or ISO (XR picker often stores ISO)
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function ymdToDate(ymdStr) {
+    var p = (ymdStr || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(ymd(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = b.getAttribute("data-value") === value;
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function setXRLabel(rootEl, startYmd, endYmd) {
+    var label = rootEl.querySelector(".xr-label");
+    if (!label) return;
+    label.textContent = startYmd + " → " + endYmd;
+  }
+
+  function moneyGBP(x) {
+    var n = safeNum(x);
+    return "£" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function downloadBlob(filename, mime, bytes) {
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+  }
+
+  function csvEscape(val) {
+    var s = String(val == null ? "" : val);
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportToCsv(filename, headers, rows) {
+    var out = [];
+    out.push(headers.map(csvEscape).join(","));
+    rows.forEach(function (r) { out.push(r.map(csvEscape).join(",")); });
+    downloadBlob(filename, "text/csv;charset=utf-8", out.join("\n"));
+  }
+
+  function exportToExcelHtml(filename, headers, rows) {
+    var html = [];
+    html.push("<html><head><meta charset='utf-8'></head><body>");
+    html.push("<table border='1'>");
+    html.push("<thead><tr>");
+    headers.forEach(function (h) { html.push("<th>" + escapeHtml(h) + "</th>"); });
+    html.push("</tr></thead><tbody>");
+    rows.forEach(function (r) {
+      html.push("<tr>");
+      r.forEach(function (cell) { html.push("<td>" + escapeHtml(cell) + "</td>"); });
+      html.push("</tr>");
+    });
+    html.push("</tbody></table></body></html>");
+    downloadBlob(filename, "application/vnd.ms-excel;charset=utf-8", html.join(""));
+  }
+
+  function buildHeaders() {
+    var headers = ["Date/Time", "Combined"];
+    REST_NAMES.forEach(function (r) { headers.push(REST_LABELS[r] || r); });
+    return headers;
+  }
+
+  function buildExportFilename(state, ext) {
+    var g = state.granularityKey;
+    var svc = (state.serviceName || "Whole Day").replace(/\s+/g, "_");
+    var met = (state.metricKey || "net_revenue").replace(/\s+/g, "_");
+    return "net_revenue_" + met + "_" + svc + "_" + g + "_" + state.range.startYmd + "_to_" + state.range.endYmd + "." + ext;
+  }
+
+  // ==========================================================
+  // DATA ACCESSORS (MATCHES YOUR JSON)
+  // ==========================================================
+  function getIntervalBlock(resp, granularityKey) {
+    if (!resp || !resp.intervals) return null;
+    var intervalKey = GRANULARITY_TO_INTERVAL[granularityKey] || "day";
+    return resp.intervals[intervalKey] || null;
+  }
+
+  function getScope(intervalBlock, scopeNameOrNull) {
+    if (!intervalBlock) return null;
+    if (!scopeNameOrNull || scopeNameOrNull === "combined") return intervalBlock.combined || null;
+    return (intervalBlock.restaurants && intervalBlock.restaurants[scopeNameOrNull]) || null;
+  }
+
+  function getService(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  // In your payload:
+  // serviceBlock.totals[metricKey] -> TOTAL for that service over the requested range (for that interval)
+  function getServiceTotal(serviceBlock, metricKey) {
+    if (!serviceBlock || !serviceBlock.totals) return 0;
+    return safeNum(serviceBlock.totals[metricKey]);
+  }
+
+  // In your payload:
+  // serviceBlock.series_by_date[date][time] = { net_revenue, food_revenue, drinks_revenue }
+  // NOTE: combined series_by_date might be empty. We’ll sum restaurants for combined if needed.
+  function getSeriesByDate(serviceBlock) {
+    if (!serviceBlock || !serviceBlock.series_by_date || typeof serviceBlock.series_by_date !== "object") return null;
+    return serviceBlock.series_by_date;
+  }
+
+  function readBucketMetric(bucketObj, metricKey) {
+    if (!bucketObj || typeof bucketObj !== "object") return 0;
+    return safeNum(bucketObj[metricKey]);
+  }
+
+  // Daily totals (if day interval has series_by_date, it might be {} in your sample)
+  // So for daily view we use: serviceBlock.totals[metricKey] distributed by date is NOT present
+  // => we compute per-date totals by summing buckets from intraday intervals if needed.
+  function sumDateFromIntraday(resp, intervalKey, scopeName, serviceName, metricKey, dateKey) {
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) return 0;
+    var scope = getScope(intervalBlock, scopeName);
+    var svc = getService(scope, serviceName);
+    var sbd = getSeriesByDate(svc);
+    if (!sbd || !sbd[dateKey]) return 0;
+
+    var dayObj = sbd[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return 0;
+
+    var sum = 0;
+    Object.keys(dayObj).forEach(function (t) {
+      sum += readBucketMetric(dayObj[t], metricKey);
+    });
+    return sum;
+  }
+
+  // choose best interval for daily computations:
+  // prefer day if it has per-date values (rare here), else fall back to 60m, 30m, 15m
+  function pickFallbackIntradayInterval(resp) {
+    if (!resp || !resp.intervals) return "15m";
+    if (resp.intervals["60m"]) return "60m";
+    if (resp.intervals["30m"]) return "30m";
+    if (resp.intervals["15m"]) return "15m";
+    return "15m";
+  }
+
+  function collectTimesForDate(resp, intervalKey, serviceName, dateKey) {
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) return [];
+
+    var set = new Set();
+
+    // union across restaurants (since combined may be empty)
+    REST_NAMES.forEach(function (r) {
+      var scope = getScope(intervalBlock, r);
+      var svc = getService(scope, serviceName);
+      var sbd = getSeriesByDate(svc);
+      var dayObj = sbd && sbd[dateKey];
+      if (!dayObj || typeof dayObj !== "object") return;
+      Object.keys(dayObj).forEach(function (t) { set.add(t); });
+    });
+
+    // include combined if present
+    var cscope = getScope(intervalBlock, "combined");
+    var csvc = getService(cscope, serviceName);
+    var csbd = getSeriesByDate(csvc);
+    var cday = csbd && csbd[dateKey];
+    if (cday && typeof cday === "object") {
+      Object.keys(cday).forEach(function (t) { set.add(t); });
+    }
+
+    return Array.from(set).sort();
+  }
+
+  function readBucketFromInterval(resp, intervalKey, scopeName, serviceName, metricKey, dateKey, timeKey) {
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) return 0;
+
+    var scope = getScope(intervalBlock, scopeName);
+    var svc = getService(scope, serviceName);
+    var sbd = getSeriesByDate(svc);
+    var dayObj = sbd && sbd[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return 0;
+
+    return readBucketMetric(dayObj[timeKey], metricKey);
+  }
+
+  // ==========================================================
+  // TABLE BUILDERS
+  // ==========================================================
+  function buildDailyRows(resp, state) {
+    // Daily view should show one row per date in range.
+    // Your "day" interval is empty in the sample, so we compute daily totals from best intraday interval.
+    var dates = enumerateDates(state.range.startYmd, state.range.endYmd);
+    if (!dates.length) {
+      return {
+        rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>',
+        exportRows: [],
+        badgeTotal: 0
+      };
+    }
+
+    var fallbackInterval = pickFallbackIntradayInterval(resp); // 60m/30m/15m
+    var badgeTotal = 0;
+
+    var rowsHtml = [];
+    var exportRows = [];
+
+    dates.forEach(function (d) {
+      // combined: sum all restaurants for this date
+      var combinedVal = 0;
+      REST_NAMES.forEach(function (r) {
+        combinedVal += sumDateFromIntraday(resp, fallbackInterval, r, state.serviceName, state.metricKey, d);
+      });
+
+      badgeTotal += combinedVal;
+
+      var cols = [];
+      cols.push("<td>" + escapeHtml(d) + "</td>");
+      cols.push('<td class="text-right font-weight-bold">' + (combinedVal ? moneyGBP(combinedVal) : "") + "</td>");
+
+      var rowArr = [d, combinedVal];
+
+      REST_NAMES.forEach(function (r) {
+        var v = sumDateFromIntraday(resp, fallbackInterval, r, state.serviceName, state.metricKey, d);
+        cols.push('<td class="text-right">' + (v ? moneyGBP(v) : "") + "</td>");
+        rowArr.push(v);
+      });
+
+      rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+      exportRows.push(rowArr);
+    });
+
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows, badgeTotal: badgeTotal };
+  }
+
+  function buildServiceRows(resp, state) {
+    // Service view: each row = service total over the whole range.
+    // Use "totals" fields (already computed by backend per scope/service).
+    var intervalKey = pickFallbackIntradayInterval(resp); // totals exist on 15m in sample; safe to use selected too
+    // but totals are stored under each interval block. pick one that exists.
+    if (resp && resp.intervals) {
+      if (resp.intervals["15m"]) intervalKey = "15m";
+      else if (resp.intervals["60m"]) intervalKey = "60m";
+      else if (resp.intervals["30m"]) intervalKey = "30m";
+      else intervalKey = "15m";
+    }
+
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    if (!intervalBlock) {
+      return {
+        rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>',
+        exportRows: [],
+        badgeTotal: 0
+      };
+    }
+
+    var badgeTotal = 0;
+    var rowsHtml = [];
+    var exportRows = [];
+
+    SERVICE_ORDER.forEach(function (svcName) {
+      var cols = [];
+      cols.push("<td>" + escapeHtml(svcName) + "</td>");
+
+      // combined service total: sum restaurants (because combined may exist but safe to compute)
+      var combinedVal = 0;
+      REST_NAMES.forEach(function (r) {
+        var scope = getScope(intervalBlock, r);
+        var svc = getService(scope, svcName);
+        combinedVal += getServiceTotal(svc, state.metricKey);
+      });
+
+      if (svcName === "Whole Day") badgeTotal = combinedVal;
+
+      cols.push('<td class="text-right font-weight-bold">' + (combinedVal ? moneyGBP(combinedVal) : "") + "</td>");
+      var rowArr = [svcName, combinedVal];
+
+      REST_NAMES.forEach(function (r) {
+        var scopeR = getScope(intervalBlock, r);
+        var svcR = getService(scopeR, svcName);
+        var v = getServiceTotal(svcR, state.metricKey);
+        cols.push('<td class="text-right">' + (v ? moneyGBP(v) : "") + "</td>");
+        rowArr.push(v);
+      });
+
+      rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+      exportRows.push(rowArr);
+    });
+
+    // If not Whole Day selected (badge should be selected service)
+    if (state.serviceName && state.serviceName !== "Whole Day") {
+      var sel = 0;
+      REST_NAMES.forEach(function (r) {
+        var scopeSel = getScope(intervalBlock, r);
+        var svcSel = getService(scopeSel, state.serviceName);
+        sel += getServiceTotal(svcSel, state.metricKey);
+      });
+      badgeTotal = sel;
+    }
+
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows, badgeTotal: badgeTotal };
+  }
+
+  function buildIntradayRows(resp, state) {
+    // Intraday view (15m/30m/60m): group by date, then time rows.
+    var intervalKey = GRANULARITY_TO_INTERVAL[state.granularityKey] || "15m";
+    var intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+
+    // If selected interval is empty, fall back
+    if (!intervalBlock) {
+      intervalKey = pickFallbackIntradayInterval(resp);
+      intervalBlock = resp && resp.intervals ? resp.intervals[intervalKey] : null;
+    }
+
+    var dates = enumerateDates(state.range.startYmd, state.range.endYmd);
+    if (!intervalBlock || !dates.length) {
+      return {
+        rowsHtml: '<tr><td colspan="10" class="text-center text-muted py-4">No interval data</td></tr>',
+        exportRows: [],
+        badgeTotal: 0
+      };
+    }
+
+    // Badge total: sum selected service totals across restaurants (fast, correct)
+    var badgeTotal = 0;
+    REST_NAMES.forEach(function (r) {
+      var scope = getScope(intervalBlock, r);
+      var svc = getService(scope, state.serviceName);
+      badgeTotal += getServiceTotal(svc, state.metricKey);
+    });
+
+    var rowsHtml = [];
+    var exportRows = [];
+
+    dates.forEach(function (dateKey) {
+      var times = collectTimesForDate(resp, intervalKey, state.serviceName, dateKey);
+      if (!times.length) return;
+
+      rowsHtml.push(
+        '<tr class="bg-light">' +
+          '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+        "</tr>"
+      );
+
+      times.forEach(function (t) {
+        // combined: sum restaurants (because combined series_by_date may be empty)
+        var combinedVal = 0;
+        REST_NAMES.forEach(function (r) {
+          combinedVal += readBucketFromInterval(resp, intervalKey, r, state.serviceName, state.metricKey, dateKey, t);
+        });
+
+        var cols = [];
+        cols.push("<td>" + escapeHtml(t) + "</td>");
+        cols.push('<td class="text-right font-weight-bold">' + (combinedVal ? moneyGBP(combinedVal) : "") + "</td>");
+
+        var rowArr = [dateKey + " " + t, combinedVal];
+
+        REST_NAMES.forEach(function (r) {
+          var v = readBucketFromInterval(resp, intervalKey, r, state.serviceName, state.metricKey, dateKey, t);
+          cols.push('<td class="text-right">' + (v ? moneyGBP(v) : "") + "</td>");
+          rowArr.push(v);
+        });
+
+        rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+        exportRows.push(rowArr);
+      });
+    });
+
+    if (!rowsHtml.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No buckets for selected range</td></tr>');
+    }
+
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows, badgeTotal: badgeTotal };
+  }
+
+  // ==========================================================
+  // INIT TABLE
+  // ==========================================================
+  function initCoverRevenueTable() {
+    var table = document.querySelector("#coverRevenueTable");
+    if (!table) return;
+
+    var rootEl = table.closest(".card") || document;
+    if (rootEl.__coverRevInit) return;
+    rootEl.__coverRevInit = true;
+
+    var $form = rootEl.querySelector(".coverrev-filters-form");
+    var $tbody = rootEl.querySelector(".coverrev-tbody");
+
+    var $serviceSelect = rootEl.querySelector(".coverrev-service-select");
+    var $metricSelect = rootEl.querySelector(".coverrev-metric-select");
+    var $granGroup = rootEl.querySelector("[data-coverrev-granularity]");
+
+    var $timeLabel = rootEl.querySelector(".coverrev-time-col-label");
+    var $totalBadge = rootEl.querySelector(".coverrev-total-badge");
+    var $rangeNote = rootEl.querySelector(".coverrev-range-note");
+
+    var $btnCsv = rootEl.querySelector(".coverrev-export-csv");
+    var $btnXlsx = rootEl.querySelector(".coverrev-export-xlsx");
+
+    var state = {
+      granularityKey: "daily",     // daily/service/1h/30m/15m
+      serviceName: $serviceSelect ? ($serviceSelect.value || "Whole Day") : "Whole Day",
+      metricKey: $metricSelect ? ($metricSelect.value || "net_revenue") : "net_revenue",
+      apiResponse: null,
+      range: defaultWeekRangeYmd(),
+      exportRows: [],
+      exportHeaders: buildHeaders()
+    };
+
+    function setTimeColLabel() {
+      if (!$timeLabel) return;
+      if (state.granularityKey === "service") $timeLabel.textContent = "Service";
+      else if (state.granularityKey === "daily") $timeLabel.textContent = "Date";
+      else $timeLabel.textContent = "Time";
+    }
+
+    function updateRangeNote() {
+      if (!$rangeNote) return;
+      if (state.granularityKey === "service") {
+        $rangeNote.textContent = 'Service view shows totals per service across the selected date range.';
+      } else if (state.granularityKey === "daily") {
+        $rangeNote.textContent = "Revenue values are shown in £. Daily totals are computed from intraday buckets when needed.";
+      } else {
+        $rangeNote.textContent = "Revenue values are shown in £. Buckets are grouped by date for the selected range.";
+      }
+    }
+
+    function readRangeFromXRorDefault() {
+      var startRaw = (rootEl.querySelector(".xr-start-input") && rootEl.querySelector(".xr-start-input").value) || "";
+      var endRaw = (rootEl.querySelector(".xr-end-input") && rootEl.querySelector(".xr-end-input").value) || "";
+
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(startRaw) || dflt.startYmd;
+      var endYmd = toYmdFlexible(endRaw) || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(rootEl, state.range.startYmd, state.range.endYmd);
+      updateRangeNote();
+      return state.range;
+    }
+
+    function buildUrl() {
+      var r = readRangeFromXRorDefault();
+      // keep both param styles to avoid backend mismatch
+      return (
+        API_URL +
+        "?restaurant_guid=all" +
+        "&restaurant_guids=all" +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function setLoading() {
+      if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Loading…</td></tr>';
+    }
+
+    function fetchData() {
+      var url = buildUrl();
+      setLoading();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          state.apiResponse = data;
+          return data;
+        });
+    }
+
+    function render() {
+      setTimeColLabel();
+      updateRangeNote();
+
+      var resp = state.apiResponse;
+      if (!resp || resp.status !== "success") {
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>';
+        if ($totalBadge) $totalBadge.textContent = moneyGBP(0);
+        state.exportRows = [];
+        return;
+      }
+
+      var out;
+      if (state.granularityKey === "service") {
+        out = buildServiceRows(resp, state);
+      } else if (state.granularityKey === "daily") {
+        out = buildDailyRows(resp, state);
+      } else {
+        out = buildIntradayRows(resp, state);
+      }
+
+      if ($tbody) $tbody.innerHTML = out.rowsHtml || "";
+      if ($totalBadge) $totalBadge.textContent = moneyGBP(out.badgeTotal || 0);
+
+      state.exportRows = out.exportRows || [];
+      state.exportHeaders = buildHeaders();
+    }
+
+    function bindExports() {
+      if ($btnCsv) {
+        $btnCsv.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToCsv(buildExportFilename(state, "csv"), state.exportHeaders, state.exportRows);
+        });
+      }
+      if ($btnXlsx) {
+        $btnXlsx.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToExcelHtml(buildExportFilename(state, "xls"), state.exportHeaders, state.exportRows);
+        });
+      }
+    }
+
+    if ($granGroup) {
+      $granGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.granularityKey = btn.getAttribute("data-value") || "daily";
+        setButtonGroupActive($granGroup, state.granularityKey);
+        render(); // no refetch needed (same payload)
+      });
+      setButtonGroupActive($granGroup, state.granularityKey);
+    }
+
+    if ($serviceSelect) {
+      $serviceSelect.addEventListener("change", function () {
+        state.serviceName = $serviceSelect.value || "Whole Day";
+        render();
+      });
+    }
+
+    if ($metricSelect) {
+      $metricSelect.addEventListener("change", function () {
+        state.metricKey = $metricSelect.value || "net_revenue";
+        render();
+      });
+    }
+
+    if ($form) {
+      $form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        readRangeFromXRorDefault();
+
+        fetchData()
+          .then(function () { render(); })
+          .catch(function (err) {
+            console.error("Net revenue table fetch failed:", err);
+            if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Fetch failed</td></tr>';
+            if ($totalBadge) $totalBadge.textContent = moneyGBP(0);
+            state.exportRows = [];
+          });
+      });
+    }
+
+    bindExports();
+
+    // initial load
+    readRangeFromXRorDefault();
+    fetchData()
+      .then(function () { render(); })
+      .catch(function (err) {
+        console.error("Initial net revenue table fetch failed:", err);
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Fetch failed</td></tr>';
+      });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initCoverRevenueTable);
+  else initCoverRevenueTable();
+
+})();
+</script>
+
+
+	</body>
+</html>

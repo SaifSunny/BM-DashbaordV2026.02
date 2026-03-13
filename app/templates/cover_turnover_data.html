@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+	{% include 'components/head.html' %} 
+	<body class="vertical  light  ">
+		<div class="wrapper">
+			{% include 'components/navbar.html' %} 
+			{% include 'components/aside.html' %} 
+			<main role="main" class="main-content">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+				<div class="col-12">
+
+					<!-- =========================
+						TABLE TURNOVER DATA TABLE
+						========================= -->
+					<div class="card shadow">
+					<div class="card-body p-4">
+
+						<!-- Header row -->
+						<div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+						<h4 class="mb-0">
+							Table Turnover Data
+							<i class="fa-solid fa-circle-info turnover-info-icon"
+							style="font-size: 14px;"
+							title="Turnover (covers ÷ capacity), capacity utilisation and fully utilised periods. Switch service, granularity and date range."></i>
+						</h4>
+
+						<div class="d-flex align-items-center flex-wrap">
+							<form class="form-inline align-items-center turnover-filters-form">
+
+							<!-- XR Date range -->
+							<div class="form-group mr-2">
+								<div class="xr-date-wrapper" data-xr-range>
+								<div class="xr-trigger border px-2 py-2 bg-light"
+									role="button"
+									tabindex="0"
+									aria-haspopup="dialog"
+									aria-expanded="false">
+									<i class="fe fe-calendar fe-16 mx-2"></i>
+									<span class="xr-label">Select range</span>
+								</div>
+								<input type="hidden" class="xr-start-input" name="startDate" autocomplete="off">
+								<input type="hidden" class="xr-end-input" name="endDate" autocomplete="off">
+								</div>
+							</div>
+
+							<input type="hidden" name="restaurant_guids" value="all">
+
+							<button type="submit"
+									class="btn btn-sm btn-primary mr-2"
+									title="Apply filters">
+								Apply
+							</button>
+							</form>
+						</div>
+						</div>
+
+						<!-- Controls row -->
+						<div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+
+
+
+						<!-- Metric selector -->
+						<div class="d-flex align-items-center mb-2 mb-md-0">
+							<label class="small text-muted mb-0 mr-2">Metric</label>
+							<select class="form-control form-control-sm turnover-metric-select" style="min-width: 220px;">
+							<option value="turnover_x" selected>Turnover (x)</option>
+							<option value="util_pct">Utilisation (%)</option>
+							</select>
+						</div>
+
+						<!-- Granularity -->
+						<div class="btn-group btn-group-sm mb-2 mb-md-0" role="group" data-turnover-granularity>
+							<button type="button" class="btn btn-outline-primary active" data-value="daily">Daily</button>
+							<button type="button" class="btn btn-outline-primary" data-value="service">Service</button>
+							<button type="button" class="btn btn-outline-primary" data-value="1h">1 hr</button>
+						</div>
+
+						<!-- Summary badge -->
+						<div class="text-muted small">
+							Total Turnover:
+							<span class="font-weight-bold turnover-total-badge">0.00x</span>
+						</div>
+
+						</div>
+
+						<!-- Export -->
+						<div class="d-flex justify-content-end mb-3">
+						<div class="btn-group" role="group" aria-label="Export">
+							<button type="button"
+									class="btn btn-sm btn-outline-secondary turnover-export-csv"
+									title="Export to CSV">
+							<i class="fe fe-download mr-1"></i> CSV
+							</button>
+							<button type="button"
+									class="btn btn-sm btn-outline-secondary turnover-export-xlsx"
+									title="Export to Excel">
+							<i class="fe fe-file-text mr-1"></i> Excel
+							</button>
+						</div>
+						</div>
+
+						<!-- Table -->
+						<div class="table-responsive">
+						<table class="table datatables" id="turnoverTable">
+							<thead class="thead-dark">
+							<tr>
+								<th style="min-width: 120px;">
+								<span class="turnover-time-col-label">Date</span>
+								</th>
+								<th class="text-right">Combined</th>
+								<th class="text-right">Angel</th>
+								<th class="text-right">Borough</th>
+								<th class="text-right">Canary Wharf</th>
+								<th class="text-right">Covent Garden</th>
+								<th class="text-right">Soho</th>
+								<th class="text-right">South Ken</th>
+								<th class="text-right">Spitalfields</th>
+								<th class="text-right">Victoria</th>
+							</tr>
+							</thead>
+
+							<tbody class="turnover-tbody">
+							<tr>
+								<td colspan="10" class="text-center text-muted py-4">
+								No data yet — apply filters
+								</td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+
+						<!-- Note -->
+						<div class="small text-muted mt-2 turnover-range-note">
+						Turnover (x) = Covers ÷ Capacity.
+						Fully utilised count represents number of periods where utilisation ≥ 100%.
+						</div>
+
+					</div>
+					</div>
+					<!-- /TABLE TURNOVER DATA -->
+
+				</div>
+				</div>
+			</div>
+			</main>
+			<!-- main -->
+		</div>
+		<!-- Footer -->
+		{% include 'components/footer.html' %}
+
+		{% include 'components/cover_js.html' %}
+
+        
+
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/cover_turnover"; // ✅ set correct endpoint
+
+  var GRANULARITY_TO_INTERVAL_KEY = {
+    daily: "day",
+    service: "day", // service view uses day interval block
+    "1h": "60m"
+  };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  function exportHeaders(metricKey) {
+    var metricLabel =
+      metricKey === "turnover_x" ? "Turnover (x)" :
+      metricKey === "capacity"   ? "Capacity" :
+      "Utilisation (%)";
+
+    return [
+      "Date/Time",
+      "Combined (" + metricLabel + ")",
+      "Angel",
+      "Borough",
+      "Canary Wharf",
+      "Covent Garden",
+      "Soho",
+      "South Ken",
+      "Spitalfields",
+      "Victoria"
+    ];
+  }
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function ymdToDate(ymdStr) {
+    var p = (ymdStr || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(ymd(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = b.getAttribute("data-value") === value;
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function setXRLabel(rootEl, startYmd, endYmd) {
+    var label = rootEl.querySelector(".xr-label");
+    if (!label) return;
+    label.textContent = startYmd + " → " + endYmd;
+  }
+
+  function downloadBlob(filename, mime, bytes) {
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+  }
+
+  function csvEscape(val) {
+    var s = String(val == null ? "" : val);
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportToCsv(filename, headers, rows) {
+    var out = [];
+    out.push(headers.map(csvEscape).join(","));
+    rows.forEach(function (r) { out.push(r.map(csvEscape).join(",")); });
+    downloadBlob(filename, "text/csv;charset=utf-8", out.join("\n"));
+  }
+
+  function exportToExcelHtml(filename, headers, rows) {
+    var html = [];
+    html.push("<html><head><meta charset='utf-8'></head><body>");
+    html.push("<table border='1'>");
+    html.push("<thead><tr>");
+    headers.forEach(function (h) { html.push("<th>" + escapeHtml(h) + "</th>"); });
+    html.push("</tr></thead><tbody>");
+    rows.forEach(function (r) {
+      html.push("<tr>");
+      r.forEach(function (cell) { html.push("<td>" + escapeHtml(cell) + "</td>"); });
+      html.push("</tr>");
+    });
+    html.push("</tbody></table></body></html>");
+    downloadBlob(filename, "application/vnd.ms-excel;charset=utf-8", html.join(""));
+  }
+
+  // ==========================================================
+  // API SHAPE HELPERS
+  // ==========================================================
+  function getIntervalBlock(resp, intervalKey) {
+    if (!resp || !resp.intervals) return null;
+    return resp.intervals[intervalKey] || null;
+  }
+
+  function getScope(intervalBlock, scopeName) {
+    if (!intervalBlock) return null;
+    if (scopeName === "combined") return intervalBlock.combined || null;
+    var m = intervalBlock.restaurants || {};
+    return m[scopeName] || null;
+  }
+
+  function listServicesFromScope(scope) {
+    if (!scope || !scope.services) return [];
+    return Object.keys(scope.services);
+  }
+
+  function getService(scope, serviceName) {
+    if (!scope || !scope.services) return null;
+    return scope.services[serviceName] || null;
+  }
+
+  function getCapacityFromServiceOrScope(scope, svc) {
+    if (svc && typeof svc.capacity !== "undefined") return safeNum(svc.capacity);
+    if (scope && typeof scope.capacity !== "undefined") return safeNum(scope.capacity);
+    return 0;
+  }
+
+  function readSeriesValue(seriesObj, dateKey, timeKey) {
+    if (!seriesObj) return null;
+    var dayObj = seriesObj[dateKey];
+    if (dayObj == null) return null;
+
+    if (typeof dayObj === "number") return safeNum(dayObj);
+
+    if (dayObj && typeof dayObj === "object") {
+      if (timeKey) {
+        if (typeof dayObj[timeKey] !== "undefined") return safeNum(dayObj[timeKey]);
+        return null;
+      }
+      if (typeof dayObj.TOTAL !== "undefined") return safeNum(dayObj.TOTAL);
+
+      var sum = 0;
+      Object.keys(dayObj).forEach(function (k) {
+        if (k === "TOTAL") return;
+        sum += safeNum(dayObj[k]);
+      });
+      return sum;
+    }
+
+    return null;
+  }
+
+  function collectTimesForDate(intervalBlock, serviceName, dateKey) {
+    var set = new Set();
+    var scopes = ["combined"].concat(REST_NAMES);
+
+    scopes.forEach(function (scopeName) {
+      var scope = getScope(intervalBlock, scopeName === "combined" ? "combined" : scopeName);
+      var svc = getService(scope, serviceName);
+      if (!svc) return;
+
+      var coversSeries = svc.series_by_date_covers || null;
+      var dayObj = coversSeries && coversSeries[dateKey];
+      if (!dayObj || typeof dayObj !== "object") return;
+
+      Object.keys(dayObj).forEach(function (k) {
+        if (k === "TOTAL") return;
+        set.add(k);
+      });
+    });
+
+    return Array.from(set).sort();
+  }
+
+  // ✅ real days_count from backend
+  function getDaysCount(resp, intervalBlock, range) {
+    var dc = safeNum(intervalBlock && intervalBlock.days_count);
+    if (dc > 0) return dc;
+
+    var sdc = safeNum(resp && resp.summary && resp.summary.total_days);
+    if (sdc > 0) return sdc;
+
+    // fallback: date-range length (only if backend didn’t send days_count)
+    var dates = enumerateDates(range.startYmd, range.endYmd);
+    return Math.max(1, dates.length);
+  }
+
+  // ==========================================================
+  // METRIC COMPUTATION (for daily/hourly)
+  // ==========================================================
+  function computeMetricValue(metricKey, scope, serviceName, dateKey, timeKey) {
+    var svc = getService(scope, serviceName);
+    if (!svc) return 0;
+
+    var cap = getCapacityFromServiceOrScope(scope, svc);
+
+    if (metricKey === "capacity") return cap;
+
+    if (metricKey === "covers") {
+      var coversSeries = svc.series_by_date_covers || null;
+      var cv = readSeriesValue(coversSeries, dateKey, timeKey);
+      if (cv != null) return cv;
+      if (!timeKey && typeof svc.total_covers !== "undefined") return safeNum(svc.total_covers);
+      return 0;
+    }
+
+    if (metricKey === "turnover_x") {
+      var series = svc.series_by_date_turnover_x || null;
+      var v = readSeriesValue(series, dateKey, timeKey);
+      if (v != null) return v;
+
+      var covers = computeMetricValue("covers", scope, serviceName, dateKey, timeKey);
+      return cap > 0 ? (covers / cap) : 0;
+    }
+
+    if (metricKey === "util_pct") {
+      var covers2 = computeMetricValue("covers", scope, serviceName, dateKey, timeKey);
+      return cap > 0 ? (covers2 / cap) * 100 : 0;
+    }
+
+    return 0;
+  }
+
+  function formatMetric(metricKey, v) {
+    if (metricKey === "turnover_x") return (Math.round(v * 100) / 100).toFixed(2);
+    if (metricKey === "util_pct")  return (Math.round(v * 10) / 10).toFixed(1);
+    return Math.round(v).toLocaleString();
+  }
+
+  // ==========================================================
+  // BADGE
+  // ==========================================================
+  function badgeText(metricKey, resp, intervalBlock, serviceName, range) {
+    var combinedScope = getScope(intervalBlock, "combined");
+    if (!combinedScope) return metricKey === "turnover_x" ? "0.00x" : (metricKey === "util_pct" ? "0.0%" : "0");
+
+    var svc = getService(combinedScope, serviceName);
+    if (!svc) return metricKey === "turnover_x" ? "0.00x" : (metricKey === "util_pct" ? "0.0%" : "0");
+
+    var cap = getCapacityFromServiceOrScope(combinedScope, svc);
+    var daysCount = getDaysCount(resp, intervalBlock, range);
+
+    if (metricKey === "capacity") return formatMetric(metricKey, cap);
+
+    if (metricKey === "turnover_x") {
+      // ✅ average turnover over days
+      var covers = safeNum(svc.total_covers);
+      var denom = cap * Math.max(1, daysCount);
+      var avgTurn = denom > 0 ? (covers / denom) : 0;
+      return formatMetric("turnover_x", avgTurn) + "x";
+    }
+
+    if (metricKey === "util_pct") {
+      var covers2 = safeNum(svc.total_covers);
+      var denom2 = cap * Math.max(1, daysCount);
+      var pct = denom2 > 0 ? (covers2 / denom2) * 100 : 0;
+      return formatMetric("util_pct", pct) + "%";
+    }
+
+    return "0";
+  }
+
+  // ==========================================================
+  // TABLE BUILDERS
+  // ==========================================================
+  function buildDailyRows(resp, intervalBlock, metricKey, serviceName, range) {
+    var dates = enumerateDates(range.startYmd, range.endYmd);
+    var rowsHtml = [];
+    var exportRows = [];
+
+    if (!dates.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>');
+      return { rowsHtml: rowsHtml.join(""), exportRows: exportRows };
+    }
+
+    dates.forEach(function (dateKey) {
+      var cols = [];
+      cols.push("<td>" + escapeHtml(dateKey) + "</td>");
+
+      var combinedScope = getScope(intervalBlock, "combined");
+      var combinedVal = computeMetricValue(metricKey, combinedScope, serviceName, dateKey, null);
+      cols.push('<td class="text-right font-weight-bold">' + escapeHtml(formatMetric(metricKey, combinedVal)) + "</td>");
+
+      var rowArr = [dateKey, metricKey === "turnover_x" ? Number(formatMetric(metricKey, combinedVal)) : combinedVal];
+
+      REST_NAMES.forEach(function (restName) {
+        var scope = getScope(intervalBlock, restName);
+        var v = computeMetricValue(metricKey, scope, serviceName, dateKey, null);
+        cols.push('<td class="text-right">' + escapeHtml(formatMetric(metricKey, v)) + "</td>");
+        rowArr.push(metricKey === "turnover_x" ? Number(formatMetric(metricKey, v)) : v);
+      });
+
+      rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+      exportRows.push(rowArr);
+    });
+
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows };
+  }
+
+  // ✅ FIXED: BY SERVICE uses days_count + average turnover, not summed totals
+  function buildServiceRows(resp, intervalBlock, metricKey, range) {
+    var combinedScope = getScope(intervalBlock, "combined");
+    var services = listServicesFromScope(combinedScope);
+
+    var preferred = ["Breakfast", "Brunch", "Lunch", "Dinner", "Whole Day"];
+    services.sort(function (a, b) {
+      var ia = preferred.indexOf(a);
+      var ib = preferred.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b);
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+
+    var rowsHtml = [];
+    var exportRows = [];
+
+    var daysCount = getDaysCount(resp, intervalBlock, range);
+
+    if (!services.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No services in response</td></tr>');
+      return { rowsHtml: rowsHtml.join(""), exportRows: exportRows };
+    }
+
+    services.forEach(function (svcName) {
+      var cols = [];
+      cols.push("<td>" + escapeHtml(svcName) + "</td>");
+
+      function serviceMetric(scope, svcName) {
+        var s = getService(scope, svcName);
+        if (!s) return 0;
+
+        var cap = getCapacityFromServiceOrScope(scope, s);
+        var covers = safeNum(s.total_covers);
+
+        if (metricKey === "capacity") return cap;
+
+        // ✅ avg turnover over days
+        if (metricKey === "turnover_x") {
+          var denom = cap * Math.max(1, daysCount);
+          return denom > 0 ? (covers / denom) : 0;
+        }
+
+        // ✅ utilisation %
+        if (metricKey === "util_pct") {
+          var denom2 = cap * Math.max(1, daysCount);
+          return denom2 > 0 ? (covers / denom2) * 100 : 0;
+        }
+
+        return 0;
+      }
+
+      var combinedVal = serviceMetric(combinedScope, svcName);
+      cols.push('<td class="text-right font-weight-bold">' + escapeHtml(formatMetric(metricKey, combinedVal)) + "</td>");
+      var rowArr = [svcName, metricKey === "turnover_x" ? Number(formatMetric(metricKey, combinedVal)) : combinedVal];
+
+      REST_NAMES.forEach(function (restName) {
+        var scope = getScope(intervalBlock, restName);
+        var v = serviceMetric(scope, svcName);
+        cols.push('<td class="text-right">' + escapeHtml(formatMetric(metricKey, v)) + "</td>");
+        rowArr.push(metricKey === "turnover_x" ? Number(formatMetric(metricKey, v)) : v);
+      });
+
+      rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+      exportRows.push(rowArr);
+    });
+
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows };
+  }
+
+  function buildHourlyRows(resp, intervalBlock, metricKey, serviceName, range) {
+    var dates = enumerateDates(range.startYmd, range.endYmd);
+    var rowsHtml = [];
+    var exportRows = [];
+
+    if (!dates.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>');
+      return { rowsHtml: rowsHtml.join(""), exportRows: exportRows };
+    }
+
+    dates.forEach(function (dateKey) {
+      var times = collectTimesForDate(intervalBlock, serviceName, dateKey);
+      if (!times.length) return;
+
+      rowsHtml.push(
+        '<tr class="bg-light">' +
+          '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+        "</tr>"
+      );
+
+      times.forEach(function (t) {
+        var cols = [];
+        cols.push("<td>" + escapeHtml(t) + "</td>");
+
+        var combinedScope = getScope(intervalBlock, "combined");
+        var combinedVal = computeMetricValue(metricKey, combinedScope, serviceName, dateKey, t);
+        cols.push('<td class="text-right font-weight-bold">' + escapeHtml(formatMetric(metricKey, combinedVal)) + "</td>");
+
+        var rowArr = [dateKey + " " + t, metricKey === "turnover_x" ? Number(formatMetric(metricKey, combinedVal)) : combinedVal];
+
+        REST_NAMES.forEach(function (restName) {
+          var scope = getScope(intervalBlock, restName);
+          var v = computeMetricValue(metricKey, scope, serviceName, dateKey, t);
+          cols.push('<td class="text-right">' + escapeHtml(formatMetric(metricKey, v)) + "</td>");
+          rowArr.push(metricKey === "turnover_x" ? Number(formatMetric(metricKey, v)) : v);
+        });
+
+        rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+        exportRows.push(rowArr);
+      });
+    });
+
+    if (!rowsHtml.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No hourly buckets for selected range</td></tr>');
+    }
+
+    return { rowsHtml: rowsHtml.join(""), exportRows: exportRows };
+  }
+
+  // ==========================================================
+  // INIT
+  // ==========================================================
+  function initTurnoverTable() {
+    var table = document.querySelector("#turnoverTable");
+    if (!table) return;
+
+    var rootEl = table.closest(".card") || document;
+    if (rootEl.__turnoverInit) return;
+    rootEl.__turnoverInit = true;
+
+    var $form = rootEl.querySelector(".turnover-filters-form");
+    var $tbody = rootEl.querySelector(".turnover-tbody");
+    var $metricSelect = rootEl.querySelector(".turnover-metric-select");
+    var $granGroup = rootEl.querySelector("[data-turnover-granularity]");
+    var $timeLabel = rootEl.querySelector(".turnover-time-col-label");
+    var $totalBadge = rootEl.querySelector(".turnover-total-badge");
+
+    var $btnCsv = rootEl.querySelector(".turnover-export-csv");
+    var $btnXlsx = rootEl.querySelector(".turnover-export-xlsx");
+
+    var state = {
+      granularity: "daily",
+      metricKey: $metricSelect ? ($metricSelect.value || "turnover_x") : "turnover_x",
+      serviceName: "Whole Day",
+      apiResponse: null,
+      range: defaultWeekRangeYmd(),
+      exportRows: []
+    };
+
+    function setTimeColLabel() {
+      if (!$timeLabel) return;
+      if (state.granularity === "service") $timeLabel.textContent = "Service";
+      else $timeLabel.textContent = (state.granularity === "daily") ? "Date" : "Time";
+    }
+
+    function readRangeFromXRorDefault() {
+      var startRaw = rootEl.querySelector(".xr-start-input")?.value || "";
+      var endRaw = rootEl.querySelector(".xr-end-input")?.value || "";
+
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(startRaw) || dflt.startYmd;
+      var endYmd = toYmdFlexible(endRaw) || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(rootEl, state.range.startYmd, state.range.endYmd);
+      return state.range;
+    }
+
+    function buildUrl() {
+      var r = readRangeFromXRorDefault();
+      return (
+        API_URL +
+        "?restaurant_guid=all" +
+        "&restaurant_guids=all" +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd) +
+        "&startDate=" + encodeURIComponent(r.startYmd) +
+        "&endDate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function setLoading() {
+      if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Loading…</td></tr>';
+    }
+
+    function setErrorRow(title, detail) {
+      if (!$tbody) return;
+      $tbody.innerHTML =
+        '<tr><td colspan="10" class="text-center text-danger py-4">' +
+          '<div class="font-weight-bold mb-2">' + escapeHtml(title) + '</div>' +
+          '<div class="small text-muted" style="white-space:pre-wrap;">' + escapeHtml(detail || "") + '</div>' +
+        '</td></tr>';
+    }
+
+    async function fetchData() {
+      var url = buildUrl();
+      console.log("[Turnover] Fetch URL:", url);
+      setLoading();
+
+      var res;
+      try {
+        res = await fetch(url, {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          credentials: "same-origin"
+        });
+      } catch (e) {
+        console.error("[Turnover] Network error:", e);
+        setErrorRow("Fetch failed (network error)", String(e));
+        throw e;
+      }
+
+      var text = await res.text();
+      console.log("[Turnover] HTTP:", res.status, res.statusText);
+      console.log("[Turnover] Body:", text);
+
+      if (!res.ok) {
+        setErrorRow("Fetch failed (" + res.status + ")", "URL: " + url + "\n\n" + text.slice(0, 2000));
+        throw new Error("HTTP " + res.status);
+      }
+
+      var json;
+      try {
+        json = JSON.parse(text);
+      } catch (e2) {
+        setErrorRow("Fetch failed (invalid JSON)", "URL: " + url + "\n\nResponse:\n" + text.slice(0, 2000));
+        throw e2;
+      }
+
+      state.apiResponse = json;
+      return json;
+    }
+
+    function pickIntervalBlock() {
+      var intervalKey = GRANULARITY_TO_INTERVAL_KEY[state.granularity] || "day";
+      return getIntervalBlock(state.apiResponse, intervalKey);
+    }
+
+    function render() {
+      setTimeColLabel();
+
+      if (!state.apiResponse || state.apiResponse.status !== "success") {
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>';
+        if ($totalBadge) $totalBadge.textContent = (state.metricKey === "turnover_x" ? "0.00x" : (state.metricKey === "util_pct" ? "0.0%" : "0"));
+        state.exportRows = [];
+        return;
+      }
+
+      var intervalBlock = pickIntervalBlock();
+      if (!intervalBlock) {
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No interval data</td></tr>';
+        if ($totalBadge) $totalBadge.textContent = (state.metricKey === "turnover_x" ? "0.00x" : (state.metricKey === "util_pct" ? "0.0%" : "0"));
+        state.exportRows = [];
+        return;
+      }
+
+      var out;
+      if (state.granularity === "daily") {
+        out = buildDailyRows(state.apiResponse, intervalBlock, state.metricKey, state.serviceName, state.range);
+      } else if (state.granularity === "service") {
+        out = buildServiceRows(state.apiResponse, intervalBlock, state.metricKey, state.range);
+      } else {
+        out = buildHourlyRows(state.apiResponse, intervalBlock, state.metricKey, state.serviceName, state.range);
+      }
+
+      if ($tbody) $tbody.innerHTML = out.rowsHtml;
+      state.exportRows = out.exportRows || [];
+
+      if ($totalBadge) {
+        $totalBadge.textContent = badgeText(state.metricKey, state.apiResponse, intervalBlock, state.serviceName, state.range);
+      }
+    }
+
+    function buildExportFilename(ext) {
+      var g = state.granularity;
+      var m = state.metricKey;
+      var svc = (state.serviceName || "Whole Day").replace(/\s+/g, "_");
+      return "table_turnover_" + m + "_" + svc + "_" + g + "_" + state.range.startYmd + "_to_" + state.range.endYmd + "." + ext;
+    }
+
+    function bindExports() {
+      if ($btnCsv) {
+        $btnCsv.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToCsv(buildExportFilename("csv"), exportHeaders(state.metricKey), state.exportRows);
+        });
+      }
+      if ($btnXlsx) {
+        $btnXlsx.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToExcelHtml(buildExportFilename("xls"), exportHeaders(state.metricKey), state.exportRows);
+        });
+      }
+    }
+
+    function bindGranularity() {
+      if (!$granGroup) return;
+      $granGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.granularity = btn.getAttribute("data-value") || "daily";
+        setButtonGroupActive($granGroup, state.granularity);
+        render();
+      });
+      setButtonGroupActive($granGroup, state.granularity);
+    }
+
+    function bindMetric() {
+      if (!$metricSelect) return;
+      $metricSelect.addEventListener("change", function () {
+        state.metricKey = $metricSelect.value || "turnover_x";
+        render();
+      });
+    }
+
+    function bindApply() {
+      if (!$form) return;
+      $form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        readRangeFromXRorDefault();
+        fetchData()
+          .then(function () { render(); })
+          .catch(function (err) {
+            console.error("[Turnover] Fetch failed:", err);
+            if ($totalBadge) $totalBadge.textContent = (state.metricKey === "turnover_x" ? "0.00x" : (state.metricKey === "util_pct" ? "0.0%" : "0"));
+            state.exportRows = [];
+          });
+      });
+    }
+
+    // Init
+    bindExports();
+    bindGranularity();
+    bindMetric();
+    bindApply();
+
+    readRangeFromXRorDefault();
+    fetchData()
+      .then(function () { render(); })
+      .catch(function (err) {
+        console.error("[Turnover] Initial fetch failed:", err);
+      });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTurnoverTable);
+  else initTurnoverTable();
+
+})();
+</script>
+
+	</body>
+</html>

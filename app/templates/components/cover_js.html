@@ -1,0 +1,1606 @@
+<!--Covers widget-->
+<script>
+
+
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var TOTAL_COVERS_API_URL = "/backend/total_covers";
+  var SERVICE_ORDER = ["Whole Day", "Breakfast", "Brunch", "Lunch", "Dinner"];
+  var GRANULARITY_MAP = { "15m": "15m", "30m": "30m", "1h": "60m", "daily": "day" };
+
+  // ✅ TARGETS (Dining + Patio = RED, Patio only = GREEN)
+  var COVERS_TARGETS = {
+    "Brother Marcus - Angel": { dining: 61, patio: 20 },
+    "Brother Marcus - Borough": { dining: 90, patio: 46 },
+    "Brother Marcus - Canary Wharf": { dining: 130, patio: 18 },
+    "Brother Marcus - Covent Garden": { dining: 100, patio: 38 },
+    "Brother Marcus - Soho": { dining: 75, patio: 0 },
+    "Brother Marcus - South Ken": { dining: 38, patio: 0 },
+    "Brother Marcus - Spitalfields": { dining: 78, patio: 50 },
+    "Brother Marcus - Victoria": { dining: 101, patio: 40 },
+    "combined": { dining: 673, patio: 212 }
+  };
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function todayYmd() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function isoToYmd(iso) {
+    if (!iso) return null;
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function ymdToDate(ymd) {
+    var p = String(ymd || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(cur.getFullYear() + "-" + pad2(cur.getMonth() + 1) + "-" + pad2(cur.getDate()));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function uniq(arr) { return Array.from(new Set(arr)); }
+
+  // ✅ Support both keys (THIS IS THE MAIN FIX)
+  function getSeriesByDate(serviceBlock) {
+    if (!serviceBlock) return {};
+    return serviceBlock.series_by_date || serviceBlock.series_by_date_covers || {};
+  }
+
+  // ==========================================================
+  // LOADER (center of chart)
+  // ==========================================================
+  function setChartLoading(chartHost, on) {
+    if (!chartHost) return;
+
+    var existing = chartHost.querySelector(".covers-loader");
+    if (on) {
+      if (existing) return;
+
+      if (window.getComputedStyle(chartHost).position === "static") {
+        chartHost.style.position = "relative";
+      }
+
+      var overlay = document.createElement("div");
+      overlay.className = "covers-loader";
+      overlay.style.position = "absolute";
+      overlay.style.inset = "0";
+      overlay.style.display = "flex";
+      overlay.style.alignItems = "center";
+      overlay.style.justifyContent = "center";
+      overlay.style.background = "rgba(255,255,255,0.65)";
+      overlay.style.zIndex = "5";
+      overlay.innerHTML =
+        '<div class="spinner-border mr-3 text-primary" role="status">' +
+        '  <span class="sr-only">Loading...</span>' +
+        "</div>";
+
+      chartHost.appendChild(overlay);
+    } else {
+      if (existing) existing.remove();
+    }
+  }
+
+  // ==========================================================
+  // RESTAURANT COMBINE (client-side)
+  // ==========================================================
+  function sumInto(obj, key, val) {
+    obj[key] = safeNum(obj[key]) + safeNum(val);
+  }
+
+  function combineRestaurantScopes(restaurantsMap, selectedRestaurantKeys) {
+    // normalize into { services: { svc: { series_by_date: {...} } } }
+    var combined = { services: {} };
+    SERVICE_ORDER.forEach(function (svc) {
+      combined.services[svc] = { series_by_date: {} };
+    });
+
+    function mergeService(targetSvc, srcSvc) {
+      if (!srcSvc) return;
+
+      var sbd = getSeriesByDate(srcSvc);
+      Object.keys(sbd).forEach(function (dateKey) {
+        var dayObj = sbd[dateKey];
+
+        if (!targetSvc.series_by_date[dateKey]) targetSvc.series_by_date[dateKey] = {};
+
+        if (dayObj && typeof dayObj === "object") {
+          Object.keys(dayObj).forEach(function (k) {
+            sumInto(targetSvc.series_by_date[dateKey], k, dayObj[k]);
+          });
+        } else {
+          sumInto(targetSvc.series_by_date[dateKey], "TOTAL", dayObj);
+        }
+      });
+    }
+
+    selectedRestaurantKeys.forEach(function (k) {
+      var src = restaurantsMap ? restaurantsMap[k] : null;
+      if (!src || !src.services) return;
+
+      SERVICE_ORDER.forEach(function (svc) {
+        mergeService(combined.services[svc], src.services[svc]);
+      });
+    });
+
+    return combined;
+  }
+
+  function getSelectedRestaurantModeAndKeys(widgetEl) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    if (!list) return { mode: "all", keys: [] };
+
+    var checks = list.querySelectorAll(".bm-restaurant-checkbox");
+    var selected = [];
+    Array.prototype.forEach.call(checks, function (cb) {
+      if (cb.checked) selected.push(cb);
+    });
+
+    var allSelected = !!(selectAll && selectAll.checked);
+    if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+    if (allSelected || selected.length === 0) return { mode: "all", keys: [] };
+
+    var keys = [];
+    selected.forEach(function (cb) {
+      var guid = String(cb.value || "").trim();
+      var lbl = cb.closest("label");
+      var name = lbl ? String(lbl.getAttribute("data-name") || "").trim() : "";
+      if (name) keys.push(name);   // use name key if backend uses names
+      if (guid) keys.push(guid);   // also keep guid key if backend uses guids
+    });
+
+    keys = uniq(keys);
+    return { mode: (selected.length === 1 ? "single" : "multi"), keys: keys };
+  }
+
+  // ==========================================================
+  // TARGETS (per selection)
+  // ==========================================================
+  function getSelectedRestaurantNames(widgetEl) {
+    var list = widgetEl.querySelector(".bm-restaurantList");
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    if (!list) return ["combined"];
+
+    var checks = Array.prototype.slice.call(list.querySelectorAll(".bm-restaurant-checkbox"));
+    var selected = checks.filter(function (cb) { return cb.checked; });
+
+    var allSelected = !!(selectAll && selectAll.checked);
+    if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+    if (allSelected || selected.length === 0) return ["combined"];
+
+    var names = [];
+    selected.forEach(function (cb) {
+      var lbl = cb.closest("label");
+      var name = lbl ? String(lbl.getAttribute("data-name") || "").trim() : "";
+      if (name) names.push(name);
+    });
+
+    return uniq(names);
+  }
+
+  function computeTargetsForSelection(widgetEl) {
+    var names = getSelectedRestaurantNames(widgetEl);
+
+    if (names.length === 1 && names[0] === "combined") {
+      var c = COVERS_TARGETS.combined || { dining: 0, patio: 0 };
+      return {
+        red: safeNum(c.dining) + safeNum(c.patio),
+        green: safeNum(c.patio)
+      };
+    }
+
+    var diningSum = 0;
+    var patioSum = 0;
+
+    names.forEach(function (n) {
+      var t = COVERS_TARGETS[n];
+      if (!t) return;
+      diningSum += safeNum(t.dining);
+      patioSum += safeNum(t.patio);
+    });
+
+    return { red: diningSum + patioSum, green: patioSum };
+  }
+
+  function applyTargetLines(state, targets) {
+    if (!state.chart) return;
+
+    var redVal = safeNum(targets && targets.red);
+    var greenVal = safeNum(targets && targets.green);
+
+    var yaxisAnn = [];
+
+    if (redVal > 0) {
+      yaxisAnn.push({
+        y: redVal,
+        borderColor: "#ef4444",
+        strokeDashArray: 0,
+        opacity: 1,
+        label: {
+          text: "Target (Dining + Patio): " + Math.round(redVal),
+          style: { background: "#ef4444", color: "#fff" }
+        }
+      });
+    }
+
+    if (greenVal > 0) {
+      yaxisAnn.push({
+        y: greenVal,
+        borderColor: "#22c55e",
+        strokeDashArray: 0,
+        opacity: 1,
+        label: {
+          text: "Target (Patio): " + Math.round(greenVal),
+          style: { background: "#22c55e", color: "#fff" }
+        }
+      });
+    }
+
+    state.chart.updateOptions({ annotations: { yaxis: yaxisAnn } }, false, false);
+  }
+
+  // ==========================================================
+  // COMPUTE TOTAL
+  // ==========================================================
+  function computeTotalFromSeries(serviceBlock, mode, startYmd, endYmd, activeDateYmd) {
+    var sbd = getSeriesByDate(serviceBlock);
+
+    if (mode === "daily") {
+      var dates = enumerateDates(startYmd, endYmd);
+      var sum = 0;
+
+      dates.forEach(function (d) {
+        var dayObj = sbd[d];
+        if (!dayObj) return;
+
+        if (typeof dayObj === "object") {
+          if ("TOTAL" in dayObj) sum += safeNum(dayObj.TOTAL);
+          else Object.keys(dayObj).forEach(function (k) { sum += safeNum(dayObj[k]); });
+        } else {
+          sum += safeNum(dayObj);
+        }
+      });
+
+      return sum;
+    }
+
+    var obj = sbd[activeDateYmd] || {};
+    var t = 0;
+
+    if (obj && typeof obj === "object") {
+      Object.keys(obj).forEach(function (k) {
+        if (k === "TOTAL") return;
+        t += safeNum(obj[k]);
+      });
+      if (t === 0 && "TOTAL" in obj) t = safeNum(obj.TOTAL);
+    } else {
+      t = safeNum(obj);
+    }
+
+    return t;
+  }
+
+  // ==========================================================
+  // CSV EXPORT (full)
+  // ==========================================================
+  function downloadTextFile(filename, content, mime) {
+    try {
+      var blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {
+      console.error("Download failed:", e);
+    }
+  }
+
+  function csvEscape(val) {
+    var s = (val === null || val === undefined) ? "" : String(val);
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildCoversCsv(state, widgetMeta) {
+    var labels = (state._lastLabels || []).slice();
+    var values = (state._lastValues || []).slice();
+    var rows = [];
+
+    rows.push([
+      "metric",
+      "service",
+      "granularity",
+      "date_range_start",
+      "date_range_end",
+      "active_date",
+      "restaurant_mode",
+      "x",
+      "covers"
+    ].join(","));
+
+    for (var i = 0; i < labels.length; i++) {
+      rows.push([
+        "covers",
+        csvEscape(widgetMeta.serviceName),
+        csvEscape(widgetMeta.intervalKey),
+        csvEscape(widgetMeta.startYmd),
+        csvEscape(widgetMeta.endYmd),
+        csvEscape(widgetMeta.activeDate || ""),
+        csvEscape(widgetMeta.restaurantMode),
+        csvEscape(labels[i]),
+        csvEscape(values[i])
+      ].join(","));
+    }
+
+    return rows.join("\n");
+  }
+
+  // ==========================================================
+  // APEX CHART
+  // ==========================================================
+  function ensureChart(state, chartHost, widgetEl) {
+    if (!window.ApexCharts) {
+      console.error("ApexCharts not found. Load apexcharts before this script.");
+      return null;
+    }
+    if (!chartHost) {
+      console.error("Chart container not found (#coversChart or .covers-chart).");
+      return null;
+    }
+    if (state.chart) return state.chart;
+
+    var wid = widgetEl.getAttribute("data-covers-id");
+    if (!wid) {
+      wid = "covers_" + Math.random().toString(36).slice(2);
+      widgetEl.setAttribute("data-covers-id", wid);
+    }
+
+    var options = {
+      chart: {
+        type: "bar",
+        height: 280,
+        toolbar: {
+          show: true,
+          tools: {
+            download: true,
+            selection: true,
+            zoom: true,
+            zoomin: true,
+            zoomout: true,
+            pan: true,
+            reset: true
+          },
+          export: {
+            csv: {
+              filename: "covers_" + wid,
+              columnDelimiter: ",",
+              headerCategory: "x",
+              headerValue: "covers"
+            },
+            svg: { filename: "covers_" + wid },
+            png: { filename: "covers_" + wid }
+          }
+        }
+      },
+      series: [{ name: "Covers", data: [] }],
+      xaxis: { categories: [] },
+      yaxis: { labels: { formatter: function (v) { return Math.round(v); } } },
+      stroke: { width: 2, curve: "smooth" },
+      markers: { size: 0 },
+      tooltip: { y: { formatter: function (v) { return Math.round(v); } } },
+      annotations: { yaxis: [] },
+      noData: { text: "No data for selected filters" }
+    };
+
+    state.chart = new ApexCharts(chartHost, options);
+    state.chart.render();
+
+    injectExtraToolbarButtons(state, widgetEl);
+    return state.chart;
+  }
+
+  function updateChart(state, labels, values, mode) {
+    if (!state.chart) return;
+
+    state._lastLabels = labels.slice();
+    state._lastValues = values.slice();
+    state._lastMode = mode;
+
+    var chartType = (mode === "daily") ? "bar" : "line";
+
+    state.chart.updateOptions(
+      { chart: { type: chartType }, xaxis: { categories: labels } },
+      false,
+      true
+    );
+
+    state.chart.updateSeries([{ name: "Covers", data: values }], true);
+  }
+
+  function injectExtraToolbarButtons(state, widgetEl) {
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var toolbar = widgetEl.querySelector(".apexcharts-toolbar");
+      if (!toolbar) {
+        if (tries > 40) clearInterval(t);
+        return;
+      }
+      clearInterval(t);
+
+      if (toolbar.querySelector(".apexcharts-custom-icon.covers-jpg")) return;
+
+      var csvBtn = document.createElement("div");
+      csvBtn.className = "apexcharts-custom-icon covers-csv";
+      csvBtn.title = "Download CSV (full)";
+      csvBtn.style.cursor = "pointer";
+      csvBtn.style.display = "inline-flex";
+      csvBtn.style.alignItems = "center";
+      csvBtn.style.justifyContent = "center";
+      csvBtn.style.width = "28px";
+      csvBtn.style.height = "28px";
+      csvBtn.innerHTML = "CSV";
+
+      var jpgBtn = document.createElement("div");
+      jpgBtn.className = "apexcharts-custom-icon covers-jpg";
+      jpgBtn.title = "Download JPG";
+      jpgBtn.style.cursor = "pointer";
+      jpgBtn.style.display = "inline-flex";
+      jpgBtn.style.alignItems = "center";
+      jpgBtn.style.justifyContent = "center";
+      jpgBtn.style.width = "28px";
+      jpgBtn.style.height = "28px";
+      jpgBtn.innerHTML = "JPG";
+
+      toolbar.appendChild(csvBtn);
+      toolbar.appendChild(jpgBtn);
+
+      csvBtn.addEventListener("click", function () {
+        var meta = widgetEl.__coversMetaForExport ? widgetEl.__coversMetaForExport() : null;
+        meta = meta || { serviceName: "Whole Day", intervalKey: "daily", startYmd: "", endYmd: "", activeDate: "", restaurantMode: "all" };
+        var csv = buildCoversCsv(state, meta);
+        var name = "covers_" + (widgetEl.getAttribute("data-covers-id") || "export") + ".csv";
+        downloadTextFile(name, csv, "text/csv;charset=utf-8");
+      });
+
+      jpgBtn.addEventListener("click", function () {
+        if (!state.chart || !state.chart.dataURI) return;
+
+        state.chart.dataURI().then(function (uri) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement("canvas");
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+
+            var jpgData = canvas.toDataURL("image/jpeg", 0.92);
+            var a = document.createElement("a");
+            a.href = jpgData;
+            a.download = "covers_" + (widgetEl.getAttribute("data-covers-id") || "export") + ".jpg";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          };
+          img.src = uri.imgURI;
+        }).catch(function (e) {
+          console.error("JPG export failed:", e);
+        });
+      });
+    }, 120);
+  }
+
+  // ==========================================================
+  // SERIES BUILDERS
+  // ==========================================================
+  function seriesDaily(serviceBlock, startYmd, endYmd) {
+    var dates = enumerateDates(startYmd, endYmd);
+    var sbd = getSeriesByDate(serviceBlock);
+
+    var labels = [];
+    var values = [];
+
+    dates.forEach(function (d) {
+      var dayObj = sbd[d];
+      var total = 0;
+
+      if (dayObj && typeof dayObj === "object") {
+        if ("TOTAL" in dayObj) total = safeNum(dayObj.TOTAL);
+        else Object.keys(dayObj).forEach(function (k) { total += safeNum(dayObj[k]); });
+      } else {
+        total = safeNum(dayObj);
+      }
+
+      labels.push(d);
+      values.push(total);
+    });
+
+    return { labels: labels, values: values };
+  }
+
+  function seriesIntraday(serviceBlock, dateYmd) {
+    var sbd = getSeriesByDate(serviceBlock);
+    var dayObj = sbd[dateYmd] || {};
+
+    var labels = [];
+    var values = [];
+
+    if (!dayObj || typeof dayObj !== "object") return { labels: [], values: [] };
+
+    var times = Object.keys(dayObj).filter(function (k) { return k !== "TOTAL"; }).sort();
+    times.forEach(function (t) {
+      labels.push(t);
+      values.push(safeNum(dayObj[t]));
+    });
+
+    return { labels: labels, values: values };
+  }
+
+  // ==========================================================
+  // WIDGET MAIN
+  // ==========================================================
+  function initCoversWidget(widgetEl) {
+    if (!widgetEl || widgetEl.__coversInit) return;
+    widgetEl.__coversInit = true;
+
+    var serviceButtonsWrap = widgetEl.querySelector(".service-buttons");
+    var totalValue =
+      widgetEl.querySelector(".covers-total-value") ||
+      widgetEl.querySelector("#avgWaitValue");
+
+    var chartHost =
+      widgetEl.querySelector("#coversChart") ||
+      widgetEl.querySelector(".covers-chart");
+
+    var granularityGroup =
+      widgetEl.querySelector("[data-covers-granularity]") ||
+      widgetEl.querySelector("#granularityButtons");
+
+    var dateSelect = widgetEl.querySelector(".covers-date-select");
+    var filtersForm = widgetEl.querySelector(".bm-filters-form");
+
+    var selectAll = widgetEl.querySelector(".bm-selectAllRestaurants");
+    var restaurantList = widgetEl.querySelector(".bm-restaurantList");
+    var selectedCount = widgetEl.querySelector(".bm-selectedCount");
+    var clearBtn = widgetEl.querySelector(".bm-clearRestaurantsBtn");
+    var hiddenSelected = widgetEl.querySelector(".bm-selectedRestaurantGuids");
+
+    var state = {
+      intervalKey: "daily",
+      serviceName: "Whole Day",
+      selectedDate: null,
+      apiResponse: null,
+      chart: null,
+      _lastLabels: [],
+      _lastValues: [],
+      _lastMode: "daily"
+    };
+
+    function readRangeFromXR() {
+      var startInput = widgetEl.querySelector(".xr-start-input");
+      var endInput = widgetEl.querySelector(".xr-end-input");
+      var startIso = startInput ? startInput.value : "";
+      var endIso = endInput ? endInput.value : "";
+
+      var t = todayYmd();
+      var startYmd = isoToYmd(startIso) || t;
+      var endYmd = isoToYmd(endIso) || t;
+      return { startYmd: startYmd, endYmd: endYmd };
+    }
+
+    widgetEl.__coversMetaForExport = function () {
+      var r = readRangeFromXR();
+      var pick = getSelectedRestaurantModeAndKeys(widgetEl);
+      var mode = (state.intervalKey === "daily") ? "daily" : "intraday";
+      var activeDate = (mode === "intraday") ? (state.selectedDate || r.endYmd) : "";
+      return {
+        serviceName: state.serviceName,
+        intervalKey: state.intervalKey,
+        startYmd: r.startYmd,
+        endYmd: r.endYmd,
+        activeDate: activeDate,
+        restaurantMode: pick.mode
+      };
+    };
+
+    function syncRestaurantHiddenAndLabel() {
+      if (!restaurantList) return;
+
+      var checks = restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+      var selected = [];
+      Array.prototype.forEach.call(checks, function (cb) {
+        if (cb.checked) selected.push(cb);
+      });
+
+      var allSelected = false;
+      if (selectAll && selectAll.checked) allSelected = true;
+      if (!allSelected && checks.length && selected.length === checks.length) allSelected = true;
+
+      if (allSelected || selected.length === 0) {
+        if (hiddenSelected) hiddenSelected.value = "all";
+        if (selectedCount) selectedCount.textContent = "All selected";
+        return;
+      }
+
+      var guids = selected.map(function (cb) { return String(cb.value || "").trim(); }).filter(Boolean);
+      if (hiddenSelected) hiddenSelected.value = guids.length ? guids.join(",") : "all";
+
+      if (selectedCount) {
+        if (selected.length === 1) {
+          var lbl = selected[0].closest("label");
+          var name = lbl ? (lbl.getAttribute("data-name") || "Selected") : "Selected";
+          selectedCount.textContent = name;
+        } else {
+          selectedCount.textContent = selected.length + " selected";
+        }
+      }
+    }
+
+    function bindRestaurantDropdown() {
+      if (!restaurantList) return;
+
+      if (selectAll) {
+        selectAll.addEventListener("change", function () {
+          var checks = restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+          Array.prototype.forEach.call(checks, function (cb) {
+            cb.checked = selectAll.checked;
+          });
+
+          if (!selectAll.checked) {
+            if (checks[0]) checks[0].checked = true;
+          }
+
+          syncRestaurantHiddenAndLabel();
+          render(); // update targets + chart instantly
+        });
+      }
+
+      restaurantList.addEventListener("change", function (e) {
+        var cb = e.target;
+        if (!cb || !cb.classList || !cb.classList.contains("bm-restaurant-checkbox")) return;
+
+        var checks = restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+        var selected = [];
+        Array.prototype.forEach.call(checks, function (x) { if (x.checked) selected.push(x); });
+
+        var allSelected = checks.length && selected.length === checks.length;
+        if (selectAll) selectAll.checked = allSelected;
+
+        // never allow 0 selected (fallback to all)
+        if (selected.length === 0) {
+          if (selectAll) selectAll.checked = true;
+          Array.prototype.forEach.call(checks, function (x) { x.checked = true; });
+        }
+
+        syncRestaurantHiddenAndLabel();
+        render();
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+          if (selectAll) selectAll.checked = true;
+          var checks = restaurantList.querySelectorAll(".bm-restaurant-checkbox");
+          Array.prototype.forEach.call(checks, function (cb) { cb.checked = true; });
+          syncRestaurantHiddenAndLabel();
+          render();
+        });
+      }
+
+      // default to all selected
+      if (selectAll) selectAll.checked = true;
+      restaurantList.querySelectorAll(".bm-restaurant-checkbox").forEach(function (cb) { cb.checked = true; });
+      syncRestaurantHiddenAndLabel();
+    }
+
+    function setGranularityActive() {
+      if (!granularityGroup) return;
+      granularityGroup.querySelectorAll("button[data-value]").forEach(function (b) {
+        var on = b.getAttribute("data-value") === state.intervalKey;
+        b.classList.toggle("active", on);
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    function bindGranularityButtons() {
+      if (!granularityGroup) return;
+
+      granularityGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+
+        state.intervalKey = btn.getAttribute("data-value") || "daily";
+        setGranularityActive();
+        refreshDateSelect();
+        render();
+      });
+
+      setGranularityActive();
+    }
+
+    function refreshDateSelect() {
+      if (!dateSelect) return;
+
+      var r = readRangeFromXR();
+      var dates = enumerateDates(r.startYmd, r.endYmd);
+      if (!dates.length) dates = [todayYmd()];
+
+      if (!state.selectedDate) state.selectedDate = dates[dates.length - 1];
+      if (dates.indexOf(state.selectedDate) === -1) state.selectedDate = dates[dates.length - 1];
+
+      dateSelect.innerHTML = "";
+      dates.forEach(function (d) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === state.selectedDate) opt.selected = true;
+        dateSelect.appendChild(opt);
+      });
+    }
+
+    function bindDateSelect() {
+      if (!dateSelect) return;
+      dateSelect.addEventListener("change", function () {
+        state.selectedDate = dateSelect.value || state.selectedDate;
+        render();
+      });
+    }
+
+    function serviceExists(scopeBlock, serviceName) {
+      if (!scopeBlock || !scopeBlock.services) return false;
+      var sb = scopeBlock.services[serviceName];
+      if (!sb) return false;
+
+      var sbd = getSeriesByDate(sb); // ✅ fixed
+      return Object.keys(sbd).length > 0;
+    }
+
+    function updateServiceButtonsActive() {
+      if (!serviceButtonsWrap) return;
+      serviceButtonsWrap.querySelectorAll("button[data-service]").forEach(function (b) {
+        var on = b.getAttribute("data-service") === state.serviceName;
+        b.classList.toggle("btn-primary", on);
+        b.classList.toggle("btn-outline-primary", !on);
+      });
+    }
+
+    function buildServiceButtons(scopeBlock) {
+      if (!serviceButtonsWrap) return;
+
+      serviceButtonsWrap.innerHTML = "";
+      serviceButtonsWrap.classList.add("gap-2");
+
+      var any = false;
+
+      SERVICE_ORDER.forEach(function (svc) {
+        if (!serviceExists(scopeBlock, svc)) return;
+
+        any = true;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm " + (svc === state.serviceName ? "btn-primary" : "btn-outline-primary");
+        btn.setAttribute("data-service", svc);
+        btn.textContent = svc;
+
+        btn.addEventListener("click", function () {
+          state.serviceName = svc;
+          updateServiceButtonsActive();
+          render();
+        });
+
+        serviceButtonsWrap.appendChild(btn);
+      });
+
+      // fallback if current service isn't present
+      if (!serviceExists(scopeBlock, state.serviceName)) {
+        var fallback = null;
+        for (var i = 0; i < SERVICE_ORDER.length; i++) {
+          if (serviceExists(scopeBlock, SERVICE_ORDER[i])) { fallback = SERVICE_ORDER[i]; break; }
+        }
+        state.serviceName = fallback || "Whole Day";
+      }
+
+      if (!any) {
+        // show at least one disabled button so UI doesn’t look broken
+        var b2 = document.createElement("button");
+        b2.type = "button";
+        b2.className = "btn btn-sm btn-outline-secondary";
+        b2.disabled = true;
+        b2.textContent = "No Services";
+        serviceButtonsWrap.appendChild(b2);
+      } else {
+        updateServiceButtonsActive();
+      }
+    }
+
+    function buildApiUrl() {
+      var r = readRangeFromXR();
+      return (
+        TOTAL_COVERS_API_URL +
+        "?restaurant_guid=" + encodeURIComponent("all") +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function fetchTotalCovers() {
+      var url = buildApiUrl();
+      setChartLoading(chartHost, true);
+
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { state.apiResponse = data; return data; })
+        .finally(function () { setChartLoading(chartHost, false); });
+    }
+
+    function extractIntervalBlock(resp) {
+      if (!resp || !resp.intervals) return null;
+      var apiKey = GRANULARITY_MAP[state.intervalKey] || "day";
+      return resp.intervals[apiKey] || null;
+    }
+
+    function resolveScopeBlock(intervalBlock) {
+      if (!intervalBlock) return null;
+
+      var pick = getSelectedRestaurantModeAndKeys(widgetEl);
+      if (pick.mode === "all") return intervalBlock.combined || null;
+
+      var restaurantsMap = intervalBlock.restaurants || {};
+      var existing = pick.keys.filter(function (k) { return restaurantsMap[k]; });
+
+      if (pick.mode === "single" && existing.length === 1) {
+        return restaurantsMap[existing[0]] || intervalBlock.combined || null;
+      }
+
+      if (existing.length >= 1) return combineRestaurantScopes(restaurantsMap, existing);
+
+      return intervalBlock.combined || null;
+    }
+
+    function getServiceBlock(scopeBlock) {
+      if (!scopeBlock || !scopeBlock.services) return null;
+      return scopeBlock.services[state.serviceName] || null;
+    }
+
+    function render() {
+      var resp = state.apiResponse;
+      var intervalBlock = extractIntervalBlock(resp);
+      var mode = (state.intervalKey === "daily") ? "daily" : "intraday";
+
+      ensureChart(state, chartHost, widgetEl);
+
+      // Targets always (even if no data)
+      applyTargetLines(state, computeTargetsForSelection(widgetEl));
+
+      if (!resp || resp.status !== "success" || !intervalBlock) {
+        if (totalValue) totalValue.textContent = "0";
+        updateChart(state, [], [], mode);
+        return;
+      }
+
+      var scopeBlock = resolveScopeBlock(intervalBlock);
+      if (!scopeBlock) {
+        if (totalValue) totalValue.textContent = "0";
+        updateChart(state, [], [], mode);
+        return;
+      }
+
+      buildServiceButtons(scopeBlock);
+
+      var serviceBlock = getServiceBlock(scopeBlock);
+      if (!serviceBlock) {
+        if (totalValue) totalValue.textContent = "0";
+        updateChart(state, [], [], mode);
+        return;
+      }
+
+      var r = readRangeFromXR();
+      refreshDateSelect();
+
+      var activeDate = state.selectedDate || r.endYmd;
+
+      var computedTotal = computeTotalFromSeries(serviceBlock, mode, r.startYmd, r.endYmd, activeDate);
+      if (totalValue) totalValue.textContent = Math.round(computedTotal).toLocaleString();
+
+      if (mode === "daily") {
+        var dxy = seriesDaily(serviceBlock, r.startYmd, r.endYmd);
+        updateChart(state, dxy.labels, dxy.values, "daily");
+      } else {
+        var ixy = seriesIntraday(serviceBlock, activeDate);
+        updateChart(state, ixy.labels, ixy.values, "intraday");
+      }
+
+      // keep targets in sync
+      applyTargetLines(state, computeTargetsForSelection(widgetEl));
+    }
+
+    function bindFiltersForm() {
+      if (!filtersForm) return;
+
+      filtersForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        syncRestaurantHiddenAndLabel();
+        refreshDateSelect();
+
+        fetchTotalCovers()
+          .then(function () { render(); })
+          .catch(function (err) {
+            console.error("Total covers fetch failed:", err);
+            if (totalValue) totalValue.textContent = "0";
+            updateChart(state, [], [], (state.intervalKey === "daily") ? "daily" : "intraday");
+            applyTargetLines(state, computeTargetsForSelection(widgetEl));
+          });
+      });
+    }
+
+    function bindInfoTooltip() {
+      var icon = widgetEl.querySelector(".covers-info-icon") || widgetEl.querySelector(".fa-circle-info");
+      if (!icon) return;
+
+      if (window.jQuery && window.jQuery.fn && window.jQuery.fn.tooltip) {
+        window.jQuery(icon).tooltip({ placement: "top", trigger: "hover", container: "body" });
+      }
+    }
+
+    // INIT
+    bindInfoTooltip();
+    bindRestaurantDropdown();
+    bindGranularityButtons();
+    bindDateSelect();
+    bindFiltersForm();
+
+    syncRestaurantHiddenAndLabel();
+    refreshDateSelect();
+    setGranularityActive();
+
+    ensureChart(state, chartHost, widgetEl);
+
+    fetchTotalCovers()
+      .then(function () { render(); })
+      .catch(function (err) { console.error("Initial fetch failed:", err); });
+  }
+
+  // ==========================================================
+  // INIT ALL ON PAGE
+  // ==========================================================
+  function initAll() {
+    document.querySelectorAll("[data-covers-widget]").forEach(initCoversWidget);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll);
+  else initAll();
+
+})();
+</script>
+
+<!--Covers data table-->
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================================
+  // CONFIG
+  // ==========================================================
+  var API_URL = "/backend/total_covers";
+  var GRANULARITY_MAP = { "15m": "15m", "30m": "30m", "1h": "60m", "daily": "day" };
+
+  var REST_NAMES = [
+    "Brother Marcus - Angel",
+    "Brother Marcus - Borough",
+    "Brother Marcus - Canary Wharf",
+    "Brother Marcus - Covent Garden",
+    "Brother Marcus - Soho",
+    "Brother Marcus - South Ken",
+    "Brother Marcus - Spitalfields",
+    "Brother Marcus - Victoria"
+  ];
+
+  var EXPORT_HEADERS = [
+    "Date/Time",
+    "Combined",
+    "Angel",
+    "Borough",
+    "Canary Wharf",
+    "Covent Garden",
+    "Soho",
+    "South Ken",
+    "Spitalfields",
+    "Victoria"
+  ];
+
+  // ==========================================================
+  // HELPERS
+  // ==========================================================
+  function safeNum(x) {
+    var n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function startOfWeekMonday(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var day = x.getDay(); // 0=Sun, 1=Mon
+    var diff = (day === 0 ? -6 : 1 - day);
+    x.setDate(x.getDate() + diff);
+    return x;
+  }
+
+  function defaultWeekRangeYmd() {
+    var now = new Date();
+    var start = startOfWeekMonday(now);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return { startYmd: ymd(start), endYmd: ymd(end) };
+  }
+
+  // Accepts:
+  // - YYYY-MM-DD
+  // - ISO strings
+  function toYmdFlexible(val) {
+    if (!val) return null;
+    var s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return null;
+    return ymd(d);
+  }
+
+  function ymdToDate(ymdStr) {
+    var p = (ymdStr || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function enumerateDates(startYmd, endYmd) {
+    var s = ymdToDate(startYmd);
+    var e = ymdToDate(endYmd);
+    if (!s || !e) return [];
+    var out = [];
+    var cur = new Date(s);
+    while (cur.getTime() <= e.getTime()) {
+      out.push(ymd(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function setButtonGroupActive(groupEl, value) {
+    if (!groupEl) return;
+    groupEl.querySelectorAll("button[data-value]").forEach(function (b) {
+      var on = b.getAttribute("data-value") === value;
+      b.classList.toggle("active", on);
+      b.classList.toggle("btn-primary", on);
+      b.classList.toggle("btn-outline-primary", !on);
+    });
+  }
+
+  function setXRLabel(rootEl, startYmd, endYmd) {
+    var label = rootEl.querySelector(".xr-label");
+    if (!label) return;
+    label.textContent = startYmd + " → " + endYmd;
+  }
+
+  function downloadBlob(filename, mime, bytes) {
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+  }
+
+  function csvEscape(val) {
+    var s = String(val == null ? "" : val);
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  // ==========================================================
+  // SHAPE HELPERS
+  // ==========================================================
+  function extractIntervalBlock(resp, intervalKey) {
+    if (!resp || !resp.intervals) return null;
+    var apiKey = GRANULARITY_MAP[intervalKey] || "day";
+    return resp.intervals[apiKey] || null;
+  }
+
+  function getServiceBlock(scopeBlock, serviceName) {
+    if (!scopeBlock || !scopeBlock.services) return null;
+    return scopeBlock.services[serviceName] || null;
+  }
+
+  function readDailyValueFromSeries(serviceBlock, dateKey) {
+    var sbd = serviceBlock?.series_by_date || {};
+    var v = sbd[dateKey];
+
+    if (typeof v === "number") return safeNum(v);
+
+    if (v && typeof v === "object") {
+      if (typeof v.total_covers !== "undefined") return safeNum(v.total_covers);
+      if (typeof v.covers !== "undefined") return safeNum(v.covers);
+      var ks = Object.keys(v);
+      if (ks.length === 1 && typeof v[ks[0]] === "number") return safeNum(v[ks[0]]);
+    }
+    return 0;
+  }
+
+  function sumIntradayForDate(serviceBlock, dateKey) {
+    var sbd = serviceBlock?.series_by_date || {};
+    var dayObj = sbd[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return 0;
+    var sum = 0;
+    Object.keys(dayObj).forEach(function (t) { sum += safeNum(dayObj[t]); });
+    return sum;
+  }
+
+  function collectAllTimes(intervalBlock, serviceName, dateKey) {
+    var set = new Set();
+    var restaurants = intervalBlock?.restaurants || {};
+
+    REST_NAMES.forEach(function (restName) {
+      var restScope = restaurants[restName];
+      var svc = getServiceBlock(restScope, serviceName);
+      var dayObj = svc?.series_by_date?.[dateKey];
+      if (!dayObj || typeof dayObj !== "object") return;
+      Object.keys(dayObj).forEach(function (t) { set.add(t); });
+    });
+
+    var combinedSvc = getServiceBlock(intervalBlock?.combined, serviceName);
+    var combinedDayObj = combinedSvc?.series_by_date?.[dateKey];
+    if (combinedDayObj && typeof combinedDayObj === "object") {
+      Object.keys(combinedDayObj).forEach(function (t) { set.add(t); });
+    }
+
+    return Array.from(set).sort();
+  }
+
+  function readBucket(scope, serviceName, dateKey, timeKey) {
+    if (!scope) return 0;
+    var svc = getServiceBlock(scope, serviceName);
+    var dayObj = svc?.series_by_date?.[dateKey];
+    if (!dayObj || typeof dayObj !== "object") return 0;
+    return safeNum(dayObj[timeKey]);
+  }
+
+  // ==========================================================
+  // BUILD DAILY MATRIX
+  // ==========================================================
+  function buildDailyMatrix(resp, serviceName, dates) {
+    var dayBlock = extractIntervalBlock(resp, "daily");
+    var matrix = {};
+    REST_NAMES.forEach(function (r) {
+      matrix[r] = {};
+      dates.forEach(function (d) { matrix[r][d] = 0; });
+    });
+
+    var combinedByDate = {};
+    dates.forEach(function (d) { combinedByDate[d] = 0; });
+
+    var dayHasSeries = false;
+    if (dayBlock && dayBlock.restaurants) {
+      REST_NAMES.forEach(function (restName) {
+        var svc = getServiceBlock(dayBlock.restaurants?.[restName], serviceName);
+        if (svc && svc.series_by_date && Object.keys(svc.series_by_date).length) dayHasSeries = true;
+      });
+    }
+
+    if (dayHasSeries) {
+      REST_NAMES.forEach(function (restName) {
+        var restScope = dayBlock.restaurants?.[restName] || null;
+        var svcBlock = getServiceBlock(restScope, serviceName);
+        dates.forEach(function (d) {
+          matrix[restName][d] = svcBlock ? readDailyValueFromSeries(svcBlock, d) : 0;
+        });
+      });
+
+      var combinedSvc = getServiceBlock(dayBlock.combined, serviceName);
+      var combinedHasSeries = combinedSvc && combinedSvc.series_by_date && Object.keys(combinedSvc.series_by_date).length;
+
+      dates.forEach(function (d) {
+        if (combinedHasSeries) combinedByDate[d] = readDailyValueFromSeries(combinedSvc, d);
+        else {
+          var sum = 0;
+          REST_NAMES.forEach(function (r) { sum += safeNum(matrix[r][d]); });
+          combinedByDate[d] = sum;
+        }
+      });
+
+      return { combinedByDate: combinedByDate, matrix: matrix };
+    }
+
+    // Fallback: compute daily from intraday buckets
+    var fbKeys = ["1h", "30m", "15m"];
+    var fbBlock = null;
+
+    for (var i = 0; i < fbKeys.length; i++) {
+      var b = extractIntervalBlock(resp, fbKeys[i]);
+      if (!b || !b.restaurants) continue;
+
+      var found = false;
+      REST_NAMES.forEach(function (restName) {
+        var svc = getServiceBlock(b.restaurants?.[restName], serviceName);
+        if (svc && svc.series_by_date && Object.keys(svc.series_by_date).length) found = true;
+      });
+      if (found) { fbBlock = b; break; }
+    }
+
+    if (fbBlock && fbBlock.restaurants) {
+      REST_NAMES.forEach(function (restName) {
+        var restScope2 = fbBlock.restaurants?.[restName] || null;
+        var svcBlock2 = getServiceBlock(restScope2, serviceName);
+        dates.forEach(function (d) {
+          matrix[restName][d] = svcBlock2 ? sumIntradayForDate(svcBlock2, d) : 0;
+        });
+      });
+
+      dates.forEach(function (d) {
+        var sum2 = 0;
+        REST_NAMES.forEach(function (r) { sum2 += safeNum(matrix[r][d]); });
+        combinedByDate[d] = sum2;
+      });
+    }
+
+    return { combinedByDate: combinedByDate, matrix: matrix };
+  }
+
+  // ==========================================================
+  // TABLE + EXPORT DATA BUILD
+  // ==========================================================
+  function buildTableAndExport(resp, state) {
+    var mode = (state.intervalKey === "daily") ? "daily" : "intraday";
+    var serviceName = state.serviceName;
+    var dates = enumerateDates(state.range.startYmd, state.range.endYmd);
+
+    var intervalBlockForBadge =
+      extractIntervalBlock(resp, state.intervalKey) ||
+      extractIntervalBlock(resp, "15m") ||
+      extractIntervalBlock(resp, "daily");
+
+    var serviceBlockForBadge = getServiceBlock(intervalBlockForBadge?.combined, serviceName);
+    var totalBadge = safeNum(serviceBlockForBadge?.total_covers);
+
+    var rowsHtml = [];
+    var exportRows = [];
+
+    if (mode === "daily") {
+      var mat = buildDailyMatrix(resp, serviceName, dates);
+
+      if (!dates.length) {
+        rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>');
+        return { rowsHtml: rowsHtml.join(""), totalBadge: totalBadge, exportRows: exportRows };
+      }
+
+      dates.forEach(function (d) {
+        var combinedVal = safeNum(mat.combinedByDate[d]);
+
+        var cols = [];
+        cols.push("<td>" + escapeHtml(d) + "</td>");
+        cols.push('<td class="text-right font-weight-bold">' + combinedVal.toLocaleString() + "</td>");
+
+        var rowArr = [d, combinedVal];
+
+        REST_NAMES.forEach(function (r) {
+          var v = safeNum(mat.matrix?.[r]?.[d]);
+          cols.push('<td class="text-right">' + (v ? v.toLocaleString() : "") + "</td>");
+          rowArr.push(v);
+        });
+
+        rowsHtml.push("<tr>" + cols.join("") + "</tr>");
+        exportRows.push(rowArr);
+      });
+
+      return { rowsHtml: rowsHtml.join(""), totalBadge: totalBadge, exportRows: exportRows };
+    }
+
+    // intraday
+    var intervalBlock = extractIntervalBlock(resp, state.intervalKey);
+    if (!intervalBlock || !intervalBlock.combined) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No interval data</td></tr>');
+      return { rowsHtml: rowsHtml.join(""), totalBadge: totalBadge, exportRows: exportRows };
+    }
+
+    if (!dates.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No dates in range</td></tr>');
+      return { rowsHtml: rowsHtml.join(""), totalBadge: totalBadge, exportRows: exportRows };
+    }
+
+    dates.forEach(function (dateKey) {
+      var times = collectAllTimes(intervalBlock, serviceName, dateKey);
+      if (!times.length) return;
+
+      rowsHtml.push(
+        '<tr class="bg-light">' +
+          '<td colspan="10" class="font-weight-bold text-muted py-2">' + escapeHtml(dateKey) + "</td>" +
+        "</tr>"
+      );
+
+      times.forEach(function (t) {
+        var combinedSvc = getServiceBlock(intervalBlock.combined, serviceName);
+        var combinedDayObj = combinedSvc?.series_by_date?.[dateKey];
+        var combinedVal = 0;
+
+        if (combinedDayObj && typeof combinedDayObj === "object" && typeof combinedDayObj[t] !== "undefined") {
+          combinedVal = safeNum(combinedDayObj[t]);
+        } else {
+          var sumB = 0;
+          REST_NAMES.forEach(function (r) {
+            sumB += readBucket(intervalBlock.restaurants?.[r] || null, serviceName, dateKey, t);
+          });
+          combinedVal = sumB;
+        }
+
+        var cols2 = [];
+        cols2.push("<td>" + escapeHtml(t) + "</td>");
+        cols2.push('<td class="text-right font-weight-bold">' + (combinedVal ? combinedVal.toLocaleString() : "") + "</td>");
+
+        var rowArr2 = [dateKey + " " + t, combinedVal];
+
+        REST_NAMES.forEach(function (r) {
+          var v2 = readBucket(intervalBlock.restaurants?.[r] || null, serviceName, dateKey, t);
+          cols2.push('<td class="text-right">' + (v2 ? v2.toLocaleString() : "") + "</td>");
+          rowArr2.push(v2);
+        });
+
+        rowsHtml.push("<tr>" + cols2.join("") + "</tr>");
+        exportRows.push(rowArr2);
+      });
+    });
+
+    if (!rowsHtml.length) {
+      rowsHtml.push('<tr><td colspan="10" class="text-center text-muted py-4">No time buckets for selected range</td></tr>');
+    }
+
+    return { rowsHtml: rowsHtml.join(""), totalBadge: totalBadge, exportRows: exportRows };
+  }
+
+  // ==========================================================
+  // EXPORT
+  // ==========================================================
+  function exportToCsv(filename, headers, rows) {
+    var out = [];
+    out.push(headers.map(csvEscape).join(","));
+    rows.forEach(function (r) { out.push(r.map(csvEscape).join(",")); });
+    downloadBlob(filename, "text/csv;charset=utf-8", out.join("\n"));
+  }
+
+  function exportToExcelHtml(filename, headers, rows) {
+    var html = [];
+    html.push("<html><head><meta charset='utf-8'></head><body>");
+    html.push("<table border='1'>");
+    html.push("<thead><tr>");
+    headers.forEach(function (h) { html.push("<th>" + escapeHtml(h) + "</th>"); });
+    html.push("</tr></thead><tbody>");
+    rows.forEach(function (r) {
+      html.push("<tr>");
+      r.forEach(function (cell) { html.push("<td>" + escapeHtml(cell) + "</td>"); });
+      html.push("</tr>");
+    });
+    html.push("</tbody></table></body></html>");
+    downloadBlob(filename, "application/vnd.ms-excel;charset=utf-8", html.join(""));
+  }
+
+  function buildExportFilename(state, ext) {
+    var g = state.intervalKey;
+    var svc = (state.serviceName || "Whole Day").replace(/\s+/g, "_");
+    return "total_covers_" + svc + "_" + g + "_" + state.range.startYmd + "_to_" + state.range.endYmd + "." + ext;
+  }
+
+  // ==========================================================
+  // INIT
+  // ==========================================================
+  function initTotalCoversTable() {
+    var table = document.querySelector("#coversTable");
+    if (!table) return;
+
+    var rootEl = table.closest(".card") || document;
+    if (rootEl.__coversInit) return;
+    rootEl.__coversInit = true;
+
+    var $form = rootEl.querySelector(".covers-filters-form");
+    var $tbody = rootEl.querySelector(".covers-tbody");
+    var $serviceSelect = rootEl.querySelector(".covers-service-select");
+    var $granGroup = rootEl.querySelector("[data-covers-granularity]");
+    var $timeLabel = rootEl.querySelector(".covers-time-col-label");
+    var $totalBadge = rootEl.querySelector(".covers-total-badge");
+    var $rangeNote = rootEl.querySelector(".covers-range-note");
+    var $btnCsv = rootEl.querySelector(".covers-export-csv");
+    var $btnXlsx = rootEl.querySelector(".covers-export-xlsx");
+
+    var state = {
+      intervalKey: "daily",
+      serviceName: $serviceSelect ? ($serviceSelect.value || "Whole Day") : "Whole Day",
+      apiResponse: null,
+      range: defaultWeekRangeYmd(),
+      exportRows: []
+    };
+
+    function setTimeColLabel() {
+      if (!$timeLabel) return;
+      $timeLabel.textContent = (state.intervalKey === "daily") ? "Date" : "Time";
+    }
+
+    function updateRangeNote() {
+      if (!$rangeNote) return;
+      $rangeNote.textContent =
+        (state.intervalKey === "daily")
+          ? ("Showing daily totals for " + state.range.startYmd + " → " + state.range.endYmd + ".")
+          : ("Showing " + state.intervalKey + " buckets grouped by date for " + state.range.startYmd + " → " + state.range.endYmd + ".");
+    }
+
+    function readRangeFromXRorDefault() {
+      var startRaw = rootEl.querySelector(".xr-start-input")?.value || "";
+      var endRaw = rootEl.querySelector(".xr-end-input")?.value || "";
+
+      var dflt = defaultWeekRangeYmd();
+      var startYmd = toYmdFlexible(startRaw) || dflt.startYmd;
+      var endYmd = toYmdFlexible(endRaw) || dflt.endYmd;
+
+      state.range = { startYmd: startYmd, endYmd: endYmd };
+      setXRLabel(rootEl, state.range.startYmd, state.range.endYmd);
+      updateRangeNote();
+      return state.range;
+    }
+
+    function buildUrl() {
+      var r = readRangeFromXRorDefault();
+
+      // Send BOTH param styles so backend mismatch doesn't break it
+      return (
+        API_URL +
+        "?restaurant_guid=all" +
+        "&restaurant_guids=all" +
+        "&startdate=" + encodeURIComponent(r.startYmd) +
+        "&enddate=" + encodeURIComponent(r.endYmd)
+      );
+    }
+
+    function setLoading() {
+      if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Loading…</td></tr>';
+    }
+
+    function fetchData() {
+      var url = buildUrl();
+      setLoading();
+      return fetch(url, { method: "GET", headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { state.apiResponse = data; return data; });
+    }
+
+    function render() {
+      setTimeColLabel();
+      updateRangeNote();
+
+      if (!state.apiResponse || state.apiResponse.status !== "success") {
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No data</td></tr>';
+        if ($totalBadge) $totalBadge.textContent = "0";
+        state.exportRows = [];
+        return;
+      }
+
+      var out = buildTableAndExport(state.apiResponse, state);
+      if ($tbody) $tbody.innerHTML = out.rowsHtml;
+      if ($totalBadge) $totalBadge.textContent = safeNum(out.totalBadge).toLocaleString();
+      state.exportRows = out.exportRows || [];
+    }
+
+    function bindExports() {
+      if ($btnCsv) {
+        $btnCsv.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToCsv(buildExportFilename(state, "csv"), EXPORT_HEADERS, state.exportRows);
+        });
+      }
+      if ($btnXlsx) {
+        $btnXlsx.addEventListener("click", function () {
+          if (!state.exportRows.length) return;
+          exportToExcelHtml(buildExportFilename(state, "xls"), EXPORT_HEADERS, state.exportRows);
+        });
+      }
+    }
+
+    if ($granGroup) {
+      $granGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-value]");
+        if (!btn) return;
+        state.intervalKey = btn.getAttribute("data-value") || "daily";
+        setButtonGroupActive($granGroup, state.intervalKey);
+        render();
+      });
+      setButtonGroupActive($granGroup, state.intervalKey);
+    }
+
+    if ($serviceSelect) {
+      $serviceSelect.addEventListener("change", function () {
+        state.serviceName = $serviceSelect.value || "Whole Day";
+        render();
+      });
+    }
+
+    if ($form) {
+      $form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        readRangeFromXRorDefault();
+
+        fetchData()
+          .then(function () { render(); })
+          .catch(function (err) {
+            console.error("Total covers fetch failed:", err);
+            if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Fetch failed</td></tr>';
+            if ($totalBadge) $totalBadge.textContent = "0";
+            state.exportRows = [];
+          });
+      });
+    }
+
+    bindExports();
+
+    // Initial load
+    readRangeFromXRorDefault();
+    fetchData()
+      .then(function () { render(); })
+      .catch(function (err) {
+        console.error("Initial total covers fetch failed:", err);
+        if ($tbody) $tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Fetch failed</td></tr>';
+      });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTotalCoversTable);
+  else initTotalCoversTable();
+
+})();
+</script>
